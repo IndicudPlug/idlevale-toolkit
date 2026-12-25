@@ -21,10 +21,6 @@ New versions install by themselves through Tampermonkey.
 
 It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and script managers may work, but aren't tested.
 
-### Coming from IdleVale Loot Tracker?
-
-Install the Toolkit in the same browser, turn off **IdleVale Loot Tracker** in Tampermonkey, and reload the game. Your kills and loot are still there. To be safe, use **Data → Export backup** in the old tracker first.
-
 ## What it does
 
 ### Loot Tracker
@@ -75,7 +71,9 @@ Clearing your browser's data, or moving to another browser or computer, loses yo
 ## Something doesn't work?
 
 1. Click the gear in any of the windows, then **Copy problem report** under Help. It has no names, chat or game data in it.
-2. Open a [new issue](https://github.com/IndicudPlug/idlevale-toolkit/issues/new), paste the report, and say what you did and what you saw.
+2. Send it in one of these ways, and say what you did and what you saw:
+   - Open a [new issue](https://github.com/IndicudPlug/idlevale-toolkit/issues/new) here on GitHub and paste the report.
+   - Or send a direct message to **Indicud** on Discord.
 
 ## License
 
