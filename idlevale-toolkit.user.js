@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.0.0
+// @version      1.0.1
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -1268,6 +1268,7 @@ option { background: var(--w-solid, #14181f); }
 
           supplies: saved.supplies && typeof saved.supplies === 'object' ? saved.supplies : {},
           suppliesOpen: saved.suppliesOpen && typeof saved.suppliesOpen === 'object' ? saved.suppliesOpen : {},
+          suppliesGot: saved.suppliesGot && typeof saved.suppliesGot === 'object' ? saved.suppliesGot : {}, // Supplies dropped, by source
           suppliesShown: saved.suppliesShown === true,
           raidTell: {
             notify: !!(saved.raidTell && saved.raidTell.notify),
@@ -2285,11 +2286,14 @@ option { background: var(--w-solid, #14181f); }
         const source = cardSource(key),
           used = addUp(tracker.supplies[source], tracker.suppliesOpen),
           back = restartClocks([source]);
+        const got = tracker.suppliesGot[source];
         delete tracker.supplies[source];
+        delete tracker.suppliesGot[source];
         tracker.suppliesOpen = {};
         return () => {
           back();
           tracker.supplies[source] = addUp(used, tracker.supplies[source]);
+          tracker.suppliesGot[source] = addUp(got, tracker.suppliesGot[source]);
         };
       }
 
@@ -2310,7 +2314,7 @@ option { background: var(--w-solid, #14181f); }
         return () => {
           for (const s of sources) {
             const c = old[s],
-              since = tracker.supplies[s];
+              since = netSupplies(s);
             if (c)
               tracker.suppliesClock[s] = Object.assign({}, c, {
                 base: addUp(c.base, since),
@@ -2408,8 +2412,10 @@ option { background: var(--w-solid, #14181f); }
       let usedSig = '';
 
       function renderSupplies(key) {
+        const net = key ? netSupplies(cardSource(key)) : {};
         const used = Object.entries((key && tracker.supplies[cardSource(key)]) || {})
           .filter(u => u[1] > 0)
+          .map(u => [u[0], net[u[0]]])
           .sort((x, y) => y[1] - x[1]);
         const rates = used.map(u => supplyRate(cardSource(key), u[0]));
         const sig = JSON.stringify([key, tracker.suppliesShown, tracker.lootIcons, used, rates]);
@@ -2449,7 +2455,8 @@ option { background: var(--w-solid, #14181f); }
               loadIcon(u[0]).then(url => {
                 if (url) img.src = url;
               });
-            one.append(img, formatNumber(u[1]) + ' × ' + itemName(u[0]));
+            one.append(img, (u[1] < 0 ? '+' : '') + formatNumber(Math.abs(u[1])) + ' × ' + itemName(u[0]));
+            one.classList.toggle('gain', u[1] < 0);
             if (rates[i]) {
               const rate = document.createElement('em');
               rate.textContent = rates[i];
@@ -2587,8 +2594,14 @@ option { background: var(--w-solid, #14181f); }
           lines = $('now-used').querySelectorAll(':scope > span');
         used.forEach((u, i) => {
           if (!lines[i]) return;
-          const left = leftText(cardSource(key), u[0], held[u[0]]),
+          const source = cardSource(key),
+            got = (tracker.suppliesGot[source] || {})[u[0]],
             rate = lines[i].querySelector('em');
+          const left =
+            leftText(source, u[0], held[u[0]]) +
+            (got
+              ? '\nUsed ' + formatNumber(tracker.supplies[source][u[0]]) + ', dropped here ' + formatNumber(got)
+              : '');
           lines[i].title = left;
           if (rate) rate.title = left + '\n' + RATE_NOTE;
         });
@@ -3028,6 +3041,7 @@ option { background: var(--w-solid, #14181f); }
             .now-used em { margin-left: auto; padding-left: 8px; color: #a7afbe; font-style: normal; white-space: nowrap; }
             .now-used span:has(em) { flex: 1 0 100%; }
             .now-used img { width: 20px; height: 20px; object-fit: contain; }
+            .now-used span.gain { color: #55c878; }
             .now-used span.low, .now-sup.low, .now-sup.low:hover { color: #f2a33a; }
             .now-used img[hidden] { display: none; }
             .now-rate { font-size: 21px; font-weight: 800; color: #6fd07e; font-variant-numeric: tabular-nums; }
@@ -4543,12 +4557,14 @@ option { background: var(--w-solid, #14181f); }
           lastClueTime: tracker.lastClueTime,
           history: tracker.history.slice(),
           supplies: tracker.supplies,
+          suppliesGot: tracker.suppliesGot,
           suppliesOpen: tracker.suppliesOpen,
         };
         const clocksBack = restartClocks([
           ...new Set([...Object.keys(tracker.supplies), ...Object.keys(tracker.suppliesClock)]),
         ]);
         tracker.supplies = {};
+        tracker.suppliesGot = {};
         tracker.suppliesOpen = {};
 
         recordSessionHistory();
@@ -4590,6 +4606,8 @@ option { background: var(--w-solid, #14181f); }
             tracker.history = snap.history;
             clocksBack();
             for (const k in snap.supplies) tracker.supplies[k] = addUp(snap.supplies[k], tracker.supplies[k]);
+            for (const k in snap.suppliesGot)
+              tracker.suppliesGot[k] = addUp(snap.suppliesGot[k], tracker.suppliesGot[k]);
             tracker.suppliesOpen = addUp(snap.suppliesOpen, tracker.suppliesOpen);
           },
         };
@@ -6143,6 +6161,17 @@ option { background: var(--w-solid, #14181f); }
       let foughtAt = 0,
         stock = null;
 
+      function less(a, b) {
+        const out = Object.assign({}, a);
+        for (const id in b) out[id] = (out[id] || 0) - b[id];
+        return out;
+      }
+
+      // Supplies used at a source, less what dropped there.
+      function netSupplies(source) {
+        return less(tracker.supplies[source], tracker.suppliesGot[source]);
+      }
+
       function noteSupplies(before, current, now) {
         const a = before.data,
           b = current.data;
@@ -6180,16 +6209,24 @@ option { background: var(--w-solid, #14181f); }
         else if (up.length) foughtAt = 0;
 
         let found = false;
-        const open = tracker.suppliesOpen;
+        const open = tracker.suppliesOpen,
+          dropped = {};
         const coins = ((b.bank || {}).coins || 0) - ((a.bank || {}).coins || 0);
         if (now - foughtAt < FIGHT_MS && (fight || coins <= 0))
           for (const id in SUPPLIES) {
-            if (!had[id] || (!fight && AMMO.test(id))) continue;
+            if (!more(id)) continue;
             let got = 0;
             if (a.loot && b.loot)
-              for (const from in b.loot)
-                got += Math.max(0, ((b.loot[from] || {})[id] || 0) - ((a.loot[from] || {})[id] || 0));
-            const n = more(id) ? got - more(id) : 0;
+              for (const from in b.loot) {
+                const d = ((b.loot[from] || {})[id] || 0) - ((a.loot[from] || {})[id] || 0);
+                if (!(d > 0)) continue;
+                got += d;
+                if (SAVE_LOOT_EXCLUDE.test(from)) continue;
+                const source = from === 'raids' ? raid || raidOwner(id, before.raids, current.raids) : from;
+                dropped[source] = addUp(dropped[source], { [id]: d });
+              }
+            if (!had[id] || (!fight && AMMO.test(id))) continue;
+            const n = got - more(id);
             if (n > 0) {
               open[id] = (open[id] || 0) + n;
               usedAt[id] = now;
@@ -6198,9 +6235,14 @@ option { background: var(--w-solid, #14181f); }
           }
         const target = raid || (killed.some(m => CAVE_IDS.has(m)) ? 'fight_caves' : killed[0]);
         const clocks = tracker.suppliesClock,
-          had2 = Object.assign({}, target && tracker.supplies[target]);
-        const start = () => ({ ms: 0, n: 0, base: Object.assign({}, had2), used: Object.assign({}, had2) });
+          had2 = Object.assign({}, target && tracker.supplies[target]),
+          net = target ? netSupplies(target) : {};
+        const start = () => ({ ms: 0, n: 0, base: Object.assign({}, net), used: Object.assign({}, net) });
         const some = !!target && Object.keys(open).length > 0;
+        for (const s in dropped) {
+          tracker.suppliesGot[s] = addUp(tracker.suppliesGot[s], dropped[s]);
+          found = true;
+        }
         if (some) {
           tracker.supplies[target] = addUp(had2, open);
           tracker.suppliesOpen = {};
@@ -6209,7 +6251,7 @@ option { background: var(--w-solid, #14181f); }
           const began = raid ? !inside(before, raid) && inside(current, raid) : !Object.keys(had2).length;
           if (!clocks[target] && began) clocks[target] = start();
           const c = clocks[target],
-            all = tracker.supplies[target] || {};
+            all = netSupplies(target);
           if (c && !cleared[target] && raid && inside(before, raid) && !inside(current, raid)) {
             for (const id in all) c.base[id] = (c.base[id] || 0) + all[id] - (c.used[id] || 0);
             c.used = Object.assign({}, all);
@@ -6218,16 +6260,14 @@ option { background: var(--w-solid, #14181f); }
           for (const m of killed) {
             const t = timed[m] && timed[m].at === now ? timed[m].ms : 0;
             const c =
-              clocks[m] ||
-              (clocks[m] =
-                m === target ? start() : { ms: 0, n: 0, base: Object.assign({}, tracker.supplies[m]), used: {} });
+              clocks[m] || (clocks[m] = m === target ? start() : { ms: 0, n: 0, base: netSupplies(m), used: {} });
             if (t > 0) c.ms += t;
-            else if (m === target) c.base = addUp(c.base, open);
-            c.used = Object.assign({}, tracker.supplies[m]);
+            else c.base = less(m === target ? addUp(c.base, open) : c.base, dropped[m]);
+            c.used = netSupplies(m);
           }
         for (const s in cleared) {
           if (RAIDS[s] && inside(current, s)) continue;
-          const all = tracker.supplies[s] || {},
+          const all = netSupplies(s),
             c = clocks[s];
           if (!c || c.late) clocks[s] = { ms: 0, n: 0, base: Object.assign({}, all), used: Object.assign({}, all) };
           else {
@@ -6242,21 +6282,23 @@ option { background: var(--w-solid, #14181f); }
       }
 
       // Supplies used per hour or per clear.
-      function supplyPace(source, id) {
+      function supplyPace(source, id, gain) {
         const c = tracker.suppliesClock[source],
           run = source === 'fight_caves' || !!RAIDS[source];
         if (!c || !(run ? c.n > 0 && c.ms > 0 : c.ms >= 3 * 60000)) return null;
-        const n = (c.used[id] || 0) - (c.base[id] || 0);
+        const n = ((c.used[id] || 0) - (c.base[id] || 0)) * (gain ? -1 : 1);
         return n > 0 ? { n, hour: n / (c.ms / 3600000), run: run ? n / c.n : 0 } : null;
       }
 
       const runWord = source => (RAIDS[source] ? 'clear' : 'completion');
 
       function supplyRate(source, id) {
-        const p = supplyPace(source, id),
-          short = x => (x >= 10 ? formatNumber(Math.round(x)) : String(+x.toFixed(1)));
+        const uses = supplyPace(source, id),
+          p = uses || supplyPace(source, id, true),
+          about = uses ? '~' : '+';
+        const short = x => (x >= 10 ? formatNumber(Math.round(x)) : String(+x.toFixed(1)));
         return p
-          ? (p.run ? '~' + short(p.run) + ' a ' + runWord(source) + ' · ' : '') + '~' + short(p.hour) + '/h'
+          ? (p.run ? about + short(p.run) + ' a ' + runWord(source) + ' · ' : '') + about + short(p.hour) + '/h'
           : '';
       }
 
@@ -11178,7 +11220,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -11188,6 +11230,12 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.0.1',
+        [
+          'Loot: when a monster drops something you also use up, such as Nagrath’s scales, Used Supplies now shows the difference. A gain is green with a plus.',
+        ],
+      ],
       [
         '1.0.0',
         [
