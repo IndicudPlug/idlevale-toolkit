@@ -1,0 +1,24 @@
+name: Something doesn't work
+description: Report a problem with IdleVale Toolkit
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report
+      description: Click the gear in any of the plugin's windows, then "Copy problem report" under Help, and paste it here. It has no names, chat or game data in it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshot
+      description: Optional. Cover other players' names and private chat first.
