@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest something new or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Which window is it for, and what would it help you with?
+    validations:
+      required: true
