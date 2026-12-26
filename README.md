@@ -1,4 +1,6 @@
-# IdleVale Toolkit
+<p align="center"><img src="images/banner.png" alt="IdleVale Toolkit: three tools for IdleVale in one userscript" width="840"></p>
+<p align="center"><a href="https://raw.githubusercontent.com/IndicudPlug/idlevale-toolkit/main/idlevale-toolkit.user.js"><img src="images/install.png" alt="Install IdleVale Toolkit" height="44"></a></p>
+<p align="center"><sub>Needs the Tampermonkey extension. The steps are under <a href="#install">Install</a>.</sub></p>
 
 A Tampermonkey userscript for [IdleVale](https://idlevale.gg) with three tools in one:
 
@@ -8,7 +10,9 @@ A Tampermonkey userscript for [IdleVale](https://idlevale.gg) with three tools i
 
 Each tool has its own button on the game's bar and can be turned off on its own.
 
-This is a fan-made tool. It is not made by or connected to IdleVale.
+<p align="center"><img src="images/in-game.png" alt="IdleVale during a raid, with the plugin's buttons on the bar and the Style window open" width="840"></p>
+
+*This is a fan-made tool. It is not made by or connected to IdleVale.*
 
 ## Install
 
@@ -22,6 +26,10 @@ New versions install by themselves through Tampermonkey.
 It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and script managers may work, but aren't tested.
 
 ## What it does
+
+| Your raid or monster | Your loot | Your XP |
+| :---: | :---: | :---: |
+| <img src="images/loot-overview.png" alt="Loot Tracker, Overview tab: clears per hour, run times and drop chances for a raid" width="240"> | <img src="images/loot-boxes.png" alt="Loot Tracker, Loot tab: everything received from a raid, with rarity glow" width="240"> | <img src="images/xp-tracker.png" alt="XP Tracker: XP per hour and time to the next level for each combat skill" width="240"> |
 
 ### Loot Tracker
 - Kills, kills per hour, and the supplies you use, for the monster or raid you're on.
@@ -42,6 +50,8 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 - Colors, transparency and size for the chat and for all windows.
 - Extra chat tabs for your drops and your own messages, repeated lines counted as one, and highlighted words.
 - Your own hotkeys, and several layouts to switch between.
+
+<p align="center"><img src="images/style-editor.png" alt="Style's editor: every part of the interface can be dragged, hidden and recolored" width="840"></p>
 
 ### For all of them
 - Every character has its own totals.
@@ -72,7 +82,7 @@ Clearing your browser's data, or moving to another browser or computer, loses yo
 
 1. Click the gear in any of the windows, then **Copy problem report** under Help. It has no names, chat or game data in it.
 2. Send it in one of these ways, and say what you did and what you saw:
-   - Open a [new issue](https://github.com/IndicudPlug/idlevale-toolkit/issues/new) here on GitHub and paste the report.
+   - Open a [new issue](https://github.com/IndicudPlug/idlevale-toolkit/issues/new/choose) here on GitHub. The form asks for the report.
    - Or send a direct message to **Indicud** on Discord.
 
 ## License
