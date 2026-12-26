@@ -3,7 +3,7 @@
 A Tampermonkey userscript for [IdleVale](https://idlevale.gg) with three tools in one:
 
 - **Loot Tracker** counts your kills and loot, with drop odds and rarities.
-- **Skilling Tracker** shows XP per hour, profit and time to your next level.
+- **XP Tracker** shows XP per hour, profit and time to your next level.
 - **Style** moves, hides and recolors the game's interface.
 
 Each tool has its own button on the game's bar and can be turned off on its own.
@@ -29,9 +29,9 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 - Raid clears, run times and a raid log.
 - Rare drops you're still missing, and how long it has been since the last one.
 - An alert for rare drops. You choose the rarity, and can mute any item.
-- Backups, and your loot as a CSV file.
+- Your loot as a CSV file.
 
-### Skilling Tracker
+### XP Tracker
 - XP per hour and time to the next level or your own goal, for every skill. Combat skills and Slayer have their own page.
 - Items gained and used, and your profit per hour, with prices you can change.
 - How long your materials will last.

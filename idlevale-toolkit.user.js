@@ -4,11 +4,12 @@
 // @author       IndicudPlug
 // @license      MIT
 // @version      1.0.0
-// @description  Loot tracker, skilling tracker and interface styles in one. It only reads the game and never plays for you
+// @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
 // @updateURL    https://raw.githubusercontent.com/IndicudPlug/idlevale-toolkit/main/idlevale-toolkit.user.js
 // @downloadURL  https://raw.githubusercontent.com/IndicudPlug/idlevale-toolkit/main/idlevale-toolkit.user.js
+// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIyMCIgZmlsbD0iIzFjMjAyOSIgc3Ryb2tlPSIjM2E0MjUyIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMzUgMjZ2LTZjMC01IDMtOCA4LThoMTBjNSAwIDggMyA4IDh2NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGY5YmIwIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTQgNDRjMC0xMiA2LTIwIDE2LTIwaDM2YzEwIDAgMTYgOCAxNiAyMHoiIGZpbGw9IiNiMDNhNDgiLz48cGF0aCBkPSJNMTQgNDRjMC0xMiA2LTIwIDE2LTIwaDE4djIweiIgZmlsbD0iI2Q5NTU2MyIvPjxyZWN0IHg9IjE0IiB5PSI0NCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjE3IiBmaWxsPSIjM2EwZjE4Ii8+PHBhdGggZD0iTTE0IDU5aDY4djE0YTcgNyAwIDAgMS03IDdIMjFhNyA3IDAgMCAxLTctN3oiIGZpbGw9IiM5YTJmM2QiLz48cGF0aCBkPSJNMTQgNTloMzR2MjFIMjFhNyA3IDAgMCAxLTctN3oiIGZpbGw9IiNjNzQ4NTYiLz48cGF0aCBkPSJNMTcgNDNoOWwtNC41IDl6IiBmaWxsPSIjZjZmMGRlIi8+PHBhdGggZD0iTTI4IDQzaDlsLTQuNSA5eiIgZmlsbD0iI2Y2ZjBkZSIvPjxwYXRoIGQ9Ik0zOSA0M2g5bC00LjUgOXoiIGZpbGw9IiNmNmYwZGUiLz48cGF0aCBkPSJNNTAgNDNoOWwtNC41IDl6IiBmaWxsPSIjZjZmMGRlIi8+PHBhdGggZD0iTTYxIDQzaDlsLTQuNSA5eiIgZmlsbD0iI2Y2ZjBkZSIvPjxwYXRoIGQ9Ik03MCA0M2g5bC00LjUgOXoiIGZpbGw9IiNmNmYwZGUiLz48cGF0aCBkPSJNMjIgNjJoOWwtNC41LTh6IiBmaWxsPSIjZjZmMGRlIi8+PHBhdGggZD0iTTYwIDYyaDlsLTQuNS04eiIgZmlsbD0iI2Y2ZjBkZSIvPjxwYXRoIGQ9Ik02OSA2Mmg5bC00LjUtOHoiIGZpbGw9IiNmNmYwZGUiLz48cGF0aCBkPSJNMzYgNTVoMTh2MThjMCA2LTMgOS05IDlzLTktMy05LTl6IiBmaWxsPSIjZjA3MDhhIi8+PHBhdGggZD0iTTQ1IDU2djE4IiBzdHJva2U9IiNjOTRmNmIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSIzNCIgcj0iNi41IiBmaWxsPSIjZjdjZjRkIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSIzNCIgcj0iNi41IiBmaWxsPSIjZjdjZjRkIi8+PGVsbGlwc2UgY3g9IjM1IiBjeT0iMzQiIHJ4PSIyIiByeT0iNC44IiBmaWxsPSIjMTQxODFmIi8+PGVsbGlwc2UgY3g9IjYxIiBjeT0iMzQiIHJ4PSIyIiByeT0iNC44IiBmaWxsPSIjMTQxODFmIi8+PC9zdmc+
 // @match        https://idlevale.gg/*
 // @run-at       document-idle
 // @grant        GM_notification
@@ -16,24 +17,28 @@
 // @noframes
 // ==/UserScript==
 
-// Three parts and a core. Each part is one function that sees nothing of the
-// others. The core at the end hands it the game's save and chat, a bar button with a window,
-// its own storage, timers and listeners, so it can stop a part and clear away all
-// it added.
+/**
+ * IdleVale Toolkit
+ *
+ * Loot Tracker, XP Tracker and Style for https://idlevale.gg.
+ * It reads the game's save and chat, and never changes the save or plays the game.
+ * Every part runs on its own and can be turned off in the settings.
+ *
+ * Copyright (c) 2026 IndicudPlug, MIT License
+ * https://github.com/IndicudPlug/idlevale-toolkit
+ */
 
 (() => {
-'use strict';
-const PARTS = [];
-// The permission above is for the taskbar and notifications (callOut in the core). With it,
-// Tampermonkey gives a script a `window` of its own, and this is the page's.
-const PAGE = typeof unsafeWindow === 'object' && unsafeWindow || window;
+  'use strict';
+  const PARTS = [];
+  // The page's own window, whatever the script manager puts in its place.
+  const PAGE = (typeof unsafeWindow === 'object' && unsafeWindow) || window;
 
-// ===========================================================================
-// SHARED BY ALL PARTS
-// ===========================================================================
-// Used by all three parts and the core: the game's items, and the look of the windows.
+  // ------------------------------------------------------------
+  // Shared by all parts
+  // ------------------------------------------------------------
 
-const VALUES_RAW = `
+  const VALUES_RAW = `
         coins:1;adamant_arrowtips:25;adamant_bolts_unf:19;adamant_limbs:384;adamantite_bar:1000;adamantite_ore:400;aragogs_heartsilk:500000:Aragog’s heartsilk;arrow_shaft:1;big_bones:15;bird_nest:100;black_dragon_leather:1400;black_dragonhide:1250;black_tourmaline_core:50000;blue_dragon_leather:650;blue_dragonhide:560;bones:1;magic_fang:120000:Bright fang;broad_arrowheads:30;bronze_arrowtips:1;bronze_bar:12;brood_eye:150000;burnt_fish:1;burnt_meat:1;carapace_shard:150000;caviar:120;clotted_heart:5000;coal:45;compost:25;copper_ore:5;cowhide:3;crushed_nest:120;dark_fishing_bait:6;diamond:3000;draconic_visage:50000;dragon_arrowtips:500;dragon_bar:20000;dragon_bolts_unf:800;dragon_bones:900;dragon_harpoon:30000;dragon_head:5000;dragon_metal_shard:1200;drakebone_limbs:60000
         lantadyme_seed:3202:Emberbane seed;emerald:600;torstol_seed:4340:Fangbane seed;feather:1;kwuarm_seed:1887:Furyroot seed;gold_bar:300;gold_ore:150;grand_star_idol:40000;green_dragon_leather:440;green_dragonhide:380;hardleather:12:Hard leather;headless_arrow:1;heartwood_logs:1500;tanzanite_fang:150000:Hollow fang;hydra_eye:20000:Hydra’s eye;hydra_fang:20000:Hydra’s fang;hydra_heart:20000:Hydra’s heart;imbued_heart:25000;iron_arrowtips:2;iron_bar:28;iron_ore:17;tarromin_seed:91:Keenleaf seed;dagannoth_bones:1500:Krakhorn bones;leaping_salmon:40;leaping_sturgeon:80;leaping_trout:20;leather:6;logs:4;magic_logs:600;malzareths_eye:600000:Malzareth's eye;maple_logs:40;mithril_arrowtips:10;mithril_bar:400;mithril_bolts_unf:8;mithril_limbs:156;mithril_ore:162;serpentine_visage:100000:Nagrath’s crest;zulrahs_venom:400:Nagrath’s venom gland;oak_logs:10;onyx:25000;potato_cactus:30
         raw_anchovies:8;raw_anglerfish:400;raw_beef:2;raw_chicken:2;raw_dark_crab:450;raw_karambwan:40:Raw inkfish;raw_lobster:35;raw_monkfish:140;raw_salmon:20;raw_shark:300;raw_shrimp:3;raw_swordfish:120;raw_trout:12;red_dragon_leather:960;red_dragonhide:840;rock_hammer:500;roe:30;ruby:1200;rune_arrowtips:100;rune_bolts_unf:192;rune_essence:4;rune_limbs:3840;runite_bar:5000:Runic bar;runite_ore:2000:Runic ore;sandworms:3;sapphire:300;seaweed:3;silk:60;silverhawk_feather:200;snapdragon_seed:2311;guam_seed:6:Sparleaf seed;ectoplasm:60:Spectral ectoplasm;star_idol:12000;starmetal_arrowtips:750;starmetal_bar:12000;starmetal_bolts_unf:1200;starmetal_ore:2500;steel_arrowtips:4;steel_bar:150;steel_bolts_unf:3;steel_limbs:60;steel_studs:150;supercompost:150;swiftsilk_skein:150000;tin_ore:5;toadflax_seed:871;uncut_diamond:500;uncut_emerald:100;uncut_onyx:10000;uncut_ruby:200;uncut_sapphire:50;broad_bolts_unf:40:Unfinished broad bolts;ranarr_seed:619:Vesperwort seed;willow_logs:16;wolf_bones:15;yew_logs:160
@@ -49,23 +54,36 @@ const VALUES_RAW = `
         adamant_boots:1500;adamant_full_helm:3520;adamant_gloves:2500;adamant_med_helm:1920;adamant_platebody:12800;adamant_platelegs:6400;ashen_hunter_body:600000:Ashen Hunter body;ashen_hunter_chaps:450000:Ashen Hunter chaps;ashen_hunter_hood:300000:Ashen Hunter hood;ahrims_hood:60000:Ashra’s hood;ahrims_robeskirt:110000:Ashra’s robeskirt;ahrims_robetop:150000:Ashra’s robetop;splitbark_top:2400:Barkweave body;splitbark_hat:1200:Barkweave helm;splitbark_bottom:1800:Barkweave legs;black_dhide_body:6720;black_dhide_boots:2240;black_dhide_chaps:4480;black_dhide_coif:2240;black_dhide_vambraces:2240;black_mask:500;blue_dhide_body:3120;blue_dhide_boots:1040;blue_dhide_chaps:2080;blue_dhide_coif:1040;blue_dhide_vambraces:1040;bronze_full_helm:44;bronze_gloves:38;bronze_med_helm:24;bronze_platebody:160;bronze_platelegs:80;brood_sac_boots:200000:Brood-sac boots;broodguard_boots:200000;barrows_gloves:30000:Brothers’ gloves;coif:24;cooking_gauntlets:6000;dragon_boots:60000;dragon_chainbody:150000;dragon_full_helm:80000;dragon_gloves:15000;dragon_med_helm:60000;dragon_platebody:200000;dragon_platelegs:120000;dragonfire_boots:6000;dharoks_helm:60000:Dravik’s helm;dharoks_platebody:150000:Dravik’s platebody;dharoks_platelegs:110000:Dravik’s platelegs;earmuffs:200;face_mask:200;ferocious_gloves:120000;goblin_scout_hood:400:Goblin scout’s hood;guthans_chainskirt:110000:Gorrick’s chainskirt;guthans_helm:60000:Gorrick’s helm;guthans_platebody:150000:Gorrick’s platebody;granite_boots:80000;granite_gloves:90000;granite_legs:60000;green_dhide_body:2112;green_dhide_boots:704;green_dhide_chaps:1408;green_dhide_coif:704;green_dhide_vambraces:704;hard_leather_body:80:Hardleather body;iron_full_helm:154;iron_gloves:125;iron_med_helm:84;iron_platebody:560;iron_platelegs:280;karils_coif:60000:Kael’s coif;karils_leatherskirt:110000:Kael’s leatherskirt;karils_leathertop:150000:Kael’s leathertop;kingsguard_helm:200000;kingsguard_platebody:400000;kingsguard_platelegs:300000;leather_body:30;leather_boots:12;leather_chaps:26;leather_gloves:15;leather_vambraces:18;ancestral_hat:240000:Malzareth's hat;ancestral_bottom:360000:Malzareth's robe bottom;ancestral_top:480000:Malzareth's robe top;mithril_boots:700;mithril_full_helm:1430;mithril_gloves:1000;mithril_med_helm:780;mithril_platebody:5200;mithril_platelegs:2600;obsidian_helmet:20000;obsidian_platebody:60000;obsidian_platelegs:45000
         red_dhide_body:4608;red_dhide_boots:1536;red_dhide_chaps:3072;red_dhide_coif:1536;red_dhide_vambraces:1536;rune_boots:12000;rune_full_helm:20000;rune_gloves:6250;rune_med_helm:10000;rune_platebody:50000;rune_platelegs:30000;silkstride_boots:200000;silverhawk_boots:2000;mystic_boots:3000:Starweave boots;mystic_hat:5000:Starweave hat;mystic_bottom:7500:Starweave robe bottom;mystic_top:10000:Starweave robe top;steel_boots:300;steel_full_helm:550;steel_gloves:375;steel_med_helm:300;steel_platebody:2000;steel_platelegs:1000;studded_body:850;studded_chaps:750;threefold_boots:800000;torags_helm:60000:Torvald’s helm;torags_platebody:150000:Torvald’s platebody;torags_platelegs:110000:Torvald’s platelegs;veracs_brassard:150000:Varek’s brassard;veracs_helm:60000:Varek’s helm;veracs_plateskirt:110000:Varek’s plateskirt;veyl_hat:46000:Veyl's hat;veyl_bottom:69000:Veyl's robe bottom;veyl_top:92000:Veyl's robe top;infinity_boots:9000:Voidweave boots;infinity_bottom:27000:Voidweave bottoms;infinity_hat:18000:Voidweave hat;infinity_top:36000:Voidweave top;xerician_hat:240:Warlock’s hat;xerician_bottom:360:Warlock’s robe;xerician_top:480:Warlock’s top;wizard_boots:1000;wizard_hat:20;wizard_bottom:30:Wizard robe skirt;wizard_top:40:Wizard robe top
     `;
-const ITEM_NAMES = new Map();                     // only ids whose name can't be read from the id
-for (const line of VALUES_RAW.split(/[;\n]+/)) {
+  const ITEM_NAMES = new Map(); // Only ids whose name can't be read from the id
+  for (const line of VALUES_RAW.split(/[;\n]+/)) {
     const [id, , name] = line.trim().split(':');
     if (id) ITEM_NAMES.set(id, name || '');
-}
-for (const [id, name] of [['mud_battlestaff', 'Alchemist’s mudstaff'], ['smoke_battlestaff', 'Alchemist’s smokestaff'], ['hunters_cloak', 'Hunter’s cloak']]) ITEM_NAMES.set(id, name);   // renamed on the Wiki, or not in the list
-function itemName(id) {
-    const s = ITEM_NAMES.get(id) || id.replace(/_/g, ' ').replace(/\bmed\b/, 'medium').replace(/\bdhide\b/, 'd’hide').replace(/ unf$/, ' (unf)').replace(/ i$/, ' (i)');
+  }
+  for (const [id, name] of [
+    ['mud_battlestaff', 'Alchemist’s mudstaff'],
+    ['smoke_battlestaff', 'Alchemist’s smokestaff'],
+    ['hunters_cloak', 'Hunter’s cloak'],
+  ])
+    ITEM_NAMES.set(id, name); // Renamed on the Wiki, or not in the list
+
+  function itemName(id) {
+    const s =
+      ITEM_NAMES.get(id) ||
+      id
+        .replace(/_/g, ' ')
+        .replace(/\bmed\b/, 'medium')
+        .replace(/\bdhide\b/, 'd’hide')
+        .replace(/ unf$/, ' (unf)')
+        .replace(/ i$/, ' (i)');
     return s.charAt(0).toUpperCase() + s.slice(1).replace(/'/g, '’');
-}
+  }
 
-// One ✕ for every window and every text field.
-const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
+  // Close icon, shared by all windows and text fields.
+  const CROSS =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
 
-// Added after each window's own styles. Tabs look like the ones in the game's own
-// windows: the open one is light.
-const LOOK = {
+  // Styles shared by all windows.
+  const LOOK = {
     all: `
 #panel { overflow: hidden; }
 #close, #aio-gear { flex: none; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; background: #262c37; border: 1px solid #3a4252; border-radius: 9px; color: #e6eaf2; cursor: pointer; }
@@ -98,17 +116,35 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .muted, .hint, .now-state, .now-act, .lbc, .lbs, .lbm, .lbx, .drow .sub, .drow .x, .monster span:not(:first-child):not(:last-child) { color: #a7afbe; }
 .hint { margin: 6px 0 0; font-size: 13px; }
 .list-header { padding: 12px 14px 0 !important; }
-.list-header span, .list-header span:first-child { color: #a7afbe !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0; text-transform: none !important; }`
-};
-// The windows' own colors as variables, so that Style can change them. Without Style each
-// falls back to the color itself. What must always be readable (messages, and the tools for
-// moving things) keeps the plain look.
-const SKIN = { '#1c2029': 'bg', '#262c37': 'tile', '#303846': 'hover', '#14181f': 'field', '#3a4252': 'line', '#2e3440': 'line', '#0c0e13': 'shadow',
-    '#e6eaf2': 'ink', '#e4e8ef': 'ink', '#eceff4': 'ink', '#c3cad6': 'muted', '#a7afbe': 'muted', '#8d96a7': 'muted', '#7c879a': 'muted',
-    '#6fd07e': 'good', '#f29b9b': 'bad', '#8fb8ff': 'link' };
-const skin = css => css.replace(/(^|[;{\s])color:\s*(#(?:f2c14e|f7c948|f5c542|f7cf4d))\b/gi, '$1color: var(--w-gold,$2)')
-    .replace(/(?<!,)#[0-9a-f]{6}\b/gi, c => (SKIN[c.toLowerCase()] ? 'var(--w-' + SKIN[c.toLowerCase()] + ',' + c + ')' : c));
-const SKINNED = `
+.list-header span, .list-header span:first-child { color: #a7afbe !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0; text-transform: none !important; }`,
+  };
+  // Window colors as CSS variables, so that Style can change them.
+  const SKIN = {
+    '#1c2029': 'bg',
+    '#262c37': 'tile',
+    '#303846': 'hover',
+    '#14181f': 'field',
+    '#3a4252': 'line',
+    '#2e3440': 'line',
+    '#0c0e13': 'shadow',
+    '#e6eaf2': 'ink',
+    '#e4e8ef': 'ink',
+    '#eceff4': 'ink',
+    '#c3cad6': 'muted',
+    '#a7afbe': 'muted',
+    '#8d96a7': 'muted',
+    '#7c879a': 'muted',
+    '#6fd07e': 'good',
+    '#f29b9b': 'bad',
+    '#8fb8ff': 'link',
+  };
+  const skin = css =>
+    css
+      .replace(/(^|[;{\s])color:\s*(#(?:f2c14e|f7c948|f5c542|f7cf4d))\b/gi, '$1color: var(--w-gold,$2)')
+      .replace(/(?<!,)#[0-9a-f]{6}\b/gi, c =>
+        SKIN[c.toLowerCase()] ? 'var(--w-' + SKIN[c.toLowerCase()] + ',' + c + ')' : c,
+      );
+  const SKINNED = `
 #panel { border-radius: var(--w-r, 16px); text-shadow: var(--w-glow, none); }
 #panel :is(.tab.on, .main, .chip.on, .key.wait, .sure), #panel :is(input, select, option) { text-shadow: none; }
 option { background: var(--w-solid, #14181f); }
@@ -116,534 +152,732 @@ option { background: var(--w-solid, #14181f); }
 .now-sup[aria-expanded=true], .now-sup:hover:not([aria-pressed=true]) { color: var(--w-ink, #ffffff); }
 #now-undo-text { color: var(--w-bad, #ffb4b4); }
 .action.reset:hover { background: var(--w-hover, #3b2a30); }
-.ui.box, .edit, .msg, #reset-bar, #now-undo, .hdr-reset, #loot-opts { ${[...new Set([...Object.values(SKIN), 'gold', 'solid', 'glow', 'tint'])].map(k => '--w-' + k + ': initial;').join(' ')} }`;
-// The gear and the ✕ are drawn, not typed, so they look the same in every font.
-function dress(root, id) {
+.ui.box, .edit, .msg, #reset-bar, #now-undo, .hdr-reset { ${[...new Set([...Object.values(SKIN), 'gold', 'solid', 'glow', 'tint'])].map(k => '--w-' + k + ': initial;').join(' ')} }`;
+
+  // Adds the shared styles and icons to a window.
+  function dress(root, id) {
     const style = document.createElement('style');
     for (const s of root.querySelectorAll('style')) s.textContent = skin(s.textContent);
     style.textContent = skin(LOOK.all + (LOOK[id] || '')) + SKINNED;
     root.append(style);
     for (const b of root.querySelectorAll('button')) if (b.textContent.trim() === '✕') b.innerHTML = CROSS;
-}
+  }
 
-// What the game's status box says you are doing, and the skill on its XP line. It changes
-// with the action itself; the save follows up to 15 seconds later. This is the page's text
-// as it is written, so it is there too when Style hides the box. '' when there is none.
-// In a fight: "Fighting: Thornback boar (Ember Burst)", then "4 kills this trip".
-function doing() {
-    const box = document.getElementById('status'), row = box && box.querySelector('.st-row');
+  // Reads the current activity, skill and kill count from the status box.
+  function doing() {
+    const box = document.getElementById('status'),
+      row = box && box.querySelector('.st-row');
     if (!row) return { what: '', skill: '', fight: false, kills: null };
-    const b = row.querySelector('b'), xp = box.querySelector('.st-xp2'), all = row.textContent;
-    const what = (b ? b.textContent : all.split(/\d/)[0]).trim(), n = all.replace(b ? b.textContent : '', '').match(/([\d,]+)\s+kills?\s+this\s+trip/i);
-    return { what, skill: xp ? xp.textContent.split('·')[0].trim().toLowerCase() : '', fight: /^fighting\b/i.test(what), kills: n ? Number(n[1].replace(/,/g, '')) : null };
-}
+    const b = row.querySelector('b'),
+      xp = box.querySelector('.st-xp2'),
+      all = row.textContent;
+    const what = (b ? b.textContent : all.split(/\d/)[0]).trim(),
+      n = all.replace(b ? b.textContent : '', '').match(/([\d,]+)\s+kills?\s+this\s+trip/i);
+    return {
+      what,
+      skill: xp ? xp.textContent.split('·')[0].trim().toLowerCase() : '',
+      fight: /^fighting\b/i.test(what),
+      kills: n ? Number(n[1].replace(/,/g, '')) : null,
+    };
+  }
 
-// One number per day, by the clock of this computer, for five weeks.
-const dayKey = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-function today(days) {
+  // Daily totals, kept for five weeks.
+  const dayKey = (back = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() - back);
+    return (
+      d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    );
+  };
+
+  function today(days) {
     const k = dayKey();
-    if (!days[k]) { days[k] = {}; const old = dayKey(35); for (const d in days) if (d < old) delete days[d]; }
+    if (!days[k]) {
+      days[k] = {};
+      const old = dayKey(35);
+      for (const d in days) if (d < old) delete days[d];
+    }
     return days[k];
-}
-// Seven bars, oldest first, and the sum of these and of the seven days before.
-function weekBars(box, days, field, tip) {
-    const of = i => Number((days[dayKey(i)] || {})[field]) || 0, last = [6, 5, 4, 3, 2, 1, 0], top = Math.max(1, ...last.map(of));
+  }
+
+  // Draws a bar chart of the last seven days.
+  function weekBars(box, days, field, tip) {
+    const of = i => Number((days[dayKey(i)] || {})[field]) || 0,
+      last = [6, 5, 4, 3, 2, 1, 0],
+      top = Math.max(1, ...last.map(of));
     const sig = JSON.stringify([dayKey(), last.map(i => days[dayKey(i)])]);
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    box.replaceChildren(...last.map(i => {
-        const col = document.createElement('span'), bar = document.createElement('i'), name = document.createElement('small'), d = new Date();
+    box.replaceChildren(
+      ...last.map(i => {
+        const col = document.createElement('span'),
+          bar = document.createElement('i'),
+          name = document.createElement('small'),
+          d = new Date();
         d.setDate(d.getDate() - i);
-        bar.style.height = (of(i) ? Math.max(3, Math.round(44 * of(i) / top)) : 1) + 'px';
+        bar.style.height = (of(i) ? Math.max(3, Math.round((44 * of(i)) / top)) : 1) + 'px';
         name.textContent = i ? d.toLocaleDateString([], { weekday: 'short' }) : 'Today';
-        col.title = d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + '\n' + tip(days[dayKey(i)] || {});
+        col.title =
+          d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) +
+          '\n' +
+          tip(days[dayKey(i)] || {});
         col.append(bar, name);
         return col;
-    }));
-}
-const weekSum = (days, field, from) => [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (Number((days[dayKey(from + i)] || {})[field]) || 0), 0);
+      }),
+    );
+  }
 
-// ===========================================================================
-// IDLEVALE LOOT TRACKER, from v7.47. The core gives it the save, the chat, its button, its window, storage and timers.
-// ===========================================================================
-PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker","host":"idlevale-kill-tracker","keys":["idlevale-kill-tracker-v1","idlevale-kill-tracker-wiki"],"solo":["idlevale-kill-tracker-v1","idlevale-kill-tracker-wiki"],"marks":""}, run({ gameSave, saveNo, awayGains, countItems, onLast, onChat, newCount, saveCopy, addWindow, alerts, alarm, canCall, localStorage, console, setInterval, setTimeout, clearTimeout, requestAnimationFrame, MutationObserver, ResizeObserver, onWindow, onDocument }) {
-(() => {
-    'use strict';
+  const weekSum = (days, field, from) =>
+    [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (Number((days[dayKey(from + i)] || {})[field]) || 0), 0);
 
-    const GAME_KEY = 'hollowbrook-proto-v2';
-    const TRACKER_KEY = 'idlevale-kill-tracker-v1';
-    const POLL_INTERVAL = 500;
-    const CHEST_DISPLAY_TIME = 5 * 60 * 1000;
-    const CLUE_DISPLAY_TIME = 20 * 60 * 1000;
+  // ------------------------------------------------------------
+  // Loot Tracker
+  // ------------------------------------------------------------
+  PARTS.push({
+    id: 'loot',
+    name: 'Loot Tracker',
+    old: 'IdleVale Loot Tracker',
+    host: 'idlevale-kill-tracker',
+    keys: ['idlevale-kill-tracker-v1', 'idlevale-kill-tracker-wiki'],
+    solo: ['idlevale-kill-tracker-v1', 'idlevale-kill-tracker-wiki'],
+    marks: '',
+    run({
+      gameSave,
+      saveNo,
+      awayGains,
+      countItems,
+      onLast,
+      onChat,
+      newCount,
+      saveCopy,
+      backups,
+      addWindow,
+      alerts,
+      alarm,
+      canCall,
+      localStorage,
+      console,
+      setInterval,
+      setTimeout,
+      clearTimeout,
+      requestAnimationFrame,
+      MutationObserver,
+      ResizeObserver,
+      onWindow,
+      onDocument,
+    }) {
+      const TRACKER_KEY = 'idlevale-kill-tracker-v1';
+      const POLL_INTERVAL = 500;
+      const CHEST_DISPLAY_TIME = 5 * 60 * 1000;
+      const CLUE_DISPLAY_TIME = 20 * 60 * 1000;
 
-    // Keep the existing storage schema to preserve v1.8/v1.9 data.
-    // WARNING: do not bump this casually. The migration in loadTracker() wipes
-    // session loot/chest/clue data whenever the saved version is lower. Additive
-    // schema changes (such as lootNames) are migrated non-destructively there.
-    const STORAGE_VERSION = 1.8;
+      const STORAGE_VERSION = 1.8;
 
-    let previous = null;
+      let previous = null;
 
-    // The shadow root is assigned during dashboard setup below. Declaring it
-    // (and the $ helper) up here means helpers defined earlier in the file can
-    // never hit a temporal-dead-zone error; they simply see null until the
-    // dashboard exists.
-    let shadow = null;
-    const $ = id => (shadow ? shadow.getElementById(id) : null);
+      let shadow = null;
+      const $ = id => (shadow ? shadow.getElementById(id) : null);
 
-    // --------------------------------------------------
-    // WIKI DROP DATA AND RARITY
-    // --------------------------------------------------
-    //
-    // Rarity depends on WHERE an item drops: the Wiki gives every drop its own
-    // chance per monster (Runic ore is Common from Krakhorn Rex but Rare from the
-    // Red dragon). The save tells us which monster each drop came from, so every
-    // drop is judged by that monster's own table instead of one global label.
+      // ------------------------------------------------------------
+      // Wiki drop data and rarity
+      // ------------------------------------------------------------
 
-    // Generated from the IdleVale Wiki (https://idlevale.gg/wiki.html) on 2026-12-19.
-    // Key = the monster id used by the game save's loot table. Each item reads
-    // name|1-in-N chance|tier, where the tier is the Wiki's own label:
-    // A Always, C Common, U Uncommon, R Rare, V Very rare. Coins, bones, runes
-    // and herbs are left out because they are never coloured.
-    let WIKI_DATE = '2026-12-20';
-    const BAKED_DATE = WIKI_DATE;
-    const WIKI_DROPS = {
+      const WIKI_DATE = '2026-12-20';
+      const WIKI_DROPS = {
         chicken: ['Chicken', 'Raw chicken|1|A;Feather|2|C;Silverhawk feather|100|R'],
         cow: ['Cow', 'Raw beef|1|A;Cowhide|1|A;Limpwurt root|13|U'],
-        goblin: ['Goblin', 'Bronze dagger|20|U;Bronze medium helm|30|U;Bronze scimitar|40|U;Goblin war paint|60|R;Staff of air|120|R;Bone amulet|120|R'],
+        goblin: [
+          'Goblin',
+          'Bronze dagger|20|U;Bronze medium helm|30|U;Bronze scimitar|40|U;Goblin war paint|60|R;Staff of air|120|R;Bone amulet|120|R',
+        ],
         scorpion: ['Ridge scorpion', 'Iron ore|7|C'],
-        bandit: ['Ridge bandit', 'Shrimp|13|U;Iron dagger|18|U;Iron bar|18|U;Iron medium helm|26|U;Iron scimitar|52|R;Staff of fire|105|R'],
-        sand_crab: ['Sand crab', 'Seaweed|6|C;Raw shrimp|10|U;Snape grass|12|U;Potato cactus|21|U;Raw lobster|62|R;Staff of water|124|R'],
+        bandit: [
+          'Ridge bandit',
+          'Shrimp|13|U;Iron dagger|18|U;Iron bar|18|U;Iron medium helm|26|U;Iron scimitar|52|R;Staff of fire|105|R',
+        ],
+        sand_crab: [
+          'Sand crab',
+          'Seaweed|6|C;Raw shrimp|10|U;Snape grass|12|U;Potato cactus|21|U;Raw lobster|62|R;Staff of water|124|R',
+        ],
         boar: ['Thornback boar', 'Raw beef|1|A;Cowhide|11|U;Willow logs|14|U;Limpwurt root|14|U;White berries|23|U'],
         dark_wizard: ['Dark wizard', 'Warlock’s hat|50|U;Warlock’s robe|67|R;Warlock’s top|100|R;Barkweave helm|200|R'],
         wolf: ['Bramble wolf', 'White berries|13|U;Iron bar|18|U;Iron kiteshield|54|R'],
-        dwarf: ['Dwarf', 'Coal|1.67|C;Mithril ore|11|U;Iron bar|13|U;Steel bar|18|U;Steel medium helm|27|U;Adamantite ore|36|U;Steel scimitar|54|R;Mithril dagger|107|R'],
-        animated_tome: ['Animated tome', 'Tome of the drowned|128|R;Adept wand|200|R;Master wand|800|V;Veyl’s pendant|1000|V'],
-        green_dragon: ['Green dragon', 'Green dragonhide|1|A;Mithril bar|19|U;Adamantite ore|23|U;Steel platelegs|29|U;Mithril kiteshield|58|R;Adamant full helm|115|R;Obsidian cape|200|R;Dragon head|200|R'],
-        warlock: ['Warlock', 'Barkweave helm|45|U;Barkweave legs|54|R;Barkweave body|67|R;Starweave hat|67|R;Starweave robe bottom|89|R;Starweave boots|120|R;Starweave robe top|134|R;Adept wand|150|R;Voidweave boots|300|V;Voidweave hat|400|V;Voidweave bottoms|600|V;Voidweave top|800|V'],
-        blue_dragon: ['Blue dragon', 'Blue dragonhide|1|A;Adamantite bar|22|U;Mithril platelegs|27|U;Runic ore|36|U;Adamant kiteshield|54|R;Rune medium helm|100|R;Rune dagger|108|R;Dragon head|150|R;Obsidian cape|200|R'],
-        red_dragon: ['Red dragon', 'Red dragonhide|1|A;Dragon metal shard|18|U;Adamantite bar|18|U;Adamant platebody|35|U;Runic ore|53|R;Rune medium helm|53|R;Rune full helm|100|R;Rune kiteshield|100|R;Rune platelegs|100|R;Dragon head|100|R;Rune scimitar|106|R;Obsidian cape|200|R;Rune platebody|200|R;Dragonhide buckler|256|V'],
-        black_dragon: ['Black dragon', 'Black dragonhide|1|A;Dragon metal shard|1|A;Runic ore|23|U;Magic logs|23|U;Runic bar|31|U;Rune full helm|46|U;Rune kiteshield|46|U;Rune platelegs|93|R;Dragon scimitar|128|R;Obsidian cape|200|R;Dragon medium helm|256|V'],
-        gutrot: ['Gutrot', 'Bronze platebody|8|C;Iron dagger|16|U;Chieftain’s war horn|21|U;Gutrot’s signet|32|U;Chieftain’s horned helm|64|R;Goblin scout’s hood|64|R;Gutrot’s cleaver|128|R;Gutrot Jr.|1500|V'],
-        ironjaw: ['Old Ironjaw', 'Iron ore|1|A;Iron rivets|3|C;Iron bar|8|C;Iron platebody|16|U;Iron kiteshield|16|U;Golem-core amulet|26|U;Forgeheart ring|43|U;Rusted crown|64|R;Ironjaw’s riveter|64|R;Ironjaw’s hammer|128|R;Dragon pickaxe|256|V;Pebble|1500|V'],
-        briar_witch: ['The Briar Witch', 'Willow logs|1|A;Lobster|9|C;Iron platebody|13|U;Ring of the briar|43|U;Briar wreath|64|R;Briar grimoire|64|R;Leaf-bladed thornblade|128|R;Dragon axe|256|V;Sproutling|1500|V'],
-        dreadnoth: ['Dreadnoth the Jellied', 'Clotted heart|8|C;Mithril bar|13|U;Adamantite bar|16|U;Uncut sapphire|21|U;Uncut emerald|21|U;Uncut ruby|21|U;Horned skull staff|64|R;Clotted quiver|64|R;Granite hammer|64|R;Jellyling|1500|V'],
-        archmage_veyl: ['Archmage Veyl', 'Magic logs|17|U;Master wand|120|R;Ancient staff|128|R;Veyl’s pendant|160|R;Veyl’s hat|200|R;Veyl’s robe bottom|240|V;Veyl’s mantle|240|V;Veyl’s robe top|300|V;Little Archmage|1500|V'],
-        king_black_dragon: ['Elder Black Dragon', 'Black dragonhide|1|A;Dragon metal shard|1|A;Adamantite bar|13|U;Runic bar|17|U;Raw shark|17|U;Magic logs|21|U;Rune platelegs|35|U;Rune kiteshield|35|U;Dragon medium helm|96|R;Dragon longsword|144|R;Dragon battleaxe|144|R;Draconic visage|375|V;Dragon full helm|384|V;Dragon platelegs|480|V;Dragon kiteshield|600|V;Dragon platebody|960|V;Elder Drakeling|1500|V'],
-        dagannoth_rex: ['Krakhorn Rex', 'Runic ore|6|C;Raw shark|6|C;Runic bar|10|C;Uncut diamond|10|C;Rune platelegs|25|U;Berserker ring|160|R;Warrior ring|160|R;Dragon axe|160|R;Kingsguard platebody|160|R;Rex Jr.|2250|V'],
-        dagannoth_prime: ['Krakhorn Prime', 'Raw shark|7|C;Uncut diamond|9|C;Seers ring|160|R;Alchemist’s mudstaff|160|R;Dragon axe|160|R;Kingsguard platelegs|160|R;Kingsguard ward|160|R;Prime Jr.|2250|V'],
-        dagannoth_supreme: ['Krakhorn Supreme', 'Magic logs|7|C;Yew logs|7|C;Raw shark|7|C;Runic bar|9|C;Uncut diamond|9|C;Archers ring|160|R;Dragon axe|160|R;Kingsguard helm|160|R;Supreme Jr.|2250|V'],
-        ozryx: ['Ozryx', 'Runic ore|9|C;Magic logs|11|U;Uncut diamond|15|U;Riftseer cape|128|R;Azure riftward|128|R;Verdant riftward|128|R;Peeper|1500|V'],
-        dusk: ['Dusk', 'Runic ore|8|C;Adamantite bar|8|C;Magic logs|12|U;Uncut diamond|15|U;Granite maul|120|R;Granite gloves|160|R;Granite ring|160|R;Granite boots|200|R;Black tourmaline core|300|V;Noon|1500|V'],
-        aragog: ['Aragog', 'Runic bar|10|C;Magic logs|10|C;Raw shark|10|C;Silk|12|U;Runic ore|12|U;Uncut diamond|12|U;Aragog’s quiver|160|R;Carapace shard|160|R;Swiftsilk skein|160|R;Brood eye|160|R;Aragog’s heartsilk|512|V;Broodling|2250|V'],
-        vexis: ['Vexis', 'Runic bar|7|C;Magic logs|8|C;Raw anglerfish|8|C;Uncut diamond|10|U;Uncut onyx|81|R;Ferocious gloves|180|R;Hydra’s eye|180|R;Hydra’s fang|180|R;Hydra’s heart|180|R;Vexling|2250|V'],
-        zulrah: ['Nagrath', 'Nagrath’s scales|1|A;Nagrath’s venom gland|5|C;Runic ore|12|U;Magic logs|12|U;Raw shark|12|U;Uncut diamond|16|U;Hollow fang|128|R;Bright fang|128|R;Nagrath’s crest|128|R;Uncut onyx|512|V;Jar of swamp|600|V;Snakeling|1500|V'],
+        dwarf: [
+          'Dwarf',
+          'Coal|1.67|C;Mithril ore|11|U;Iron bar|13|U;Steel bar|18|U;Steel medium helm|27|U;Adamantite ore|36|U;Steel scimitar|54|R;Mithril dagger|107|R',
+        ],
+        animated_tome: [
+          'Animated tome',
+          'Tome of the drowned|128|R;Adept wand|200|R;Master wand|800|V;Veyl’s pendant|1000|V',
+        ],
+        green_dragon: [
+          'Green dragon',
+          'Green dragonhide|1|A;Mithril bar|19|U;Adamantite ore|23|U;Steel platelegs|29|U;Mithril kiteshield|58|R;Adamant full helm|115|R;Obsidian cape|200|R;Dragon head|200|R',
+        ],
+        warlock: [
+          'Warlock',
+          'Barkweave helm|45|U;Barkweave legs|54|R;Barkweave body|67|R;Starweave hat|67|R;Starweave robe bottom|89|R;Starweave boots|120|R;Starweave robe top|134|R;Adept wand|150|R;Voidweave boots|300|V;Voidweave hat|400|V;Voidweave bottoms|600|V;Voidweave top|800|V',
+        ],
+        blue_dragon: [
+          'Blue dragon',
+          'Blue dragonhide|1|A;Adamantite bar|22|U;Mithril platelegs|27|U;Runic ore|36|U;Adamant kiteshield|54|R;Rune medium helm|100|R;Rune dagger|108|R;Dragon head|150|R;Obsidian cape|200|R',
+        ],
+        red_dragon: [
+          'Red dragon',
+          'Red dragonhide|1|A;Dragon metal shard|18|U;Adamantite bar|18|U;Adamant platebody|35|U;Runic ore|53|R;Rune medium helm|53|R;Rune full helm|100|R;Rune kiteshield|100|R;Rune platelegs|100|R;Dragon head|100|R;Rune scimitar|106|R;Obsidian cape|200|R;Rune platebody|200|R;Dragonhide buckler|256|V',
+        ],
+        black_dragon: [
+          'Black dragon',
+          'Black dragonhide|1|A;Dragon metal shard|1|A;Runic ore|23|U;Magic logs|23|U;Runic bar|31|U;Rune full helm|46|U;Rune kiteshield|46|U;Rune platelegs|93|R;Dragon scimitar|128|R;Obsidian cape|200|R;Dragon medium helm|256|V',
+        ],
+        gutrot: [
+          'Gutrot',
+          'Bronze platebody|8|C;Iron dagger|16|U;Chieftain’s war horn|21|U;Gutrot’s signet|32|U;Chieftain’s horned helm|64|R;Goblin scout’s hood|64|R;Gutrot’s cleaver|128|R;Gutrot Jr.|1500|V',
+        ],
+        ironjaw: [
+          'Old Ironjaw',
+          'Iron ore|1|A;Iron rivets|3|C;Iron bar|8|C;Iron platebody|16|U;Iron kiteshield|16|U;Golem-core amulet|26|U;Forgeheart ring|43|U;Rusted crown|64|R;Ironjaw’s riveter|64|R;Ironjaw’s hammer|128|R;Dragon pickaxe|256|V;Pebble|1500|V',
+        ],
+        briar_witch: [
+          'The Briar Witch',
+          'Willow logs|1|A;Lobster|9|C;Iron platebody|13|U;Ring of the briar|43|U;Briar wreath|64|R;Briar grimoire|64|R;Leaf-bladed thornblade|128|R;Dragon axe|256|V;Sproutling|1500|V',
+        ],
+        dreadnoth: [
+          'Dreadnoth the Jellied',
+          'Clotted heart|8|C;Mithril bar|13|U;Adamantite bar|16|U;Uncut sapphire|21|U;Uncut emerald|21|U;Uncut ruby|21|U;Horned skull staff|64|R;Clotted quiver|64|R;Granite hammer|64|R;Jellyling|1500|V',
+        ],
+        archmage_veyl: [
+          'Archmage Veyl',
+          'Magic logs|17|U;Master wand|120|R;Ancient staff|128|R;Veyl’s pendant|160|R;Veyl’s hat|200|R;Veyl’s robe bottom|240|V;Veyl’s mantle|240|V;Veyl’s robe top|300|V;Little Archmage|1500|V',
+        ],
+        king_black_dragon: [
+          'Elder Black Dragon',
+          'Black dragonhide|1|A;Dragon metal shard|1|A;Adamantite bar|13|U;Runic bar|17|U;Raw shark|17|U;Magic logs|21|U;Rune platelegs|35|U;Rune kiteshield|35|U;Dragon medium helm|96|R;Dragon longsword|144|R;Dragon battleaxe|144|R;Draconic visage|375|V;Dragon full helm|384|V;Dragon platelegs|480|V;Dragon kiteshield|600|V;Dragon platebody|960|V;Elder Drakeling|1500|V',
+        ],
+        dagannoth_rex: [
+          'Krakhorn Rex',
+          'Runic ore|6|C;Raw shark|6|C;Runic bar|10|C;Uncut diamond|10|C;Rune platelegs|25|U;Berserker ring|160|R;Warrior ring|160|R;Dragon axe|160|R;Kingsguard platebody|160|R;Rex Jr.|2250|V',
+        ],
+        dagannoth_prime: [
+          'Krakhorn Prime',
+          'Raw shark|7|C;Uncut diamond|9|C;Seers ring|160|R;Alchemist’s mudstaff|160|R;Dragon axe|160|R;Kingsguard platelegs|160|R;Kingsguard ward|160|R;Prime Jr.|2250|V',
+        ],
+        dagannoth_supreme: [
+          'Krakhorn Supreme',
+          'Magic logs|7|C;Yew logs|7|C;Raw shark|7|C;Runic bar|9|C;Uncut diamond|9|C;Archers ring|160|R;Dragon axe|160|R;Kingsguard helm|160|R;Supreme Jr.|2250|V',
+        ],
+        ozryx: [
+          'Ozryx',
+          'Runic ore|9|C;Magic logs|11|U;Uncut diamond|15|U;Riftseer cape|128|R;Azure riftward|128|R;Verdant riftward|128|R;Peeper|1500|V',
+        ],
+        dusk: [
+          'Dusk',
+          'Runic ore|8|C;Adamantite bar|8|C;Magic logs|12|U;Uncut diamond|15|U;Granite maul|120|R;Granite gloves|160|R;Granite ring|160|R;Granite boots|200|R;Black tourmaline core|300|V;Noon|1500|V',
+        ],
+        aragog: [
+          'Aragog',
+          'Runic bar|10|C;Magic logs|10|C;Raw shark|10|C;Silk|12|U;Runic ore|12|U;Uncut diamond|12|U;Aragog’s quiver|160|R;Carapace shard|160|R;Swiftsilk skein|160|R;Brood eye|160|R;Aragog’s heartsilk|512|V;Broodling|2250|V',
+        ],
+        vexis: [
+          'Vexis',
+          'Runic bar|7|C;Magic logs|8|C;Raw anglerfish|8|C;Uncut diamond|10|U;Uncut onyx|81|R;Ferocious gloves|180|R;Hydra’s eye|180|R;Hydra’s fang|180|R;Hydra’s heart|180|R;Vexling|2250|V',
+        ],
+        zulrah: [
+          'Nagrath',
+          'Nagrath’s scales|1|A;Nagrath’s venom gland|5|C;Runic ore|12|U;Magic logs|12|U;Raw shark|12|U;Uncut diamond|16|U;Hollow fang|128|R;Bright fang|128|R;Nagrath’s crest|128|R;Uncut onyx|512|V;Jar of swamp|600|V;Snakeling|1500|V',
+        ],
         fight_caves: ['The Cinder Cave', 'Fire cape|1|A;Dragon defender|20|U;Little Ignarok|225|V'],
         tempoross: ['The Maelstrom', 'Dragon harpoon|200|R;Whirlet|900|V'],
         bloom: ['The Bloom Tyrant', 'Bottomless compost bucket|35|U;Magic secateurs|50|U;Bloomling|1125|V'],
-        gargoyle: ['Gargoyle', 'Adamantite bar|10|C;Steel bar|10|C;Runic ore|16|U;Uncut ruby|25|U;Uncut diamond|49|U;Rune full helm|98|R;Starweave robe top|150|R;Dragon boots|200|R;Granite maul|400|V'],
+        gargoyle: [
+          'Gargoyle',
+          'Adamantite bar|10|C;Steel bar|10|C;Runic ore|16|U;Uncut ruby|25|U;Uncut diamond|49|U;Rune full helm|98|R;Starweave robe top|150|R;Dragon boots|200|R;Granite maul|400|V',
+        ],
         crawling_hand: ['Crawling hand', 'Leather gloves|14|U;Crawling hand|113|R;Steel boots|128|R'],
-        cave_crawler: ['Cave crawler', 'Iron ore|9|C;Shrimp|21|U;Limpwurt root|26|U;Staff of earth|128|R;Black mask|128|R;Steel boots|128|R'],
+        cave_crawler: [
+          'Cave crawler',
+          'Iron ore|9|C;Shrimp|21|U;Limpwurt root|26|U;Staff of earth|128|R;Black mask|128|R;Steel boots|128|R',
+        ],
         banshee: ['Banshee', 'Uncut sapphire|46|U;Mithril boots|128|R'],
-        spectre: ['Aberrant spectre', 'Spectral ectoplasm|9|C;Iron bar|13|U;Anchovies|13|U;Iron full helm|43|U;Black mask|65|R;Spectral veil|130|R'],
-        rockslug: ['Gravelslug', 'Iron ore|8|C;Coal|10|C;Copper ore|12|U;Tin ore|12|U;Uncut sapphire|33|U;Uncut emerald|49|U;Mithril boots|128|R'],
-        cockatrice: ['Cockatrice', 'Feather|10|C;Uncut sapphire|29|U;Uncut emerald|57|R;Mithril full helm|114|R;Adamant boots|128|R'],
-        pyrefiend: ['Emberfiend', 'Steel bar|12|U;Mithril ore|17|U;Uncut sapphire|25|U;Uncut emerald|49|U;Staff of fire|99|R;Adamant boots|128|R'],
-        basilisk: ['Basilisk', 'Adamantite ore|14|U;Mithril bar|14|U;Uncut emerald|29|U;Uncut ruby|57|R;Adamant full helm|57|R;Rune boots|128|R;Starweave hat|300|V'],
+        spectre: [
+          'Aberrant spectre',
+          'Spectral ectoplasm|9|C;Iron bar|13|U;Anchovies|13|U;Iron full helm|43|U;Black mask|65|R;Spectral veil|130|R',
+        ],
+        rockslug: [
+          'Gravelslug',
+          'Iron ore|8|C;Coal|10|C;Copper ore|12|U;Tin ore|12|U;Uncut sapphire|33|U;Uncut emerald|49|U;Mithril boots|128|R',
+        ],
+        cockatrice: [
+          'Cockatrice',
+          'Feather|10|C;Uncut sapphire|29|U;Uncut emerald|57|R;Mithril full helm|114|R;Adamant boots|128|R',
+        ],
+        pyrefiend: [
+          'Emberfiend',
+          'Steel bar|12|U;Mithril ore|17|U;Uncut sapphire|25|U;Uncut emerald|49|U;Staff of fire|99|R;Adamant boots|128|R',
+        ],
+        basilisk: [
+          'Basilisk',
+          'Adamantite ore|14|U;Mithril bar|14|U;Uncut emerald|29|U;Uncut ruby|57|R;Adamant full helm|57|R;Rune boots|128|R;Starweave hat|300|V',
+        ],
         infernal_mage: ['Infernal mage', 'Staff of fire|46|U;Uncut ruby|46|U;Starweave boots|128|R'],
         bloodveld: ['Bloodmaw', 'Iron ore|12|U;Steel bar|12|U;Uncut ruby|31|U;Rune medium helm|93|R'],
-        turoth: ['Leafback', 'Uncut ruby|35|U;Adamant kiteshield|53|R;Uncut diamond|106|R;Rune boots|128|R;Leaf-bladed sword|300|V'],
+        turoth: [
+          'Leafback',
+          'Uncut ruby|35|U;Adamant kiteshield|53|R;Uncut diamond|106|R;Rune boots|128|R;Leaf-bladed sword|300|V',
+        ],
         dagannoth: ['Krakhorn', 'Raw shark|8|C;Raw swordfish|10|C;Seaweed|12|U;Uncut ruby|33|U;Adamant platebody|99|R'],
-        kurask: ['Leafhulk', 'Adamantite bar|19|U;Uncut ruby|37|U;Rune medium helm|111|R;Uncut diamond|111|R;Dragon boots|200|R;Leaf-bladed sword|250|V;Leaf-bladed battleaxe|400|V'],
-        dust_devil: ['Dust devil', 'Adamantite bar|10|C;Mithril bar|12|U;Runic ore|19|U;Uncut diamond|32|U;Rune medium helm|49|U;Dragon chainbody|600|V'],
+        kurask: [
+          'Leafhulk',
+          'Adamantite bar|19|U;Uncut ruby|37|U;Rune medium helm|111|R;Uncut diamond|111|R;Dragon boots|200|R;Leaf-bladed sword|250|V;Leaf-bladed battleaxe|400|V',
+        ],
+        dust_devil: [
+          'Dust devil',
+          'Adamantite bar|10|C;Mithril bar|12|U;Runic ore|19|U;Uncut diamond|32|U;Rune medium helm|49|U;Dragon chainbody|600|V',
+        ],
         nechryael: ['Gravecaller', 'Uncut diamond|30|U;Rune full helm|45|U;Rune boots|60|R;Dragon boots|120|R'],
-        abyssal_demon: ['Abyssal demon', 'Runic bar|25|U;Magic logs|25|U;Adamant platebody|33|U;Uncut diamond|33|U;Rune medium helm|49|U;Abyssal lash|350|V'],
-        skeletal_wyvern: ['Skeletal wyvern', 'Adamantite bar|10|C;Runic ore|12|U;Uncut diamond|32|U;Rune full helm|49|U;Granite legs|256|V;Dragon platelegs|512|V'],
-        smoke_devil: ['Smoke devil', 'Runic bar|14|U;Magic logs|14|U;Uncut diamond|21|U;Alchemist’s smokestaff|256|V;Veyl’s pendant|300|V'],
-        dark_beast: ['Dark beast', 'Runic ore|10|C;Adamantite bar|10|C;Uncut diamond|20|U;Rune platelegs|40|U;Dark bow|512|V'],
-        drake: ['Drake', 'Runic ore|8|C;Runic bar|13|U;Uncut diamond|20|U;Rune kiteshield|39|U;Drakebone limbs|250|V;Draconic visage|300|V']
-    };
+        abyssal_demon: [
+          'Abyssal demon',
+          'Runic bar|25|U;Magic logs|25|U;Adamant platebody|33|U;Uncut diamond|33|U;Rune medium helm|49|U;Abyssal lash|350|V',
+        ],
+        skeletal_wyvern: [
+          'Skeletal wyvern',
+          'Adamantite bar|10|C;Runic ore|12|U;Uncut diamond|32|U;Rune full helm|49|U;Granite legs|256|V;Dragon platelegs|512|V',
+        ],
+        smoke_devil: [
+          'Smoke devil',
+          'Runic bar|14|U;Magic logs|14|U;Uncut diamond|21|U;Alchemist’s smokestaff|256|V;Veyl’s pendant|300|V',
+        ],
+        dark_beast: [
+          'Dark beast',
+          'Runic ore|10|C;Adamantite bar|10|C;Uncut diamond|20|U;Rune platelegs|40|U;Dark bow|512|V',
+        ],
+        drake: [
+          'Drake',
+          'Runic ore|8|C;Runic bar|13|U;Uncut diamond|20|U;Rune kiteshield|39|U;Drakebone limbs|250|V;Draconic visage|300|V',
+        ],
+      };
 
-    const RARITY_RANK = {
-        'Gold': -1,
+      const RARITY_RANK = {
+        Gold: -1,
         'Very rare': 0,
-        'Rare': 1,
-        'Uncommon': 2,
-        'Common': 3,
-        'Always': 4
-    };
-    const RARITY_COLORS = {
-        'Common': '#b8c0cc',
-        'Uncommon': '#55c878',
-        'Rare': '#55a8ff',
+        Rare: 1,
+        Uncommon: 2,
+        Common: 3,
+        Always: 4,
+      };
+      const RARITY_COLORS = {
+        Common: '#b8c0cc',
+        Uncommon: '#55c878',
+        Rare: '#55a8ff',
         'Very rare': '#c084fc',
-        'Gold': '#f5c542'
-    };
-    const TIER_NAMES = {
-        A: 'Always', C: 'Common', U: 'Uncommon', R: 'Rare', V: 'Very rare'
-    };
+        Gold: '#f5c542',
+      };
+      const TIER_NAMES = {
+        A: 'Always',
+        C: 'Common',
+        U: 'Uncommon',
+        R: 'Rare',
+        V: 'Very rare',
+      };
 
-    function normalizeItemName(name) {
-        return String(name || '').trim().toLowerCase()
-            .replace(/[‘’]/g, '’')
-            .replace(/[']/g, '’')
-            .replace(/\s+/g, ' ');
-    }
+      function normalizeItemName(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[‘’]/g, '’')
+          .replace(/[']/g, '’')
+          .replace(/\s+/g, ' ');
+      }
 
-    // Canonical key for matching one item across sources. The game's save uses
-    // ids like "chieftains_war_horn" while chat and the Wiki use display names
-    // like "Chieftain’s war horn"; keeping only letters and digits makes them
-    // compare equal.
-    function canonKey(name) {
-        return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    }
+      // Canonical key for matching one item across sources.
+      function canonKey(name) {
+        return String(name || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      }
 
-    // The save stores items by id ("big_bones"); make that readable. A few ids
-    // abbreviate ("iron_med_helm" is "Iron medium helm" on the Wiki).
-    // No alert and not in Recent rare drops, put on the two lists of the Data tab once.
-    // After that they are the player's own lists: what is taken off stays off.
-    function startQuiet(t) {
+      // Items that start out without an alert and hidden from Recent rare drops.
+      function startQuiet(t) {
         if (t.quiet >= 1) return;
-        for (const name of ('Iron scimitar;Iron kiteshield;Steel scimitar;Steel boots;Mithril dagger;Mithril kiteshield;Mithril full helm;Mithril boots;' +
-            'Adamant kiteshield;Adamant full helm;Adamant platebody;Adamant boots;Rune dagger;Rune scimitar;Rune medium helm;Rune full helm;Rune kiteshield;' +
-            'Rune platelegs;Rune platebody;Rune boots;Runic ore;Uncut emerald;Uncut ruby;Uncut diamond;Silverhawk feather;' +
-            'Staff of air;Staff of water;Staff of earth;Staff of fire').split(';')) t.muted[canonKey(name)] = t.unlisted[canonKey(name)] = true;
+        for (const name of (
+          'Iron scimitar;Iron kiteshield;Steel scimitar;Steel boots;Mithril dagger;Mithril kiteshield;Mithril full helm;Mithril boots;' +
+          'Adamant kiteshield;Adamant full helm;Adamant platebody;Adamant boots;Rune dagger;Rune scimitar;Rune medium helm;Rune full helm;Rune kiteshield;' +
+          'Rune platelegs;Rune platebody;Rune boots;Runic ore;Uncut emerald;Uncut ruby;Uncut diamond;Silverhawk feather;' +
+          'Staff of air;Staff of water;Staff of earth;Staff of fire'
+        ).split(';'))
+          t.muted[canonKey(name)] = t.unlisted[canonKey(name)] = true;
         t.quiet = 1;
-    }
-    function idToName(id) {
-        return String(id || '').replace(/_/g, ' ').replace(/\bmed\b/g, 'medium').trim();
-    }
+      }
 
-    // Keys in the save's per-monster `loot` table that are NOT ordinary monster
-    // drops. Chest and casket rewards are counted from the chat ("You loot the
-    // chest", "Casket opened"), so they are skipped here to avoid double
-    // counting. Pets are keyed by pet id, not by item.
-    const SAVE_LOOT_EXCLUDE = /chest|casket|clue|barrows|^pets$/i;
+      function idToName(id) {
+        return String(id || '')
+          .replace(/_/g, ' ')
+          .replace(/\bmed\b/g, 'medium')
+          .trim();
+      }
 
-    // Barrows chest rewards use a different Wiki layout, so these 25
-    // rewards are maintained manually from the Barrows chest page.
-    // normalizeItemName makes straight/curly apostrophes match.
-    const BARROWS_GOLD_ITEMS = new Set([
-        'dravik’s helm',
-        'dravik’s platebody',
-        'dravik’s platelegs',
-        'dravik’s greataxe',
-        'varek’s helm',
-        'varek’s brassard',
-        'varek’s plateskirt',
-        'varek’s flail',
-        'gorrick’s helm',
-        'gorrick’s platebody',
-        'gorrick’s chainskirt',
-        'gorrick’s warspear',
-        'torvald’s helm',
-        'torvald’s platebody',
-        'torvald’s platelegs',
-        'torvald’s hammers',
-        'ashra’s hood',
-        'ashra’s robetop',
-        'ashra’s robeskirt',
-        'ashra’s staff',
-        'kael’s coif',
-        'kael’s leathertop',
-        'kael’s leatherskirt',
-        'kael’s crossbow',
-        'brothers’ gloves',
-    ].map(normalizeItemName));
+      // Sources in the save's loot table that are not monsters.
+      const SAVE_LOOT_EXCLUDE = /chest|casket|clue|barrows|^pets$/i;
 
-    // Barrows rewards are always Gold, whatever they dropped from.
-    const BARROWS_GOLD_KEYS = new Map([...BARROWS_GOLD_ITEMS].map(name => [canonKey(name), name]));
+      const BARROWS_GOLD_ITEMS = new Set(
+        [
+          'dravik’s helm',
+          'dravik’s platebody',
+          'dravik’s platelegs',
+          'dravik’s greataxe',
+          'varek’s helm',
+          'varek’s brassard',
+          'varek’s plateskirt',
+          'varek’s flail',
+          'gorrick’s helm',
+          'gorrick’s platebody',
+          'gorrick’s chainskirt',
+          'gorrick’s warspear',
+          'torvald’s helm',
+          'torvald’s platebody',
+          'torvald’s platelegs',
+          'torvald’s hammers',
+          'ashra’s hood',
+          'ashra’s robetop',
+          'ashra’s robeskirt',
+          'ashra’s staff',
+          'kael’s coif',
+          'kael’s leathertop',
+          'kael’s leatherskirt',
+          'kael’s crossbow',
+          'brothers’ gloves',
+        ].map(normalizeItemName),
+      );
 
-    // Index of the baked-in data.
-    const DROP_SOURCES = new Map();   // monster id -> { name, drops: Map(item key -> { n, rarity }) }
-    const WIKI_NAMES = new Map();     // item key -> the Wiki's spelling
-    const ITEM_ENTRIES = new Map();   // item key -> every entry for it, across all tables
+      // Chest rewards are always Gold.
+      const BARROWS_GOLD_KEYS = new Map([...BARROWS_GOLD_ITEMS].map(name => [canonKey(name), name]));
 
-    const typicalCache = new Map();
-    const sourceMatchCache = new Map();
-    const tableCache = new Map();
+      // Lookup tables built from the drop data.
+      const DROP_SOURCES = new Map();
+      const WIKI_NAMES = new Map(); // Item key -> the Wiki's spelling
+      const ITEM_ENTRIES = new Map();
 
-    // ------------------------------------------------------------------
-    // CORRECTIONS
-    // Everything the Wiki gets wrong or calls differently from the game lives
-    // here, in one place. It is applied on top of the Wiki data every time the
-    // tables are built, so importing a fresh Wiki scrape never undoes it.
-    //   names         save monster id -> the name shown in the game
-    //   sourceAliases save monster id -> the Wiki page slug that has its drops
-    //   idAliases     item id -> the Wiki's name for it ('*' = every monster;
-    //                 a monster id = only that monster)
-    //   drops         monster id -> entries to add or replace: 'Item|1 in N|tier'
-    //                 (tier: C Common, U Uncommon, R Rare, V Very rare)
-    //   tiers         item name -> tier for it in every table, keeping the odds
-    // The Data tab lists any correction the Wiki data now agrees with, so you
-    // can tell when one is no longer needed.
-    // ------------------------------------------------------------------
-    const CORRECTIONS = {
+      const typicalCache = new Map();
+      const sourceMatchCache = new Map();
+      const tableCache = new Map();
+
+      const CORRECTIONS = {
         names: {
-            malzareth: 'The Vaults of Malzareth',
-            dagannoth_rex: 'Krakhorn Rex', dagannoth_prime: 'Krakhorn Prime',
-            dagannoth_supreme: 'Krakhorn Supreme', dagannoth: 'Krakhorn',
-            bloodveld: 'Bloodmaw', pyrefiend: 'Emberfiend', rockslug: 'Gravelslug',
-            zulrah: 'Nagrath', spectre: 'Aberrant spectre', mayor: 'Mayor Grumblewick',
-            raids: 'Raids', fight_caves: 'The Cinder Cave', crimson_depths: 'The Crimson Depths',
-            // Cinderkin Cave
-            tz_kih: 'Cinder bat', tz_kek: 'Magma blob', tz_kek_sm: 'Magma droplet', yt_hurkot: 'Ember mender',
-            tok_xil: 'Slag slinger', yt_mejkot: 'Slag brute', ket_zek: 'Flame caller',
-            tztok_jad: 'Ignarok',
-            ahrim: 'Ashra', karil: 'Kael', torag: 'Torvald',
-            verac: 'Varek', dharok: 'Dravik', guthan: 'Gorrick'
+          malzareth: 'The Vaults of Malzareth',
+          dagannoth_rex: 'Krakhorn Rex',
+          dagannoth_prime: 'Krakhorn Prime',
+          dagannoth_supreme: 'Krakhorn Supreme',
+          dagannoth: 'Krakhorn',
+          bloodveld: 'Bloodmaw',
+          pyrefiend: 'Emberfiend',
+          rockslug: 'Gravelslug',
+          zulrah: 'Nagrath',
+          spectre: 'Aberrant spectre',
+          mayor: 'Mayor Grumblewick',
+          raids: 'Raids',
+          fight_caves: 'The Cinder Cave',
+          crimson_depths: 'The Crimson Depths',
+          tz_kih: 'Cinder bat',
+          tz_kek: 'Magma blob',
+          tz_kek_sm: 'Magma droplet',
+          yt_hurkot: 'Ember mender',
+          tok_xil: 'Slag slinger',
+          yt_mejkot: 'Slag brute',
+          ket_zek: 'Flame caller',
+          tztok_jad: 'Ignarok',
+          ahrim: 'Ashra',
+          karil: 'Kael',
+          torag: 'Torvald',
+          verac: 'Varek',
+          dharok: 'Dravik',
+          guthan: 'Gorrick',
         },
-        sourceAliases: { tztok_jad: 'fight_caves', bloodveld: 'bloodmaw', vaults: 'malzareth', vaults_of_malzareth: 'malzareth', raid: 'malzareth' },
-        // The game's own names for items whose id spells them differently
-        // (from the game's item list). Merged into idAliases below.
+        sourceAliases: {
+          tztok_jad: 'fight_caves',
+          bloodveld: 'bloodmaw',
+          vaults: 'malzareth',
+          vaults_of_malzareth: 'malzareth',
+          raid: 'malzareth',
+        },
         gameNames: {
-            small_net: "Small fishing net",
-            bronze_med_helm: "Bronze medium helm",
-            mind_rune: "Focus rune",
-            nature_rune: "Life rune",
-            law_rune: "Path rune",
-            grimy_guam: "Grimy sparleaf",
-            guam_leaf: "Sparleaf",
-            grimy_tarromin: "Grimy keenleaf",
-            tarromin: "Keenleaf",
-            grimy_ranarr: "Grimy vesperwort",
-            ranarr_weed: "Vesperwort",
-            grimy_kwuarm: "Grimy furyroot",
-            kwuarm: "Furyroot",
-            grimy_torstol: "Grimy fangbane",
-            torstol: "Fangbane",
-            ectoplasm: "Spectral ectoplasm",
-            iron_med_helm: "Iron medium helm",
-            ironjaw_hammer: "Ironjaw’s hammer",
-            thornblade: "Leaf-bladed thornblade",
-            briar_ring: "Ring of the briar",
-            tzrek_jad: "Little Ignarok",
-            slayer_helm: "Slayer helmet",
-            crawling_hand_trophy: "Crawling hand",
-            moose_staff: "ÄLG",
-            hardleather: "Hard leather",
-            hard_leather_body: "Hardleather body",
-            abyssal_whip: "Abyssal lash",
-            runite_ore: "Runic ore",
-            runite_bar: "Runic bar",
-            chainling: "The Chainling",
-            raw_karambwan: "Raw inkfish",
-            karambwan: "Cooked inkfish",
-            karambwan_vessel: "Inkfish pot",
-            dragon_med_helm: "Dragon medium helm",
-            prince_black_dragon: "Elder Drakeling",
-            tiny_tempor: "Whirlet",
-            occult_necklace: "Veyl’s pendant",
-            broad_bolts_unf: "Unfinished broad bolts",
-            grimy_lantadyme: "Grimy emberbane",
-            lantadyme: "Emberbane",
-            saradomin_brew: "Brimful brew",
-            tzhaar_ket_om: "Cinderkin maul",
-            berserker_necklace: "Cinderkin necklace",
-            zulrahs_scales: "Nagrath’s scales",
-            tanzanite_fang: "Hollow fang",
-            magic_fang: "Bright fang",
-            serpentine_visage: "Nagrath’s crest",
-            zulrahs_venom: "Nagrath’s venom gland",
-            toxic_blowpipe: "Bogpipe",
-            trident_of_the_swamp: "Nagrath’s trident",
-            serpentine_helm: "Nagrath’s helm",
-            antidote_pp: "Antidote++",
-            compost_bucket: "Bottomless compost bucket",
-            tangleroot: "Knotroot",
-            small_pouch: "Small essence pouch",
-            medium_pouch: "Medium essence pouch",
-            large_pouch: "Large essence pouch",
-            giant_pouch: "Giant essence pouch",
-            spar_dummy: "Sparring dummy",
-            barrows_spirit: "Buried Brothers spirit",
-            clue_scroll_herald: "Herald clue scroll",
-            golden_spade: "Giant golden spade",
-            team_cape_red: "Red team cape",
-            team_cape_blue: "Blue team cape",
-            team_cape_green: "Green team cape",
-            team_cape_yellow: "Yellow team cape",
-            amulet_of_glory: "Wayfarer’s amulet",
-            vale_forged_robe: "Vale-forged robe top",
-            trainee_sword: "Trainee's sword",
-            trainee_bow: "Trainee's bow",
-            trainee_staff: "Trainee's staff",
-            goblin_scout_hood: "Goblin scout’s hood",
-            ironjaw_riveter: "Ironjaw’s riveter",
-            mystic_boots: "Starweave boots",
-            infinity_boots: "Voidweave boots",
-            dagannoth_bones: "Krakhorn bones",
-            hydra_eye: "Hydra’s eye",
-            hydra_fang: "Hydra’s fang",
-            hydra_heart: "Hydra’s heart",
-            eternal_slayer_helm: "Eternal Slayer helmet",
-            slayer_idol: "uWu",
-            lamp_1h: "1-hour bonus XP lamp",
-            lamp_3h: "3-hour bonus XP lamp",
-            frost_pet: "Grumpling",
-            sous_chef_rat: "Sous-chef rat",
-            mud_battlestaff: "Alchemist’s mudstaff",
-            smoke_battlestaff: "Alchemist’s smokestaff",
-            golden_ticket: "Golden raffle ticket",
-            squeak_mallet: "Grumplin squeaker",
-            guam_seed: "Sparleaf seed",
-            tarromin_seed: "Keenleaf seed",
-            ranarr_seed: "Vesperwort seed",
-            kwuarm_seed: "Furyroot seed",
-            torstol_seed: "Fangbane seed",
-            lantadyme_seed: "Emberbane seed",
-            herald_satchel: "Herald’s satchel",
-            herald_gilding: "Herald’s gilding",
-            candy_scythe: "Candy cane scythe"
+          small_net: 'Small fishing net',
+          bronze_med_helm: 'Bronze medium helm',
+          mind_rune: 'Focus rune',
+          nature_rune: 'Life rune',
+          law_rune: 'Path rune',
+          grimy_guam: 'Grimy sparleaf',
+          guam_leaf: 'Sparleaf',
+          grimy_tarromin: 'Grimy keenleaf',
+          tarromin: 'Keenleaf',
+          grimy_ranarr: 'Grimy vesperwort',
+          ranarr_weed: 'Vesperwort',
+          grimy_kwuarm: 'Grimy furyroot',
+          kwuarm: 'Furyroot',
+          grimy_torstol: 'Grimy fangbane',
+          torstol: 'Fangbane',
+          ectoplasm: 'Spectral ectoplasm',
+          iron_med_helm: 'Iron medium helm',
+          ironjaw_hammer: 'Ironjaw’s hammer',
+          thornblade: 'Leaf-bladed thornblade',
+          briar_ring: 'Ring of the briar',
+          tzrek_jad: 'Little Ignarok',
+          slayer_helm: 'Slayer helmet',
+          crawling_hand_trophy: 'Crawling hand',
+          moose_staff: 'ÄLG',
+          hardleather: 'Hard leather',
+          hard_leather_body: 'Hardleather body',
+          abyssal_whip: 'Abyssal lash',
+          runite_ore: 'Runic ore',
+          runite_bar: 'Runic bar',
+          chainling: 'The Chainling',
+          raw_karambwan: 'Raw inkfish',
+          karambwan: 'Cooked inkfish',
+          karambwan_vessel: 'Inkfish pot',
+          dragon_med_helm: 'Dragon medium helm',
+          prince_black_dragon: 'Elder Drakeling',
+          tiny_tempor: 'Whirlet',
+          occult_necklace: 'Veyl’s pendant',
+          broad_bolts_unf: 'Unfinished broad bolts',
+          grimy_lantadyme: 'Grimy emberbane',
+          lantadyme: 'Emberbane',
+          saradomin_brew: 'Brimful brew',
+          tzhaar_ket_om: 'Cinderkin maul',
+          berserker_necklace: 'Cinderkin necklace',
+          zulrahs_scales: 'Nagrath’s scales',
+          tanzanite_fang: 'Hollow fang',
+          magic_fang: 'Bright fang',
+          serpentine_visage: 'Nagrath’s crest',
+          zulrahs_venom: 'Nagrath’s venom gland',
+          toxic_blowpipe: 'Bogpipe',
+          trident_of_the_swamp: 'Nagrath’s trident',
+          serpentine_helm: 'Nagrath’s helm',
+          antidote_pp: 'Antidote++',
+          compost_bucket: 'Bottomless compost bucket',
+          tangleroot: 'Knotroot',
+          small_pouch: 'Small essence pouch',
+          medium_pouch: 'Medium essence pouch',
+          large_pouch: 'Large essence pouch',
+          giant_pouch: 'Giant essence pouch',
+          spar_dummy: 'Sparring dummy',
+          barrows_spirit: 'Buried Brothers spirit',
+          clue_scroll_herald: 'Herald clue scroll',
+          golden_spade: 'Giant golden spade',
+          team_cape_red: 'Red team cape',
+          team_cape_blue: 'Blue team cape',
+          team_cape_green: 'Green team cape',
+          team_cape_yellow: 'Yellow team cape',
+          amulet_of_glory: 'Wayfarer’s amulet',
+          vale_forged_robe: 'Vale-forged robe top',
+          trainee_sword: "Trainee's sword",
+          trainee_bow: "Trainee's bow",
+          trainee_staff: "Trainee's staff",
+          goblin_scout_hood: 'Goblin scout’s hood',
+          ironjaw_riveter: 'Ironjaw’s riveter',
+          mystic_boots: 'Starweave boots',
+          infinity_boots: 'Voidweave boots',
+          dagannoth_bones: 'Krakhorn bones',
+          hydra_eye: 'Hydra’s eye',
+          hydra_fang: 'Hydra’s fang',
+          hydra_heart: 'Hydra’s heart',
+          eternal_slayer_helm: 'Eternal Slayer helmet',
+          slayer_idol: 'uWu',
+          lamp_1h: '1-hour bonus XP lamp',
+          lamp_3h: '3-hour bonus XP lamp',
+          frost_pet: 'Grumpling',
+          sous_chef_rat: 'Sous-chef rat',
+          mud_battlestaff: 'Alchemist’s mudstaff',
+          smoke_battlestaff: 'Alchemist’s smokestaff',
+          golden_ticket: 'Golden raffle ticket',
+          squeak_mallet: 'Grumplin squeaker',
+          guam_seed: 'Sparleaf seed',
+          tarromin_seed: 'Keenleaf seed',
+          ranarr_seed: 'Vesperwort seed',
+          kwuarm_seed: 'Furyroot seed',
+          torstol_seed: 'Fangbane seed',
+          lantadyme_seed: 'Emberbane seed',
+          herald_satchel: 'Herald’s satchel',
+          herald_gilding: 'Herald’s gilding',
+          candy_scythe: 'Candy cane scythe',
         },
         idAliases: {
-            '*': {
-                ancestral_hat: 'Malzareth’s hat', ancestral_top: 'Malzareth’s robe top', ancestral_bottom: 'Malzareth’s robe bottom',
-                veyl_hat: 'Veyl’s hat', veyl_top: 'Veyl’s robe top', veyl_bottom: 'Veyl’s robe bottom',
-                xerician_hat: 'Warlock’s hat', xerician_top: 'Warlock’s top', xerician_bottom: 'Warlock’s robe',
-                mystic_hat: 'Starweave hat', mystic_top: 'Starweave robe top',
-                mystic_bottom: 'Starweave robe bottom', mystic_boots: 'Starweave boots',
-                splitbark_hat: 'Barkweave helm', splitbark_top: 'Barkweave body',
-                splitbark_bottom: 'Barkweave legs',
-                infinity_hat: 'Voidweave hat', infinity_top: 'Voidweave top',
-                infinity_bottom: 'Voidweave bottoms', infinity_boots: 'Voidweave boots',
-                gutrots_seal: 'Gutrot’s signet',
-                ironjaw_riveter: 'Ironjaw’s riveter',
-                tanzanite_fang: 'Hollow fang', magic_fang: 'Bright fang',
-                serpentine_visage: 'Nagrath’s crest',
-                zulrahs_scales: 'Nagrath’s scales', zulrahs_venom: 'Nagrath’s venom gland',
-                runite_bar: 'Runic bar', runite_ore: 'Runic ore',
-                soapbox: 'The Soapbox', lamp_1h: '1-hour bonus XP lamp',
-                clue_scroll_herald: 'Herald clue scroll',
-                a_herald_clue: 'Herald clue scroll'   // the name used up to v7.36
-            },
-            // (the same three pieces also work outside the Dark wizard's own table, see '*')
-            dark_wizard: {
-                xerician_hat: 'Warlock’s hat', xerician_top: 'Warlock’s top',
-                xerician_bottom: 'Warlock’s robe'
-            }
+          '*': {
+            ancestral_hat: 'Malzareth’s hat',
+            ancestral_top: 'Malzareth’s robe top',
+            ancestral_bottom: 'Malzareth’s robe bottom',
+            veyl_hat: 'Veyl’s hat',
+            veyl_top: 'Veyl’s robe top',
+            veyl_bottom: 'Veyl’s robe bottom',
+            xerician_hat: 'Warlock’s hat',
+            xerician_top: 'Warlock’s top',
+            xerician_bottom: 'Warlock’s robe',
+            mystic_hat: 'Starweave hat',
+            mystic_top: 'Starweave robe top',
+            mystic_bottom: 'Starweave robe bottom',
+            mystic_boots: 'Starweave boots',
+            splitbark_hat: 'Barkweave helm',
+            splitbark_top: 'Barkweave body',
+            splitbark_bottom: 'Barkweave legs',
+            infinity_hat: 'Voidweave hat',
+            infinity_top: 'Voidweave top',
+            infinity_bottom: 'Voidweave bottoms',
+            infinity_boots: 'Voidweave boots',
+            gutrots_seal: 'Gutrot’s signet',
+            ironjaw_riveter: 'Ironjaw’s riveter',
+            tanzanite_fang: 'Hollow fang',
+            magic_fang: 'Bright fang',
+            serpentine_visage: 'Nagrath’s crest',
+            zulrahs_scales: 'Nagrath’s scales',
+            zulrahs_venom: 'Nagrath’s venom gland',
+            runite_bar: 'Runic bar',
+            runite_ore: 'Runic ore',
+            soapbox: 'The Soapbox',
+            lamp_1h: '1-hour bonus XP lamp',
+            clue_scroll_herald: 'Herald clue scroll',
+            a_herald_clue: 'Herald clue scroll',
+          },
+          dark_wizard: {
+            xerician_hat: 'Warlock’s hat',
+            xerician_top: 'Warlock’s top',
+            xerician_bottom: 'Warlock’s robe',
+          },
         },
         drops: {
-            // The Vaults of Malzareth (raid): the Wiki's unique table. Odds are per
-            // strong clear, not per kill; the pet only drops on a clear.
-            malzareth: [
-                'Chainbreaker claws|100|R', 'Malzareth’s eye|100|R', 'Malzareth’s hat|167|R',
-                'Malzareth’s robe top|167|R', 'Malzareth’s robe bottom|167|R',
-                'Twistroot bow|500|V', 'The Chainling|400|V'
-            ],
-            // The Crimson Depths (raid), from the Wiki: odds per strong clear.
-            crimson_depths: [
-                'Rosethorn defender|90|R', 'Bloodflame cape|90|R', 'Ashen Hunter hood|151|R',
-                'Ashen Hunter body|151|R', 'Ashen Hunter chaps|151|R',
-                'Bloodsteel Spire|690|V', 'Lil Gorgulch|350|V'
-            ],
-            // Both raids put their loot under one save key, 'raids': the Loot tab's
-            // box for it knows the uniques of either.
-            raids: [
-                'Chainbreaker claws|100|R', 'Malzareth’s eye|100|R', 'Malzareth’s hat|167|R',
-                'Malzareth’s robe top|167|R', 'Malzareth’s robe bottom|167|R',
-                'Twistroot bow|500|V', 'The Chainling|400|V',
-                'Rosethorn defender|90|R', 'Bloodflame cape|90|R', 'Ashen Hunter hood|151|R',
-                'Ashen Hunter body|151|R', 'Ashen Hunter chaps|151|R',
-                'Bloodsteel Spire|690|V', 'Lil Gorgulch|350|V'
-            ],
-            // Mayor Grumblewick, from the game's own drop table.
-            mayor: [
-                'Lil Wick|750|V', 'The Soapbox|300|V', 'Campaign trail|300|V',
-                'Landslide name|300|V', '1-hour bonus XP lamp|30|R', 'Herald clue scroll|20|R'
-            ]
+          malzareth: [
+            'Chainbreaker claws|100|R',
+            'Malzareth’s eye|100|R',
+            'Malzareth’s hat|167|R',
+            'Malzareth’s robe top|167|R',
+            'Malzareth’s robe bottom|167|R',
+            'Twistroot bow|500|V',
+            'The Chainling|400|V',
+          ],
+          crimson_depths: [
+            'Rosethorn defender|90|R',
+            'Bloodflame cape|90|R',
+            'Ashen Hunter hood|151|R',
+            'Ashen Hunter body|151|R',
+            'Ashen Hunter chaps|151|R',
+            'Bloodsteel Spire|690|V',
+            'Lil Gorgulch|350|V',
+          ],
+          raids: [
+            'Chainbreaker claws|100|R',
+            'Malzareth’s eye|100|R',
+            'Malzareth’s hat|167|R',
+            'Malzareth’s robe top|167|R',
+            'Malzareth’s robe bottom|167|R',
+            'Twistroot bow|500|V',
+            'The Chainling|400|V',
+            'Rosethorn defender|90|R',
+            'Bloodflame cape|90|R',
+            'Ashen Hunter hood|151|R',
+            'Ashen Hunter body|151|R',
+            'Ashen Hunter chaps|151|R',
+            'Bloodsteel Spire|690|V',
+            'Lil Gorgulch|350|V',
+          ],
+          mayor: [
+            'Lil Wick|750|V',
+            'The Soapbox|300|V',
+            'Campaign trail|300|V',
+            'Landslide name|300|V',
+            '1-hour bonus XP lamp|30|R',
+            'Herald clue scroll|20|R',
+          ],
         },
         tiers: {
-            'Raw lobster': 'U'
+          'Raw lobster': 'U',
         },
-        // Items with one fixed rarity wherever they drop. `note` replaces the
-        // usual "1/n" in the hover text; with no known odds, n stays 0.
         items: {
-            // From superior Slayer monsters, like the Imbued heart and the Eternal gem (the Wiki, 2026-12-25).
-            'Hunter’s cloak': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
-            // From caskets, secret caches, bosses and Frostfall.
-            'Giant golden spade': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Squeaky mallet': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Bottomless teacup': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Halo': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Red team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Blue team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Green team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Yellow team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
-            'Magic shortbow': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
-            'Rune crossbow': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
-            'Ranger boots': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
-            'Robin hood hat': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
-            'Wayfarer’s amulet': { rarity: 'Rare', note: '1/135 per hard casket · Rare' },
-            'Vale-forged pickaxe': { rarity: 'Rare', note: '1/160 per master casket · Rare' },
-            'Vale-forged axe': { rarity: 'Rare', note: '1/160 per master casket · Rare' },
-            'Vale-forged hood': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
-            'Vale-forged robe top': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
-            'Vale-forged robe bottom': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
-            'Wayfarer’s cloak': { rarity: 'Very rare', note: '1/250 per master casket · Very rare' },
-            'Herald’s satchel': { rarity: 'Very rare', note: '1/75 per Herald casket · Very rare' },
-            '3-hour bonus XP lamp': { rarity: 'Rare', note: '1/30 per Herald casket · Rare' },
-            'Herald’s gilding': { rarity: 'Rare', note: '1/20 per Herald casket · Rare' },
-            'Lantern of lost trails': { rarity: 'Very rare', note: '1/300 per secret cache · Very rare' },
-            'Ring of fortune': { rarity: 'Very rare', note: '1/10,000 from every boss · Very rare' },
-            'Candy cane scythe': { rarity: 'Rare', note: '1/150 per Frostfall gift box · Rare' },
-            'Black Santa hat': { rarity: 'Rare', note: '1/60 per Frostfall gift box · Rare' },
-            // Pets that aren't in a monster's drop table, with the Wiki's odds (2026-12-24).
-            'Rocky': { rarity: 'Very rare', note: '1/40,000 per steal · Very rare' },
-            'Giant squirrel': { rarity: 'Very rare', note: '1/3,000 per rooftop lap · Very rare' },
-            'Heron': { rarity: 'Very rare', note: '1/8,000 per catch in the Fishing Guild · Very rare' },
-            'Riftling': { rarity: 'Very rare', note: '1/120,000 per essence · Very rare' },
-            'Sparring dummy': { rarity: 'Very rare', note: '1/5,000 per kill in an Attack style · Very rare' },
-            'Ogre whelp': { rarity: 'Very rare', note: '1/5,000 per kill in a Strength style · Very rare' },
-            'Tortoise knight': { rarity: 'Very rare', note: '1/5,000 per kill in a Defence style · Very rare' },
-            'Spectral archer': { rarity: 'Very rare', note: '1/5,000 per kill with Ranged · Very rare' },
-            'Familiar': { rarity: 'Very rare', note: '1/5,000 per kill with Magic · Very rare' },
-            'Halo moth': { rarity: 'Very rare', note: '1/10,000 per bone · Very rare' },
-            'Potion toad': { rarity: 'Very rare', note: '1/6,000 per kill · Very rare' },
-            'Abyssal imp': { rarity: 'Very rare', note: '1/6,000 per Slayer task kill · Very rare' },
-            'Sous-chef rat': { rarity: 'Very rare', note: '1/35,000 per dish · Very rare' },
-            'Anvil pup': { rarity: 'Very rare', note: '1/4,000 per item smithed · Very rare' },
-            'Woodpecker': { rarity: 'Very rare', note: '1/30,000 per item fletched · Very rare' },
-            'Gem beetle': { rarity: 'Very rare', note: '1/35,000 per item crafted · Very rare' },
-            'Herb bee': { rarity: 'Very rare', note: '1/50,000 per potion or herb · Very rare' },
-            'Canary': { rarity: 'Very rare', note: '1/30,000 per ore · Very rare' },
-            'Stumpy': { rarity: 'Very rare', note: '1/15,000 per log · Very rare' },
-            'Buried Brothers spirit': { rarity: 'Very rare', note: '1/750 per chest · Very rare' },
-            'Truffle': { rarity: 'Very rare', note: '1/1,000 per master casket, 1/2,500 per hard one · Very rare' },
-            'Grumpling': { rarity: 'Very rare', note: '1/400 from the Grumplin, Frostfall 2026 · Very rare' },
-            'Knotroot': { rarity: 'Rare', note: '1/100 per herb patch · Rare' },
-            'Star sprite': { rarity: 'Always', note: 'for 15,000 stardust, not a drop' },
-            'Purse mimic': { rarity: 'Always', note: 'bought from Herbert, not a drop' },
-            'Glitchbug': { rarity: 'Always', note: 'for beta testers, not a drop' },
-            'Imbued heart': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
-            'Eternal gem': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
-            'Clue scroll easy': { rarity: 'Rare', note: 'Rare' },
-            'Clue scroll hard': { rarity: 'Rare', note: 'Rare' },
-            'Clue scroll master': { rarity: 'Rare', note: 'Rare' },
-            'Herald clue scroll': { rarity: 'Rare', note: 'Rare' }
-        }
-    };
-    // Pets have no picture file at the game's server: their pictures are in its page (petPics).
-    // Until those have been seen, a pet gets a paw.
-    const PETS = new Set(`gutrotjr pebble sproutling littleignarok thechainling elderdrakeling whirlet littlearchmage broodling noon rocky
+          'Hunter’s cloak': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
+          'Giant golden spade': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Squeaky mallet': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Bottomless teacup': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          Halo: { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Red team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Blue team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Green team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Yellow team cape': { rarity: 'Rare', note: '1/96 per easy casket · Rare' },
+          'Magic shortbow': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
+          'Rune crossbow': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
+          'Ranger boots': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
+          'Robin hood hat': { rarity: 'Rare', note: '1/68 per hard casket · Rare' },
+          'Wayfarer’s amulet': { rarity: 'Rare', note: '1/135 per hard casket · Rare' },
+          'Vale-forged pickaxe': { rarity: 'Rare', note: '1/160 per master casket · Rare' },
+          'Vale-forged axe': { rarity: 'Rare', note: '1/160 per master casket · Rare' },
+          'Vale-forged hood': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
+          'Vale-forged robe top': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
+          'Vale-forged robe bottom': { rarity: 'Rare', note: '1/80 per master casket · Rare' },
+          'Wayfarer’s cloak': { rarity: 'Very rare', note: '1/250 per master casket · Very rare' },
+          'Herald’s satchel': { rarity: 'Very rare', note: '1/75 per Herald casket · Very rare' },
+          '3-hour bonus XP lamp': { rarity: 'Rare', note: '1/30 per Herald casket · Rare' },
+          'Herald’s gilding': { rarity: 'Rare', note: '1/20 per Herald casket · Rare' },
+          'Lantern of lost trails': { rarity: 'Very rare', note: '1/300 per secret cache · Very rare' },
+          'Ring of fortune': { rarity: 'Very rare', note: '1/10,000 from every boss · Very rare' },
+          'Candy cane scythe': { rarity: 'Rare', note: '1/150 per Frostfall gift box · Rare' },
+          'Black Santa hat': { rarity: 'Rare', note: '1/60 per Frostfall gift box · Rare' },
+          Rocky: { rarity: 'Very rare', note: '1/40,000 per steal · Very rare' },
+          'Giant squirrel': { rarity: 'Very rare', note: '1/3,000 per rooftop lap · Very rare' },
+          Heron: { rarity: 'Very rare', note: '1/8,000 per catch in the Fishing Guild · Very rare' },
+          Riftling: { rarity: 'Very rare', note: '1/120,000 per essence · Very rare' },
+          'Sparring dummy': { rarity: 'Very rare', note: '1/5,000 per kill in an Attack style · Very rare' },
+          'Ogre whelp': { rarity: 'Very rare', note: '1/5,000 per kill in a Strength style · Very rare' },
+          'Tortoise knight': { rarity: 'Very rare', note: '1/5,000 per kill in a Defence style · Very rare' },
+          'Spectral archer': { rarity: 'Very rare', note: '1/5,000 per kill with Ranged · Very rare' },
+          Familiar: { rarity: 'Very rare', note: '1/5,000 per kill with Magic · Very rare' },
+          'Halo moth': { rarity: 'Very rare', note: '1/10,000 per bone · Very rare' },
+          'Potion toad': { rarity: 'Very rare', note: '1/6,000 per kill · Very rare' },
+          'Abyssal imp': { rarity: 'Very rare', note: '1/6,000 per Slayer task kill · Very rare' },
+          'Sous-chef rat': { rarity: 'Very rare', note: '1/35,000 per dish · Very rare' },
+          'Anvil pup': { rarity: 'Very rare', note: '1/4,000 per item smithed · Very rare' },
+          Woodpecker: { rarity: 'Very rare', note: '1/30,000 per item fletched · Very rare' },
+          'Gem beetle': { rarity: 'Very rare', note: '1/35,000 per item crafted · Very rare' },
+          'Herb bee': { rarity: 'Very rare', note: '1/50,000 per potion or herb · Very rare' },
+          Canary: { rarity: 'Very rare', note: '1/30,000 per ore · Very rare' },
+          Stumpy: { rarity: 'Very rare', note: '1/15,000 per log · Very rare' },
+          'Buried Brothers spirit': { rarity: 'Very rare', note: '1/750 per chest · Very rare' },
+          Truffle: { rarity: 'Very rare', note: '1/1,000 per master casket, 1/2,500 per hard one · Very rare' },
+          Grumpling: { rarity: 'Very rare', note: '1/400 from the Grumplin, Frostfall 2026 · Very rare' },
+          Knotroot: { rarity: 'Rare', note: '1/100 per herb patch · Rare' },
+          'Star sprite': { rarity: 'Always', note: 'for 15,000 stardust, not a drop' },
+          'Purse mimic': { rarity: 'Always', note: 'bought from Herbert, not a drop' },
+          Glitchbug: { rarity: 'Always', note: 'for beta testers, not a drop' },
+          'Imbued heart': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
+          'Eternal gem': { rarity: 'Very rare', note: '1/100 from superior slayer monsters · Very rare' },
+          'Clue scroll easy': { rarity: 'Rare', note: 'Rare' },
+          'Clue scroll hard': { rarity: 'Rare', note: 'Rare' },
+          'Clue scroll master': { rarity: 'Rare', note: 'Rare' },
+          'Herald clue scroll': { rarity: 'Rare', note: 'Rare' },
+        },
+      };
+      // Pets have no icon file; their pictures come from the Collection log.
+      const PETS = new Set(
+        `gutrotjr pebble sproutling littleignarok thechainling elderdrakeling whirlet littlearchmage broodling noon rocky
         giantsquirrel heron snakeling bloomling knotroot riftling sparringdummy ogrewhelp tortoiseknight spectralarcher familiar halomoth
         potiontoad abyssalimp souschefrat anvilpup woodpecker gembeetle herbbee canary stumpy buriedbrothersspirit truffle lilwick
-        lilgorgulch peeper jellyling rexjr primejr supremejr vexling starsprite glitchbug pursemimic grumpling`.split(/\s+/));
-    const PAW = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#e8d9b8" stroke="#14181f" stroke-width="1.2"><ellipse cx="5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.4" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="14.6" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="19" cy="11" rx="2.3" ry="3"/><path d="M12 11.4c3.2 0 6 3.6 6 6.3 0 2-1.6 2.9-3.2 2.9-1.100 0-1.800-.5-2.800-.5s-1.700.5-2.800.5C7.600 20.600 6 19.700 6 17.700c0-2.700 2.800-6.300 6-6.300z"/></g></svg>');
-    const ANY_PET = { rarity: 'Very rare', n: 0, note: 'pet, odds not known here' };
-    const FIXED_ITEMS = new Map(Object.entries(CORRECTIONS.items).map(
-        ([name, e]) => [canonKey(name), { rarity: e.rarity, n: 0, note: e.note }]
-    ));
-    // Every game name is also an id alias ("kwuarm_seed" is "Furyroot seed"), so
-    // loot from the save and loot named in the chat end up as the same item
-    // with the right picture.
-    for (const [id, name] of Object.entries(CORRECTIONS.gameNames)) {
+        lilgorgulch peeper jellyling rexjr primejr supremejr vexling starsprite glitchbug pursemimic grumpling`.split(
+          /\s+/,
+        ),
+      );
+      const PAW =
+        'data:image/svg+xml,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#e8d9b8" stroke="#14181f" stroke-width="1.2"><ellipse cx="5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.4" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="14.6" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="19" cy="11" rx="2.3" ry="3"/><path d="M12 11.4c3.2 0 6 3.6 6 6.3 0 2-1.6 2.9-3.2 2.9-1.100 0-1.800-.5-2.800-.5s-1.700.5-2.800.5C7.600 20.600 6 19.700 6 17.700c0-2.700 2.800-6.300 6-6.300z"/></g></svg>',
+        );
+      const ANY_PET = { rarity: 'Very rare', n: 0, note: 'pet, odds not known here' };
+      const FIXED_ITEMS = new Map(
+        Object.entries(CORRECTIONS.items).map(([name, e]) => [
+          canonKey(name),
+          { rarity: e.rarity, n: 0, note: e.note },
+        ]),
+      );
+      for (const [id, name] of Object.entries(CORRECTIONS.gameNames)) {
         if (!(id in CORRECTIONS.idAliases['*'])) CORRECTIONS.idAliases['*'][id] = name;
-    }
-    const correctionNotes = [];   // corrections the Wiki data already agrees with
+      }
+      const correctionNotes = [];
 
-    // (Re)builds the lookup tables from a drops object ({ monster: [name, text] }).
-    function buildIndex(drops) {
+      // Builds the lookup tables from the drop data.
+      function buildIndex(drops) {
         DROP_SOURCES.clear();
         WIKI_NAMES.clear();
         ITEM_ENTRIES.clear();
@@ -651,137 +885,144 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         sourceMatchCache.clear();
         tableCache.clear();
 
-        // 1) the Wiki's tables
         const tables = new Map();
         for (const [source, [name, text]] of Object.entries(drops)) {
-            const t = { name, drops: new Map(), names: new Map() };
-            for (const token of text.split(';')) {
-                const [item, n, tier] = token.split('|');
-                const key = canonKey(item);
-                t.drops.set(key, { n: Number(n), rarity: TIER_NAMES[tier] });
-                t.names.set(key, item);
-            }
-            tables.set(source, t);
+          const t = { name, drops: new Map(), names: new Map() };
+          for (const token of text.split(';')) {
+            const [item, n, tier] = token.split('|');
+            const key = canonKey(item);
+            t.drops.set(key, { n: Number(n), rarity: TIER_NAMES[tier] });
+            t.names.set(key, item);
+          }
+          tables.set(source, t);
         }
 
-        // 2) the corrections on top
         correctionNotes.length = 0;
         for (const [item, tier] of Object.entries(CORRECTIONS.tiers)) {
-            const key = canonKey(item);
-            let found = false, same = true;
-            for (const t of tables.values()) {
-                const e = t.drops.get(key);
-                if (!e) continue;
-                found = true;
-                if (e.rarity !== TIER_NAMES[tier]) { e.rarity = TIER_NAMES[tier]; same = false; }
+          const key = canonKey(item);
+          let found = false,
+            same = true;
+          for (const t of tables.values()) {
+            const e = t.drops.get(key);
+            if (!e) continue;
+            found = true;
+            if (e.rarity !== TIER_NAMES[tier]) {
+              e.rarity = TIER_NAMES[tier];
+              same = false;
             }
-            if (found && same) correctionNotes.push(item + ' → ' + TIER_NAMES[tier]);
+          }
+          if (found && same) correctionNotes.push(item + ' → ' + TIER_NAMES[tier]);
         }
         for (const [source, list] of Object.entries(CORRECTIONS.drops)) {
-            let t = tables.get(source);
-            if (!t) {
-                t = { name: CORRECTIONS.names[source] || idToName(source), drops: new Map(), names: new Map() };
-                tables.set(source, t);
-            }
-            let same = true;
-            for (const token of list) {
-                const [item, n, tier] = token.split('|');
-                const key = canonKey(item);
-                const old = t.drops.get(key);
-                if (!old || old.n !== Number(n) || old.rarity !== TIER_NAMES[tier]) same = false;
-                t.drops.set(key, { n: Number(n), rarity: TIER_NAMES[tier] });
-                t.names.set(key, item);
-            }
-            if (same) correctionNotes.push(CORRECTIONS.names[source] || source);
+          let t = tables.get(source);
+          if (!t) {
+            t = { name: CORRECTIONS.names[source] || idToName(source), drops: new Map(), names: new Map() };
+            tables.set(source, t);
+          }
+          let same = true;
+          for (const token of list) {
+            const [item, n, tier] = token.split('|');
+            const key = canonKey(item);
+            const old = t.drops.get(key);
+            if (!old || old.n !== Number(n) || old.rarity !== TIER_NAMES[tier]) same = false;
+            t.drops.set(key, { n: Number(n), rarity: TIER_NAMES[tier] });
+            t.names.set(key, item);
+          }
+          if (same) correctionNotes.push(CORRECTIONS.names[source] || source);
         }
 
-        // 3) the lookups
         for (const [source, t] of tables) {
-            DROP_SOURCES.set(source, { name: t.name, drops: t.drops });
-            for (const [key, entry] of t.drops) {
-                if (!WIKI_NAMES.has(key)) WIKI_NAMES.set(key, t.names.get(key));
-                if (!ITEM_ENTRIES.has(key)) ITEM_ENTRIES.set(key, []);
-                ITEM_ENTRIES.get(key).push(entry);
-            }
+          DROP_SOURCES.set(source, { name: t.name, drops: t.drops });
+          for (const [key, entry] of t.drops) {
+            if (!WIKI_NAMES.has(key)) WIKI_NAMES.set(key, t.names.get(key));
+            if (!ITEM_ENTRIES.has(key)) ITEM_ENTRIES.set(key, []);
+            ITEM_ENTRIES.get(key).push(entry);
+          }
         }
-    }
+      }
 
-    // What an item is "usually" when the monster is unknown (chests, caskets) or
-    // its table does not list the item: the tier it most often has across the
-    // Wiki's tables, with a tie going to the rarer tier.
-    // (typicalCache is declared above buildIndex)
-    function typicalEntry(key) {
+      function typicalEntry(key) {
         if (typicalCache.has(key)) return typicalCache.get(key);
 
         let result = null;
         const list = ITEM_ENTRIES.get(key);
         if (list) {
-            const counts = {};
-            for (const e of list) counts[e.rarity] = (counts[e.rarity] || 0) + 1;
-            const rarity = Object.keys(counts).sort((a, b) =>
-                counts[b] - counts[a] || RARITY_RANK[a] - RARITY_RANK[b]
-            )[0];
-            const ns = list.filter(e => e.rarity === rarity).map(e => e.n).sort((a, b) => a - b);
-            result = { rarity, n: ns[Math.floor(ns.length / 2)], typical: true };
+          const counts = {};
+          for (const e of list) counts[e.rarity] = (counts[e.rarity] || 0) + 1;
+          const rarity = Object.keys(counts).sort(
+            (a, b) => counts[b] - counts[a] || RARITY_RANK[a] - RARITY_RANK[b],
+          )[0];
+          const ns = list
+            .filter(e => e.rarity === rarity)
+            .map(e => e.n)
+            .sort((a, b) => a - b);
+          result = { rarity, n: ns[Math.floor(ns.length / 2)], typical: true };
         }
 
         typicalCache.set(key, result);
         return result;
-    }
+      }
 
-    // Readable name for a stored loot key. Wiki and Barrows spellings win
-    // because they have the right capitals and apostrophes.
-    const MORE_NAMES = new Map();
-    for (const id of ITEM_NAMES.keys()) {
-        const name = itemName(id), plain = idToName(id);
+      // Readable name for a stored loot key.
+      const MORE_NAMES = new Map();
+      for (const id of ITEM_NAMES.keys()) {
+        const name = itemName(id),
+          plain = idToName(id);
         if (name.toLowerCase() !== plain.toLowerCase()) MORE_NAMES.set(canonKey(plain), name);
-    }
-    function displayName(key) {
-        return GAME_NAME_BY_KEY.get(aliasKey('', key)) || WIKI_NAMES.get(aliasKey('', key)) || BARROWS_GOLD_KEYS.get(key)
-            || MORE_NAMES.get(key) || tracker.lootNames[key] || key;
-    }
+      }
 
-    // True when entry a is rarer than entry b (higher tier, or longer odds).
-    function isRarer(a, b) {
+      function displayName(key) {
+        return (
+          GAME_NAME_BY_KEY.get(aliasKey('', key)) ||
+          WIKI_NAMES.get(aliasKey('', key)) ||
+          BARROWS_GOLD_KEYS.get(key) ||
+          MORE_NAMES.get(key) ||
+          tracker.lootNames[key] ||
+          key
+        );
+      }
+
+      // True when entry a is rarer than entry b (higher tier, or longer odds).
+      function isRarer(a, b) {
         const ra = RARITY_RANK[a.rarity];
         const rb = RARITY_RANK[b.rarity];
         return ra < rb || (ra === rb && a.n > b.n);
-    }
+      }
 
-    // (the id -> Wiki name table lives in CORRECTIONS above)
-    const ID_ALIASES = CORRECTIONS.idAliases;
-    const GAME_NAME_BY_KEY = new Map();
-    for (const name of Object.values(CORRECTIONS.idAliases['*'])) GAME_NAME_BY_KEY.set(canonKey(name), name);
-    const ALIAS_BY_KEY = { '*': new Map() };
-    for (const [scope, map] of Object.entries(ID_ALIASES)) {
-        const m = ALIAS_BY_KEY[scope] = ALIAS_BY_KEY[scope] || new Map();
+      const ID_ALIASES = CORRECTIONS.idAliases;
+      const GAME_NAME_BY_KEY = new Map();
+      for (const name of Object.values(CORRECTIONS.idAliases['*'])) GAME_NAME_BY_KEY.set(canonKey(name), name);
+      const ALIAS_BY_KEY = { '*': new Map() };
+      for (const [scope, map] of Object.entries(ID_ALIASES)) {
+        const m = (ALIAS_BY_KEY[scope] = ALIAS_BY_KEY[scope] || new Map());
         for (const [id, wikiName] of Object.entries(map)) m.set(canonKey(id), canonKey(wikiName));
-    }
-    // The Wiki key an item id stands for in this monster's table, or the id's own key.
-    function aliasKey(source, key) {
+      }
+
+      // The Wiki key an item id stands for in this monster's table, or the id's own key.
+      function aliasKey(source, key) {
         const scoped = ALIAS_BY_KEY[source];
         return (scoped && scoped.get(key)) || ALIAS_BY_KEY['*'].get(key) || key;
-    }
+      }
 
-    // Words of an item name, for comparing the game's item ids with the Wiki's
-    // spellings ("starweave_top" vs "Starweave robe top").
-    function nameTokens(name) {
-        return String(name).toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(Boolean)
-            .map(t => (t === 'med' ? 'medium' : t))
-            .map(t => (t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : t))
-            .filter(t => t !== 'of' && t !== 'the' && t !== 'a' && t !== 'an');
-    }
+      function nameTokens(name) {
+        return String(name)
+          .toLowerCase()
+          .replace(/[’']/g, '')
+          .split(/[^a-z0-9]+/)
+          .filter(Boolean)
+          .map(t => (t === 'med' ? 'medium' : t))
+          .map(t => (t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : t))
+          .filter(t => t !== 'of' && t !== 'the' && t !== 'a' && t !== 'an');
+      }
 
-    // The odds an item has in this monster's own Wiki table. An exact match
-    // wins. Otherwise, if the item's name is a part of exactly ONE entry of that
-    // same table (or the reverse), and that entry is not already matched by
-    // another item you received, it is taken to be that entry. Anything
-    // ambiguous is left unrated rather than guessed.
-    function sourceEntry(source, key) {
-        const ov = tracker.rarityOverrides[key] || tracker.rarityOverrides[aliasKey(source, key)] || tracker.rarityOverrides[canonKey(displayName(key))];
+      // The odds an item has in this monster's own Wiki table.
+      function sourceEntry(source, key) {
+        const ov =
+          tracker.rarityOverrides[key] ||
+          tracker.rarityOverrides[aliasKey(source, key)] ||
+          tracker.rarityOverrides[canonKey(displayName(key))];
         if (ov) return ov;
 
-        // Real odds from this monster's own table come before a fixed rating.
         const table = tableFor(source);
         const exact = table && table.drops.get(aliasKey(source, key));
         if (exact) return exact;
@@ -798,29 +1039,27 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         const mine = nameTokens(tracker.lootNames[key] || key);
 
         if (mine.length >= 2) {
-            const hits = [];
-            for (const [otherKey, entry] of table.drops) {
-                const taken = tracker.lootSources[otherKey];
-                if (taken && taken[source] > 0) continue;
+          const hits = [];
+          for (const [otherKey, entry] of table.drops) {
+            const taken = tracker.lootSources[otherKey];
+            if (taken && taken[source] > 0) continue;
 
-                const theirs = nameTokens(WIKI_NAMES.get(otherKey) || '');
-                const [small, big] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
-                if (small.length >= 2 && small.every(t => big.includes(t))) hits.push(entry);
-            }
-            if (hits.length === 1) found = hits[0];
+            const theirs = nameTokens(WIKI_NAMES.get(otherKey) || '');
+            const [small, big] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
+            if (small.length >= 2 && small.every(t => big.includes(t))) hits.push(entry);
+          }
+          if (hits.length === 1) found = hits[0];
         }
 
         sourceMatchCache.set(cacheKey, found);
         return found;
-    }
+      }
 
-    // (display names and slug aliases live in CORRECTIONS above)
-    const MONSTER_NAMES = CORRECTIONS.names;
-    const SOURCE_ALIASES = CORRECTIONS.sourceAliases;
+      const MONSTER_NAMES = CORRECTIONS.names;
+      const SOURCE_ALIASES = CORRECTIONS.sourceAliases;
 
-    // The Wiki table for a save monster id: its own slug, an alias, or a table
-    // with the same name.
-    function tableFor(source) {
+      // The Wiki table for a save monster id: its own slug, an alias, or a table with the same name.
+      function tableFor(source) {
         if (!source) return null;
         const direct = DROP_SOURCES.get(source);
         if (direct) return direct;
@@ -828,60 +1067,65 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
 
         let found = DROP_SOURCES.get(SOURCE_ALIASES[source]) || null;
         if (!found) {
-            const want = canonKey(MONSTER_NAMES[source] || idToName(source));
-            for (const t of DROP_SOURCES.values()) {
-                if (canonKey(t.name) === want) { found = t; break; }
+          const want = canonKey(MONSTER_NAMES[source] || idToName(source));
+          for (const t of DROP_SOURCES.values()) {
+            if (canonKey(t.name) === want) {
+              found = t;
+              break;
             }
+          }
         }
         tableCache.set(source, found);
         return found;
-    }
+      }
 
-    // An older version let you import a Wiki scrape; that is gone. Drop any copy
-    // left in this browser so the built-in data is what is used.
-    try { localStorage.removeItem('idlevale-kill-tracker-wiki'); } catch (e) {}
+      try {
+        localStorage.removeItem('idlevale-kill-tracker-wiki');
+      } catch (e) {}
 
-    buildIndex(WIKI_DROPS);
+      buildIndex(WIKI_DROPS);
 
-    // The rarity a loot row is shown with: the rarest tier among the drops
-    // received, each judged by the table of the monster it came from.
-    function lootRarityInfo(key) {
+      function lootRarityInfo(key) {
         const total = tracker.lootItems[key] || 0;
         const parts = [];
         let counted = 0;
 
         for (const [source, qty] of Object.entries(tracker.lootSources[key] || {})) {
-            if (!(qty > 0)) continue;
-            counted += qty;
-            parts.push({
-                source,
-                qty,
-                entry: sourceEntry(source, key) || typicalEntry(aliasKey(source, key))
-            });
+          if (!(qty > 0)) continue;
+          counted += qty;
+          parts.push({
+            source,
+            qty,
+            entry: sourceEntry(source, key) || typicalEntry(aliasKey(source, key)),
+          });
         }
 
-        // Loot recorded before sources were tracked has no known monster.
         if (total > counted) {
-            parts.push({ source: '', qty: total - counted, entry: sourceEntry('', key) || typicalEntry(aliasKey('', key)) });
+          parts.push({
+            source: '',
+            qty: total - counted,
+            entry: sourceEntry('', key) || typicalEntry(aliasKey('', key)),
+          });
         }
         parts.sort((a, b) => b.qty - a.qty);
 
         let best = null;
         for (const p of parts) {
-            if (p.entry && (!best || isRarer(p.entry, best))) best = p.entry;
+          if (p.entry && (!best || isRarer(p.entry, best))) best = p.entry;
         }
         if (BARROWS_GOLD_KEYS.has(key)) best = { rarity: 'Gold', n: 129 };
 
         return { rarity: best ? best.rarity : null, n: best ? best.n : 0, parts };
-    }
+      }
 
-    function fmtOdds(n) {
+      function fmtOdds(n) {
         return n >= 10 ? Math.round(n).toLocaleString() : String(+n.toFixed(1));
-    }
+      }
 
-    // Hover text for a loot row: where it dropped, how many, and the odds there.
-    function lootTooltip(info) {
-        return info.parts.map(p => {
+      // Tooltip of a loot row.
+      function lootTooltip(info) {
+        return info.parts
+          .map(p => {
             let where;
             if (p.source === '#chest') where = 'Chest';
             else if (p.source === '#casket') where = 'Clue casket';
@@ -890,677 +1134,729 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
             else where = sourceName(p.source);
 
             const e = p.entry;
-            const odds = !e ? ''
-                : e.note ? ' · ' + e.note
-                : e.typical ? ` · usually ${e.rarity}`
-                : e.rarity === 'Always' ? ' · always'
-                : ` · 1/${fmtOdds(e.n)} ${e.rarity}`;
+            const odds = !e
+              ? ''
+              : e.note
+                ? ' · ' + e.note
+                : e.typical
+                  ? ` · usually ${e.rarity}`
+                  : e.rarity === 'Always'
+                    ? ' · always'
+                    : ` · 1/${fmtOdds(e.n)} ${e.rarity}`;
             return `${where}: ${formatNumber(p.qty)}${odds}`;
-        }).join('\n');
-    }
+          })
+          .join('\n');
+      }
 
-    // --------------------------------------------------
-    // GAME DATA
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Game data
+      // ------------------------------------------------------------
 
-    const RAID_SAVE_KEYS = { malzareth: 'raid', crimson_depths: 'raid2' };
+      const RAID_SAVE_KEYS = { malzareth: 'raid', crimson_depths: 'raid2' };
 
-    function readRaids(data) {
+      function readRaids(data) {
         const out = {};
         for (const [id, key] of Object.entries(RAID_SAVE_KEYS)) {
-            const r = data[key];
-            if (!r || typeof r !== 'object') continue;
-            out[id] = {
-                done: Number(r.done) || 0, runs: Number(r.runs) || 0, fails: Number(r.fails) || 0,
-                uniques: Number(r.uniques) || 0, inRun: !!r.run,
-                // The last raid as the save has it: { how: 'clear', ticks: 3198, pts, got, ... }
-                secs: r.last && r.last.how === 'clear' ? Math.floor((Number(r.last.ticks) || 0) * 0.6 + 1e-6) : 0,
-                last: r.last ? JSON.stringify([r.last.how, r.last.ticks, r.last.pts, r.last.got]) : '',
-                best: (Number(r.best) || 0) * 0.6   // best clear time, in seconds (the save counts 0.6 s ticks)
-            };
+          const r = data[key];
+          if (!r || typeof r !== 'object') continue;
+          out[id] = {
+            done: Number(r.done) || 0,
+            runs: Number(r.runs) || 0,
+            fails: Number(r.fails) || 0,
+            uniques: Number(r.uniques) || 0,
+            inRun: !!r.run,
+            secs: r.last && r.last.how === 'clear' ? Math.floor((Number(r.last.ticks) || 0) * 0.6 + 1e-6) : 0,
+            last: r.last ? JSON.stringify([r.last.how, r.last.ticks, r.last.pts, r.last.got]) : '',
+            best: (Number(r.best) || 0) * 0.6,
+          };
         }
         return out;
-    }
+      }
 
-    function readGameData() {
+      function readGameData() {
         try {
-            const data = gameSave();
-            if (!data) return null;
+          const data = gameSave();
+          if (!data) return null;
 
-            return {
-                total: Number(data.stats?.kills) || 0,
-                monsters: data.c?.kills || {},
-                // Per-monster lifetime drops: { monster_id: { item_id: quantity } }
-                // null (not {}) when absent, so a missing table is not mistaken
-                // for "everything was dropped" when it comes back.
-                loot: data.loot && typeof data.loot === 'object' ? data.loot : null,
-                // The game's own raid records: 'raid' = The Vaults of Malzareth, 'raid2' = The
-                // Crimson Depths. done = clears, runs = attempts, run = set while inside one.
-                raids: readRaids(data),
-                data
-            };
+          return {
+            total: Number(data.stats?.kills) || 0,
+            monsters: data.c?.kills || {},
+            loot: data.loot && typeof data.loot === 'object' ? data.loot : null,
+            raids: readRaids(data),
+            data,
+          };
         } catch (e) {
-            return null;
+          return null;
         }
-    }
+      }
 
-    // --------------------------------------------------
-    // TRACKER STORAGE
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Tracker storage
+      // ------------------------------------------------------------
 
-    function loadTracker() {
+      function loadTracker() {
         let saved = {};
 
         try {
-            saved = JSON.parse(localStorage.getItem(TRACKER_KEY)) || {};
+          saved = JSON.parse(localStorage.getItem(TRACKER_KEY)) || {};
         } catch (e) {}
 
         const tracker = {
-            trackerVersion: STORAGE_VERSION,
-            aio: 1,                               // an older version drops this when it saves
+          trackerVersion: STORAGE_VERSION,
+          aio: 1,
 
-            sessionKills: saved.sessionKills || 0,
-            monsterKills: saved.monsterKills || {},
+          sessionKills: saved.sessionKills || 0,
+          monsterKills: saved.monsterKills || {},
 
-            sessionChests: saved.sessionChests || 0,
-            sessionClues: saved.sessionClues || 0,
-            sessionStarted: saved.sessionStarted || Date.now(),
-            chestStarted: saved.chestStarted || Date.now(),
-            clueStarted: saved.clueStarted || Date.now(),
-            lastChestTime: saved.lastChestTime || 0,
-            lastClueTime: saved.lastClueTime || 0,
+          sessionChests: saved.sessionChests || 0,
+          sessionClues: saved.sessionClues || 0,
+          sessionStarted: saved.sessionStarted || Date.now(),
+          chestStarted: saved.chestStarted || Date.now(),
+          clueStarted: saved.clueStarted || Date.now(),
+          lastChestTime: saved.lastChestTime || 0,
+          lastClueTime: saved.lastClueTime || 0,
 
-            // lootItems is keyed by canonKey(); lootNames remembers a readable
-            // spelling for each key.
-            lootItems: saved.lootItems || {},
-            lootNames: saved.lootNames || {},
-            // lootSources[key][source] = quantity, where source is a monster id
-            // from the save, or #chest / #casket for chat-recorded rewards.
-            lootSources: saved.lootSources || {},
-            totalLootQuantity: saved.totalLootQuantity || 0,
-            // lootIds[key] = the game's item id (for the icon file), lootTimes[source]
-            // = when that source last dropped something (for "most recent first").
-            // lootKills[source] = kills / chests / caskets since loot was last cleared.
-            // Separate from the session counters, so Reset session leaves loot intact.
-            lootKills: saved.lootKills || Object.assign({}, saved.monsterKills || {},
-                saved.sessionChests ? { '#chest': saved.sessionChests } : {},
-                saved.sessionClues ? { '#casket': saved.sessionClues } : {}),
-            lootIds: saved.lootIds || {},
-            lootTimes: saved.lootTimes || {},
-            // Loot view settings.
-            lootGroup: saved.lootGroup === 'all' ? 'all' : 'monster',
-            lootGlow: ['Off', 'Uncommon', 'Rare', 'Very rare'].includes(saved.lootGlow) ? saved.lootGlow : 'Uncommon',
-            lootIcons: saved.lootIcons !== false,
-            // The panel is a sheet opened from the game's bottom bar. It always
-            // starts closed, like the game's own panels.
-            panelHidden: true,
-            lootCollapsed: saved.lootCollapsed || {},
-            lootOptsOpen: !!saved.lootOptsOpen,
-            // Remembered between visits: the two sort menus and the two search boxes.
-            lootSort: ['recent', 'rarity', 'quantity', 'name'].includes(saved.lootSort) ? saved.lootSort : 'recent',
-            lootSearch: typeof saved.lootSearch === 'string' ? saved.lootSearch.slice(0, 80) : '',
-            monsterSort: ['session', 'lifetime', 'name'].includes(saved.monsterSort) ? saved.monsterSort : 'session',
-            monsterSearch: typeof saved.monsterSearch === 'string' ? saved.monsterSearch.slice(0, 80) : '',
-            // Per monster ('#all' = total): { ms, runs, kills, last } for the kill-rate clock.
-            activity: saved.activity && typeof saved.activity === 'object' && !Array.isArray(saved.activity) ? saved.activity : {},
-            // Rare-drop alert: the lowest tier that makes a sound and flashes the button.
-            alertTier: ['Off', 'Uncommon', 'Rare', 'Very rare'].includes(saved.alertTier) ? saved.alertTier : 'Rare',
-            // Sound is off unless you switched it on yourself.
-            alertSoundUser: !!saved.alertSoundUser,
-            alertSound: !!saved.alertSoundUser && saved.alertSound === true,
-            rareLog: Array.isArray(saved.rareLog) ? saved.rareLog.slice(-100) : [],
-            // Finished Cinderkin Cave runs: [{ t: when it finished, secs: how long it took }]
-            // Finished raids: [{ t, secs, raid: the name from the chat line }]
-            // Clears of each raid seen in the chat: { malzareth: n, crimson_depths: n }
-            raidClears: saved.raidClears && typeof saved.raidClears === 'object' && !Array.isArray(saved.raidClears) ? saved.raidClears : null,
-            // The Overview card's "this session" clear count per raid (reset with the kill counts).
-            raidSession: saved.raidSession && typeof saved.raidSession === 'object' && !Array.isArray(saved.raidSession) ? saved.raidSession : {},
-            raidRuns: Array.isArray(saved.raidRuns) ? saved.raidRuns.slice(-100).filter(r => r && r.secs > 0) : [],
-            caveRuns: Array.isArray(saved.caveRuns) ? saved.caveRuns.slice(-100).filter(r => r && r.secs > 0) : [],
-            history: Array.isArray(saved.history) ? saved.history.slice(-50) : [],
-            // Ratings you set yourself for items the Wiki does not list: key -> { rarity, n, name }.
-            rarityOverrides: saved.rarityOverrides && typeof saved.rarityOverrides === 'object' && !Array.isArray(saved.rarityOverrides)
-                ? saved.rarityOverrides : {},
+          lootItems: saved.lootItems || {},
+          lootNames: saved.lootNames || {},
+          lootSources: saved.lootSources || {},
+          totalLootQuantity: saved.totalLootQuantity || 0,
+          lootKills:
+            saved.lootKills ||
+            Object.assign(
+              {},
+              saved.monsterKills || {},
+              saved.sessionChests ? { '#chest': saved.sessionChests } : {},
+              saved.sessionClues ? { '#casket': saved.sessionClues } : {},
+            ),
+          lootIds: saved.lootIds || {},
+          lootTimes: saved.lootTimes || {},
+          lootGroup: saved.lootGroup === 'all' ? 'all' : 'monster',
+          lootGlow: ['Off', 'Uncommon', 'Rare', 'Very rare'].includes(saved.lootGlow) ? saved.lootGlow : 'Uncommon',
+          lootIcons: saved.lootIcons !== false,
+          panelHidden: true,
+          lootCollapsed: saved.lootCollapsed || {},
+          lootOptsOpen: !!saved.lootOptsOpen,
+          lootSort: ['recent', 'rarity', 'quantity', 'name'].includes(saved.lootSort) ? saved.lootSort : 'recent',
+          lootSearch: typeof saved.lootSearch === 'string' ? saved.lootSearch.slice(0, 80) : '',
+          monsterSort: ['session', 'lifetime', 'name'].includes(saved.monsterSort) ? saved.monsterSort : 'session',
+          monsterSearch: typeof saved.monsterSearch === 'string' ? saved.monsterSearch.slice(0, 80) : '',
+          activity:
+            saved.activity && typeof saved.activity === 'object' && !Array.isArray(saved.activity)
+              ? saved.activity
+              : {},
+          alertTier: ['Off', 'Uncommon', 'Rare', 'Very rare'].includes(saved.alertTier) ? saved.alertTier : 'Rare',
+          alertSoundUser: !!saved.alertSoundUser,
+          alertSound: !!saved.alertSoundUser && saved.alertSound === true,
+          rareLog: Array.isArray(saved.rareLog) ? saved.rareLog.slice(-100) : [],
+          raidClears:
+            saved.raidClears && typeof saved.raidClears === 'object' && !Array.isArray(saved.raidClears)
+              ? saved.raidClears
+              : null,
+          raidSession:
+            saved.raidSession && typeof saved.raidSession === 'object' && !Array.isArray(saved.raidSession)
+              ? saved.raidSession
+              : {},
+          raidRuns: Array.isArray(saved.raidRuns) ? saved.raidRuns.slice(-100).filter(r => r && r.secs > 0) : [],
+          caveRuns: Array.isArray(saved.caveRuns) ? saved.caveRuns.slice(-100).filter(r => r && r.secs > 0) : [],
+          history: Array.isArray(saved.history) ? saved.history.slice(-50) : [],
+          rarityOverrides:
+            saved.rarityOverrides && typeof saved.rarityOverrides === 'object' && !Array.isArray(saved.rarityOverrides)
+              ? saved.rarityOverrides
+              : {},
 
-            lootMessageCounts: saved.lootMessageCounts || {},
+          lootMessageCounts: saved.lootMessageCounts || {},
 
-            // supplies[source][item id] = how many were used there this session, reset with the
-            // session's kills. suppliesOpen: used since the last kill, so it isn't known yet
-            // where it belongs.
-            supplies: saved.supplies && typeof saved.supplies === 'object' ? saved.supplies : {},
-            suppliesOpen: saved.suppliesOpen && typeof saved.suppliesOpen === 'object' ? saved.suppliesOpen : {},
-            suppliesShown: saved.suppliesShown === true,
-            raidTell: { notify: !!(saved.raidTell && saved.raidTell.notify), flash: !!(saved.raidTell && saved.raidTell.flash) },
-            // fights[what the status box says] = monster id, learned from the kills that came
-            // with it when the name in it isn't known. '' if it can mean more than one.
-            fights: saved.fights && typeof saved.fights === 'object' && !Array.isArray(saved.fights) ? saved.fights : {},
-            // suppliesClock[source] = { ms, n, used, base }: the time and clears that go with what
-            // was used up to the last kill or clear (used), without what has no time (base).
-            suppliesClock: saved.suppliesClock && typeof saved.suppliesClock === 'object' ? saved.suppliesClock : {},
+          supplies: saved.supplies && typeof saved.supplies === 'object' ? saved.supplies : {},
+          suppliesOpen: saved.suppliesOpen && typeof saved.suppliesOpen === 'object' ? saved.suppliesOpen : {},
+          suppliesShown: saved.suppliesShown === true,
+          raidTell: {
+            notify: !!(saved.raidTell && saved.raidTell.notify),
+            flash: !!(saved.raidTell && saved.raidTell.flash),
+          },
+          fights: saved.fights && typeof saved.fights === 'object' && !Array.isArray(saved.fights) ? saved.fights : {},
+          suppliesClock: saved.suppliesClock && typeof saved.suppliesClock === 'object' ? saved.suppliesClock : {},
 
-            // The Overview card's own "this session" count: kills of a monster that were
-            // already counted when you pressed Reset kills on the card (the totals are untouched).
-            cardBase: saved.cardBase && typeof saved.cardBase === 'object' && !Array.isArray(saved.cardBase) ? saved.cardBase : {},
+          cardBase:
+            saved.cardBase && typeof saved.cardBase === 'object' && !Array.isArray(saved.cardBase)
+              ? saved.cardBase
+              : {},
 
-            // Dry streaks, counted in kills of the monster since loot was last cleared:
-            // lastDrop[source][item] = kill count when it last dropped (Uncommon and up),
-            // lastRare[source] = { key, kills, t } for the latest Rare / Very rare drop.
-            lastDrop: saved.lastDrop && typeof saved.lastDrop === 'object' && !Array.isArray(saved.lastDrop) ? saved.lastDrop : {},
-            firstKill: plainObject(saved.firstKill),
-            pinned: plainObject(saved.pinned),
-            notes: plainObject(saved.notes),
-            killGoals: plainObject(saved.killGoals),
-            raidLog: Array.isArray(saved.raidLog) ? saved.raidLog.filter(r => r && typeof r.raid === 'string' && r.t > 0).slice(-50) : [],
-            raidStart: plainObject(saved.raidStart),
-            days: plainObject(saved.days),
-            muted: plainObject(saved.muted),
-            unlisted: plainObject(saved.unlisted),
-            quiet: Number(saved.quiet) || 0,
-            lastRare: saved.lastRare && typeof saved.lastRare === 'object' && !Array.isArray(saved.lastRare) ? saved.lastRare : {},
+          lastDrop:
+            saved.lastDrop && typeof saved.lastDrop === 'object' && !Array.isArray(saved.lastDrop)
+              ? saved.lastDrop
+              : {},
+          firstKill: plainObject(saved.firstKill),
+          pinned: plainObject(saved.pinned),
+          notes: plainObject(saved.notes),
+          killGoals: plainObject(saved.killGoals),
+          raidLog: Array.isArray(saved.raidLog)
+            ? saved.raidLog.filter(r => r && typeof r.raid === 'string' && r.t > 0).slice(-50)
+            : [],
+          raidStart: plainObject(saved.raidStart),
+          days: plainObject(saved.days),
+          muted: plainObject(saved.muted),
+          unlisted: plainObject(saved.unlisted),
+          quiet: Number(saved.quiet) || 0,
+          lastRare:
+            saved.lastRare && typeof saved.lastRare === 'object' && !Array.isArray(saved.lastRare)
+              ? saved.lastRare
+              : {},
 
-            // Backup reminder: when you last exported, and a snooze from "Later".
-            lastBackup: Number(saved.lastBackup) > 0 ? Number(saved.lastBackup) : 0,
-            backupSnooze: Number(saved.backupSnooze) > 0 ? Number(saved.backupSnooze) : 0,
-            // First-run welcome. Installs from before it existed have saved data but no
-            // flag, and are treated as already welcomed.
-            welcomed: 'welcomed' in saved ? !!saved.welcomed : Object.keys(saved).length > 0,
-            backupNever: !!saved.backupNever,   // "Never ask again"; switched back on from the Data tab
+          lastBackup: Number(saved.lastBackup) > 0 ? Number(saved.lastBackup) : 0,
+          backupSnooze: Number(saved.backupSnooze) > 0 ? Number(saved.backupSnooze) : 0,
+          welcomed: 'welcomed' in saved ? !!saved.welcomed : Object.keys(saved).length > 0,
+          backupNever: !!saved.backupNever,
 
-            position: saved.position || null,
-            minimized: !!saved.minimized,
-            activeView: saved.activeView || 'dashboard'
+          position: saved.position || null,
+          minimized: !!saved.minimized,
+          activeView: saved.activeView || 'dashboard',
         };
 
         startQuiet(tracker);
 
-        // Preserve the original v1.8 migration behavior.
         if ((saved.trackerVersion || 0) < STORAGE_VERSION) {
-            tracker.sessionChests = 0;
-            tracker.sessionClues = 0;
-            tracker.chestStarted = Date.now();
-            tracker.clueStarted = Date.now();
-            tracker.lastChestTime = 0;
-            tracker.lastClueTime = 0;
-            tracker.lootItems = {};
-            tracker.lootSources = {};
-            tracker.lootTimes = {};
-            tracker.lootKills = {};
-            tracker.lastDrop = {};
-            tracker.lastRare = {};
-            tracker.totalLootQuantity = 0;
-            tracker.lootMessageCounts = {};
+          tracker.sessionChests = 0;
+          tracker.sessionClues = 0;
+          tracker.chestStarted = Date.now();
+          tracker.clueStarted = Date.now();
+          tracker.lastChestTime = 0;
+          tracker.lastClueTime = 0;
+          tracker.lootItems = {};
+          tracker.lootSources = {};
+          tracker.lootTimes = {};
+          tracker.lootKills = {};
+          tracker.lastDrop = {};
+          tracker.lastRare = {};
+          tracker.totalLootQuantity = 0;
+          tracker.lootMessageCounts = {};
         }
 
-        // Non-destructive, idempotent migration onto canonical keys: the same
-        // item spelled "Chieftain’s war horn" (chat) or chieftains_war_horn
-        // (save) must land in one row. Quantities are summed and a readable
-        // spelling is kept for display.
         const oldNames = tracker.lootNames;
         const mergedLoot = {};
         const mergedNames = {};
         for (const [rawKey, quantity] of Object.entries(tracker.lootItems)) {
-            const key = canonKey(rawKey);
-            if (!key) continue;
-            mergedLoot[key] = (mergedLoot[key] || 0) + (Number(quantity) || 0);
-            if (!mergedNames[key]) mergedNames[key] = oldNames[rawKey] || rawKey;
+          const key = canonKey(rawKey);
+          if (!key) continue;
+          mergedLoot[key] = (mergedLoot[key] || 0) + (Number(quantity) || 0);
+          if (!mergedNames[key]) mergedNames[key] = oldNames[rawKey] || rawKey;
         }
         tracker.lootItems = mergedLoot;
         tracker.lootNames = mergedNames;
 
         return tracker;
-    }
+      }
 
-    const tracker = loadTracker();
+      const tracker = loadTracker();
 
-    // The save and the chat can name one item two ways (runite_bar / "Runic
-    // bar"). Loot is kept under the Wiki's spelling, so move anything recorded
-    // under the other spelling over to it, keeping the game id for its icon.
-    function migrateKeys(t) {
+      // Merges totals that were saved under two names for the same item.
+      function migrateKeys(t) {
         const all = new Set([...Object.keys(t.lootItems), ...Object.keys(t.lootSources), ...Object.keys(t.lootNames)]);
         for (const key of all) {
-            const nk = aliasKey('', key);
-            if (nk === key) continue;
-            if (key in t.lootItems) t.lootItems[nk] = (t.lootItems[nk] || 0) + t.lootItems[key];
-            if (t.lootSources[key]) {
-                const dest = t.lootSources[nk] || (t.lootSources[nk] = {});
-                for (const [src, q] of Object.entries(t.lootSources[key])) dest[src] = (dest[src] || 0) + q;
-            }
-            if (t.lootNames[key] && !t.lootNames[nk]) t.lootNames[nk] = t.lootNames[key];
-            if (t.lootIds[key] && !t.lootIds[nk]) t.lootIds[nk] = t.lootIds[key];
-            delete t.lootItems[key]; delete t.lootSources[key]; delete t.lootNames[key]; delete t.lootIds[key];
+          const nk = aliasKey('', key);
+          if (nk === key) continue;
+          if (key in t.lootItems) t.lootItems[nk] = (t.lootItems[nk] || 0) + t.lootItems[key];
+          if (t.lootSources[key]) {
+            const dest = t.lootSources[nk] || (t.lootSources[nk] = {});
+            for (const [src, q] of Object.entries(t.lootSources[key])) dest[src] = (dest[src] || 0) + q;
+          }
+          if (t.lootNames[key] && !t.lootNames[nk]) t.lootNames[nk] = t.lootNames[key];
+          if (t.lootIds[key] && !t.lootIds[nk]) t.lootIds[nk] = t.lootIds[key];
+          delete t.lootItems[key];
+          delete t.lootSources[key];
+          delete t.lootNames[key];
+          delete t.lootIds[key];
         }
         for (const r of t.rareLog) r.key = aliasKey('', r.key);
         for (const src of Object.values(t.lastDrop)) {
-            for (const key of Object.keys(src)) {
-                const nk = aliasKey('', key);
-                if (nk !== key) { if (!(nk in src) || src[key] > src[nk]) src[nk] = src[key]; delete src[key]; }
+          for (const key of Object.keys(src)) {
+            const nk = aliasKey('', key);
+            if (nk !== key) {
+              if (!(nk in src) || src[key] > src[nk]) src[nk] = src[key];
+              delete src[key];
             }
+          }
         }
         for (const r of Object.values(t.lastRare)) if (r && r.key) r.key = aliasKey('', r.key);
-    }
-    migrateKeys(tracker);
+      }
 
-    let wiping = false;   // set while all tracker data is being erased, so nothing is written back
+      migrateKeys(tracker);
 
-    function saveTracker() {
+      let wiping = false;
+
+      function saveTracker() {
         if (wiping) return;
         try {
-            localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker));
+          localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker));
         } catch (e) {
-            console.error('[IdleVale Tracker] Could not save tracker:', e);
+          console.error('[IdleVale Tracker] Could not save tracker:', e);
         }
-    }
+      }
 
-    // --------------------------------------------------
-    // FORMATTING
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Formatting
+      // ------------------------------------------------------------
 
-    function formatNumber(n) {
+      function formatNumber(n) {
         return Math.floor(n || 0).toLocaleString();
-    }
+      }
 
-    function formatRate(n) {
+      function formatRate(n) {
         return (n || 0).toLocaleString(undefined, {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
         });
-    }
+      }
 
-    function getRate(count, startTime) {
-        const hours = (Date.now() - startTime) / 3600000;
-        return hours > 0 ? count / hours : 0;
-    }
+      const ACTIVE_GAP_MS = 2 * 60 * 1000;
+      const BOSS_GAP_MS = 10 * 60 * 1000;
 
-    // Kill rates count only the time you are actually killing: the clock for a
-    // monster (or '#all' for the total) runs while kills keep coming and
-    // pauses once ACTIVE_GAP_MS passes without one. A kill after a longer gap
-    // starts a new "run". Whatever arrives first in a run has no time before it,
-    // so all of it is left out of the rate: one kill, or hundreds at once when the
-    // game catches up on offline progress. (`runs` holds the number left out.)
-    // Slow monsters (bosses): once two kills in a row were each more than the
-    // normal gap apart but within BOSS_GAP_MS, kills that far apart count as
-    // continuous too, so a boss killed every few minutes still gets a rate.
-    const ACTIVE_GAP_MS = 2 * 60 * 1000;
-    const BOSS_GAP_MS = 10 * 60 * 1000;
+      // Chests and clue caskets use the same clock with one fixed gap each.
+      const FIXED_GAP_MS = { '#chests': 10 * 60 * 1000, '#clues': 30 * 60 * 1000 };
 
-    // Chests and clue caskets use the same clock with one fixed gap each. A
-    // clue takes far longer than a kill, so its gap is long; a chest follows a
-    // boss kill, so it uses the boss gap.
-    const FIXED_GAP_MS = { '#chests': 10 * 60 * 1000, '#clues': 30 * 60 * 1000 };
-
-    function slowPace(a) {
+      function slowPace(a) {
         return a.prev > ACTIVE_GAP_MS && a.prev <= BOSS_GAP_MS;
-    }
+      }
 
-    function noteActive(key, kills, now) {
+      function noteActive(key, kills, now) {
         const a = tracker.activity[key] || (tracker.activity[key] = { ms: 0, runs: 0, kills: 0, last: 0, prev: 0 });
         if (awayNow) {
-            a.runs += kills;
-            a.kills += kills;
-            a.last = now;
-            a.prev = 0;
-            timed[key] = { at: now, ms: 0 };
-            return;
+          a.runs += kills;
+          a.kills += kills;
+          a.last = now;
+          a.prev = 0;
+          timed[key] = { at: now, ms: 0 };
+          return;
         }
-        const d = a.last ? fightTime(key, now - a.last) : 0, was = a.ms;
+        const d = a.last ? fightTime(key, now - a.last) : 0,
+          was = a.ms;
         const fixed = FIXED_GAP_MS[key];
         if (fixed) {
-            if (a.last && d <= fixed) a.ms += d;
-            else a.runs += kills;
+          if (a.last && d <= fixed) a.ms += d;
+          else a.runs += kills;
         } else {
-            if (a.last && (d <= ACTIVE_GAP_MS || (d <= BOSS_GAP_MS && slowPace(a)))) a.ms += d;
-            else a.runs += kills;
-            a.prev = a.last && d <= BOSS_GAP_MS ? d : 0;
+          if (a.last && (d <= ACTIVE_GAP_MS || (d <= BOSS_GAP_MS && slowPace(a)))) a.ms += d;
+          else a.runs += kills;
+          a.prev = a.last && d <= BOSS_GAP_MS ? d : 0;
         }
         a.kills += kills;
         a.last = now;
         timed[key] = { at: now, ms: a.ms - was };
         if (spent[key] !== undefined) spent[key] = 0;
-    }
-    let awayNow = false;                          // the save being counted holds time away
-    const awayKills = {};                         // of each monster, since the page was loaded
-    const timed = {};                             // the time the latest kill of each added
-    const cleared = {};                           // runs that ended, until the save with their last supplies is in
+      }
 
-    function activeRate(key) {
+      let awayNow = false;
+      const awayKills = {}; // Kills per monster since page load
+      const timed = {}; // Time added by the latest kill
+      const cleared = {};
+
+      function activeRate(key) {
         const a = tracker.activity[key];
         if (!a) return 0;
-        const sinceLast = fightTime(key, (idleAt && !FIXED_GAP_MS[key] ? Math.max(idleAt, a.last) : Date.now()) - a.last);
+        const sinceLast = fightTime(
+          key,
+          (idleAt && !FIXED_GAP_MS[key] ? Math.max(idleAt, a.last) : Date.now()) - a.last,
+        );
         const gap = FIXED_GAP_MS[key] || (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS);
         const ms = a.ms + (a.last && sinceLast <= gap ? sinceLast : 0);
         const n = a.kills - a.runs + (a.ms > 0 ? aheadOf(key) : 0);
         return ms > 0 && n > 0 ? n / (ms / 3600000) : 0;
-    }
+      }
 
-    // The Cinderkin Cave: fighting any of these shows as one activity, counted in
-    // completions (a kill of Ignarok, the last monster) instead of kills.
-    const CAVE_KEY = '#cave';
-    const CAVE_IDS = new Set(['tz_kih', 'tz_kek', 'tz_kek_sm', 'tok_xil', 'yt_mejkot', 'ket_zek', 'yt_hurkot', 'tztok_jad']);
-    const CAVE_BOSS = 'tztok_jad';
-    const CAVE_GAP_MS = 10 * 60 * 1000;  // rest between runs longer than this is a break, not cave time
-    const CAVE_LIVE_MS = 5 * 60 * 1000;  // "in the cave" shows this long after the last cave kill
+      const CAVE_KEY = '#cave';
+      const CAVE_IDS = new Set([
+        'tz_kih',
+        'tz_kek',
+        'tz_kek_sm',
+        'tok_xil',
+        'yt_mejkot',
+        'ket_zek',
+        'yt_hurkot',
+        'tztok_jad',
+      ]);
+      const CAVE_BOSS = 'tztok_jad';
+      const CAVE_GAP_MS = 10 * 60 * 1000;
+      const CAVE_LIVE_MS = 5 * 60 * 1000;
 
-    // The game announces every finished run in the chat: "Run time 11:39. Loot: ...".
-    // That exact time is what the cave card uses, so nothing is estimated.
-    // Completions per hour = timed runs / cave time, where cave time is each run's
-    // exact length plus the rest before it, when the rest was under CAVE_GAP_MS.
-    // Fields of activity['#cave']: ms (cave time), kills (timed runs), end (when the
-    // last run finished), last (last cave kill, for the live/idle label), v (format).
-    // The session and lifetime completion counts come from Ignarok kills in the save
-    // (unchanged), so completions that were never announced in chat still count there.
-    function caveFresh(last) {
+      // Cinder Cave runs, timed by the game's own "Run time" message.
+      function caveFresh(last) {
         return { ms: 0, runs: 0, kills: 0, end: 0, last: last || 0, prev: 0, v: 2 };
-    }
+      }
 
-    // Data from the estimating versions (7.32 to 7.38) is dropped once, because it
-    // means something else: its run times were guesses.
-    function caveState() {
+      function caveState() {
         let a = tracker.activity[CAVE_KEY];
         if (!a || a.v !== 2) {
-            a = tracker.activity[CAVE_KEY] = caveFresh(a && a.last);
-            tracker.caveRuns = tracker.caveRuns.filter(r => r.g);
+          a = tracker.activity[CAVE_KEY] = caveFresh(a && a.last);
+          tracker.caveRuns = tracker.caveRuns.filter(r => r.g);
         }
         return a;
-    }
-    if (tracker.activity[CAVE_KEY]) caveState();
+      }
 
-    // Any cave monster killed: only the live/idle label cares.
-    function noteCave(now) {
+      if (tracker.activity[CAVE_KEY]) caveState();
+
+      function noteCave(now) {
         caveState().last = now;
-    }
+      }
 
-    // One finished run: its exact length plus the rest before it (if short).
-    function addRun(a, secs, now) {
+      // Records a finished run.
+      function addRun(a, secs, now) {
         const start = now - secs * 1000;
         const rest = a.end ? start - a.end : -1;
         a.ms += secs * 1000 + (rest >= 0 && rest <= CAVE_GAP_MS ? rest : 0);
         a.kills += 1;
         a.end = now;
         a.last = Math.max(a.last, now);
-    }
+      }
 
-    function noteCleared(source, ms) {
+      function noteCleared(source, ms) {
         const c = cleared[source] || (cleared[source] = { ms: 0, n: 0 });
         c.ms += ms;
         c.n++;
-    }
+      }
 
-    // One "Run time m:ss." chat line.
-    function noteCaveRun(secs, now) {
-        const a = caveState(), was = a.ms;
+      function noteCaveRun(secs, now) {
+        const a = caveState(),
+          was = a.ms;
         addRun(a, secs, now);
         noteCleared('fight_caves', a.ms - was);
         tracker.caveRuns.push({ t: now, secs, g: 1 });
         if (tracker.caveRuns.length > 100) tracker.caveRuns.shift();
-    }
+      }
 
-    function caveRate(a) {
+      function caveRate(a) {
         a = a || tracker.activity[CAVE_KEY];
         return a && a.kills > 0 && a.ms > 0 ? a.kills / (a.ms / 3600000) : 0;
-    }
+      }
 
-    function fmtRun(secs) {
-        const m = Math.floor(secs / 60), r = Math.round(secs % 60);
+      function fmtRun(secs) {
+        const m = Math.floor(secs / 60),
+          r = Math.round(secs % 60);
         return m + ':' + (r < 10 ? '0' : '') + r;
-    }
+      }
 
-    // The cave's own drops (defender, pet...) for the Overview card, per completion
-    // (an Ignarok kill): odds, how many you have, how many the odds predict, and
-    // for the ones you lack, the chance you'd have one by now. Lifetime numbers.
-    // "Item 1/N · got X (expected Y)" or "· not yet · P% by now" for a table's uniques.
-    // saveLoot: { item_id: qty } from the save (lifetime); done: clears or completions.
-    function dropRows(table, saveLoot, done, max, tiers) {
+      function dropRows(table, saveLoot, done, max, tiers) {
         if (!table || !(done > 0)) return '';
-        const owned = new Map();   // key -> quantity
+        const owned = new Map(); // Key -> quantity
         if (saveLoot) {
-            for (const [id, qty] of Object.entries(saveLoot)) {
-                if (!(Number(qty) > 0)) continue;
-                const k = aliasKey('', canonKey(idToName(id)));
-                // The same item can be spelled several ways; count it once.
-                for (const alias of new Set([k, canonKey(displayName(k)), canonKey(idToName(id))])) {
-                    owned.set(alias, (owned.get(alias) || 0) + Number(qty));
-                }
+          for (const [id, qty] of Object.entries(saveLoot)) {
+            if (!(Number(qty) > 0)) continue;
+            const k = aliasKey('', canonKey(idToName(id)));
+            for (const alias of new Set([k, canonKey(displayName(k)), canonKey(idToName(id))])) {
+              owned.set(alias, (owned.get(alias) || 0) + Number(qty));
             }
+          }
         }
         const rows = [];
         for (const [key, e] of table.drops) {
-            if (!e || e.typical || !(e.n >= 2) || !tiers.includes(e.rarity)) continue;
-            const name = WIKI_NAMES.get(key) || idToName(key);
-            const got = owned.get(key) || owned.get(canonKey(name)) || 0;
-            const exp = done / e.n;
-            rows.push({
-                n: e.n, rarity: e.rarity,
-                text: capital(name) + ' 1/' + fmtOdds(e.n) + ' · ' + (got
-                    ? 'got ' + formatNumber(got) + ' (expected ' + +exp.toFixed(exp < 10 ? 1 : 0) + ')'
-                    : 'not yet · ' + fmtChance(chanceByNow(e.n, done)) + ' by now')
-            });
+          if (!e || e.typical || !(e.n >= 2) || !tiers.includes(e.rarity)) continue;
+          const name = WIKI_NAMES.get(key) || idToName(key);
+          const got = owned.get(key) || owned.get(canonKey(name)) || 0;
+          const exp = done / e.n;
+          rows.push({
+            n: e.n,
+            rarity: e.rarity,
+            text:
+              capital(name) +
+              ' 1/' +
+              fmtOdds(e.n) +
+              ' · ' +
+              (got
+                ? 'got ' + formatNumber(got) + ' (expected ' + +exp.toFixed(exp < 10 ? 1 : 0) + ')'
+                : 'not yet · ' + fmtChance(chanceByNow(e.n, done)) + ' by now'),
+          });
         }
         if (!rows.length) return '';
         rows.sort((x, y) => y.n - x.n);
-        return rows.slice(0, max).map(r => tint(r.rarity, r.text)).join('\n');
-    }
+        return rows
+          .slice(0, max)
+          .map(r => tint(r.rarity, r.text))
+          .join('\n');
+      }
 
-    // The cave's own drops (defender, pet...) for the Overview card, per completion
-    // (an Ignarok kill). Lifetime numbers.
-    function caveDrops() {
+      // The cave's own drops (defender, pet...) for the Overview card, per completion (an Ignarok kill).
+      function caveDrops() {
         const table = tableFor(CAVE_BOSS);
         if (!table) return '';
         const life = previous && previous.monsters ? Number(previous.monsters[CAVE_BOSS]) : NaN;
         const done = life > 0 ? life : sourceKills(CAVE_BOSS);
         // The game files cave loot under 'fight_caves' (older reads may use the boss id).
-        const saveLoot = previous && previous.loot
-            ? Object.assign({}, previous.loot.pets, previous.loot[CAVE_BOSS], previous.loot.fight_caves) : null;
+        const saveLoot =
+          previous && previous.loot
+            ? Object.assign({}, previous.loot.pets, previous.loot[CAVE_BOSS], previous.loot.fight_caves)
+            : null;
         const rows = dropRows(table, saveLoot, done, 5, ['Uncommon', 'Rare', 'Very rare']);
         return rows ? 'Drop chances (lifetime):\n' + rows : '';
-    }
+      }
 
-    // Average / best / last of the most recent runs, for the Overview card.
-    function caveRunSummary() {
+      // Average, best and last time of recent runs.
+      function caveRunSummary() {
         return runSummary(tracker.caveRuns.filter(r => r.g).slice(-20));
-    }
+      }
 
-    function runSummary(runs) {
+      function runSummary(runs) {
         if (!runs.length) return '';
         const secs = runs.map(r => r.secs);
         if (runs.length === 1) return 'Last run ' + fmtRun(secs[0]);
         const avg = secs.reduce((x, y) => x + y, 0) / secs.length;
-        return 'Avg run ' + fmtRun(avg) + (runs.length > 1 ? ' (last ' + runs.length + ')' : '') +
-            ' · best ' + fmtRun(Math.min(...secs)) + ' · last ' + fmtRun(secs[secs.length - 1]);
-    }
+        return (
+          'Avg run ' +
+          fmtRun(avg) +
+          (runs.length > 1 ? ' (last ' + runs.length + ')' : '') +
+          ' · best ' +
+          fmtRun(Math.min(...secs)) +
+          ' · last ' +
+          fmtRun(secs[secs.length - 1])
+        );
+      }
 
-
-    // ------------------------------------------------------------------
-    // RAIDS: The Vaults of Malzareth and The Crimson Depths. Like the cave, the
-    // game announces every clear in the chat ("... Run time 34:18. Loot: ..."), and
-    // that exact time drives the clears/hour clock. The save files both raids' loot
-    // under one key ('raids'), so each raid's own uniques are told apart by item.
-    // ------------------------------------------------------------------
-    const RAIDS = {
+      // Raids
+      const RAIDS = {
         malzareth: { name: 'The Vaults of Malzareth', table: 'malzareth', re: /vault|malzareth/i },
-        crimson_depths: { name: 'The Crimson Depths', table: 'crimson_depths', re: /crimson/i }
-    };
-    const RAID_PREFIX = '#raid:';
-    const RAID_LIVE_MS = 2 * 60 * 60 * 1000;   // "in the raid" lasts this long after the start line
+        crimson_depths: { name: 'The Crimson Depths', table: 'crimson_depths', re: /crimson/i },
+      };
+      const RAID_PREFIX = '#raid:';
+      const RAID_LIVE_MS = 2 * 60 * 60 * 1000;
 
-    // The raid a chat name belongs to ('Vaults', 'Crimson Depths', ...) -> its id.
-    function raidIdFor(text) {
+      // The raid a chat name belongs to ('Vaults', 'Crimson Depths', ...) -> its id.
+      function raidIdFor(text) {
         const t = String(text || '');
         for (const [id, r] of Object.entries(RAIDS)) if (r.re.test(t)) return id;
         return null;
-    }
+      }
 
-    function raidName(id) {
+      function raidName(id) {
         return RAIDS[id] ? RAIDS[id].name : capital(String(id).replace(/_/g, ' '));
-    }
+      }
 
-    function isRaidKey(key) {
+      function isRaidKey(key) {
         return typeof key === 'string' && key.startsWith(RAID_PREFIX);
-    }
+      }
 
-    function raidState(id) {
+      function raidState(id) {
         const key = RAID_PREFIX + id;
         let a = tracker.activity[key];
         if (!a || a.v !== 2) {
-            a = tracker.activity[key] = Object.assign(caveFresh(a && a.last), { start: a && a.start || 0 });
+          a = tracker.activity[key] = Object.assign(caveFresh(a && a.last), { start: (a && a.start) || 0 });
         }
         return a;
-    }
+      }
 
-    // Runs 7.41 recorded before clears were counted per raid.
-    if (!tracker.raidClears) {
+      if (!tracker.raidClears) {
         tracker.raidClears = {};
         for (const r of tracker.raidRuns) {
-            const id = raidIdFor(r.raid) || (r.raid ? canonKey(r.raid) : 'malzareth');
-            r.raid = id;
-            tracker.raidClears[id] = (tracker.raidClears[id] || 0) + 1;
-            tracker.raidSession[id] = (tracker.raidSession[id] || 0) + 1;
-            addRun(raidState(id), r.secs, r.t);
+          const id = raidIdFor(r.raid) || (r.raid ? canonKey(r.raid) : 'malzareth');
+          r.raid = id;
+          tracker.raidClears[id] = (tracker.raidClears[id] || 0) + 1;
+          tracker.raidSession[id] = (tracker.raidSession[id] || 0) + 1;
+          addRun(raidState(id), r.secs, r.t);
         }
-    }
+      }
 
-    // The save files both raids' loot under one source ('raids'). The tracker files it under
-    // the raid it came from instead, so each raid has its own box on the Loot tab:
-    //   1. an item from one raid's unique table belongs to that raid;
-    //   2. otherwise the raid whose clear count rose in the same save read;
-    //   3. otherwise the raid you were most recently in.
-    function raidOfItem(itemKey) {
+      // The save files both raids' loot under one source ('raids').
+      function raidOfItem(itemKey) {
         for (const [id, r] of Object.entries(RAIDS)) {
-            const t = tableFor(r.table);
-            if (t && t.drops.has(itemKey)) return id;
+          const t = tableFor(r.table);
+          if (t && t.drops.has(itemKey)) return id;
         }
         return null;
-    }
+      }
 
-    function raidOwner(itemId, prevRaids, curRaids) {
+      function raidOwner(itemId, prevRaids, curRaids) {
         const byItem = raidOfItem(canonKey(idToName(itemId)));
         if (byItem) return byItem;
         if (curRaids) {
-            for (const [id, r] of Object.entries(curRaids)) {
-                if (r.done > ((prevRaids && prevRaids[id] && prevRaids[id].done) || 0)) return id;
-            }
+          for (const [id, r] of Object.entries(curRaids)) {
+            if (r.done > ((prevRaids && prevRaids[id] && prevRaids[id].done) || 0)) return id;
+          }
         }
-        let best = null, at = 0;
+        let best = null,
+          at = 0;
         for (const [key, a] of Object.entries(tracker.activity)) {
-            if (isRaidKey(key) && raidWhen(a) > at) { best = key.slice(RAID_PREFIX.length); at = raidWhen(a); }
+          if (isRaidKey(key) && raidWhen(a) > at) {
+            best = key.slice(RAID_PREFIX.length);
+            at = raidWhen(a);
+          }
         }
         return best || 'malzareth';
-    }
+      }
 
-    // Loot recorded before 7.45 sits under 'raids'; move it to the raid it came from
-    // (unique items by their table, everything else to the Vaults, the only raid done then).
-    (function moveOldRaidLoot() {
+      (function moveOldRaidLoot() {
         const dest = k => raidOfItem(k) || 'malzareth';
         let moved = false;
         for (const [key, srcs] of Object.entries(tracker.lootSources)) {
-            if (!srcs || !(srcs.raids >= 0) || !('raids' in srcs)) continue;
-            const to = dest(key);
-            srcs[to] = (srcs[to] || 0) + srcs.raids;
-            delete srcs.raids;
-            moved = true;
+          if (!srcs || !(srcs.raids >= 0) || !('raids' in srcs)) continue;
+          const to = dest(key);
+          srcs[to] = (srcs[to] || 0) + srcs.raids;
+          delete srcs.raids;
+          moved = true;
         }
-        if (tracker.lootKills.raids) { tracker.lootKills.malzareth = (tracker.lootKills.malzareth || 0) + tracker.lootKills.raids; delete tracker.lootKills.raids; moved = true; }
-        if (tracker.lootTimes.raids) { tracker.lootTimes.malzareth = Math.max(tracker.lootTimes.malzareth || 0, tracker.lootTimes.raids); delete tracker.lootTimes.raids; }
+        if (tracker.lootKills.raids) {
+          tracker.lootKills.malzareth = (tracker.lootKills.malzareth || 0) + tracker.lootKills.raids;
+          delete tracker.lootKills.raids;
+          moved = true;
+        }
+        if (tracker.lootTimes.raids) {
+          tracker.lootTimes.malzareth = Math.max(tracker.lootTimes.malzareth || 0, tracker.lootTimes.raids);
+          delete tracker.lootTimes.raids;
+        }
         if (tracker.lastDrop.raids) {
-            for (const [k, v] of Object.entries(tracker.lastDrop.raids)) (tracker.lastDrop[dest(k)] || (tracker.lastDrop[dest(k)] = {}))[k] = v;
-            delete tracker.lastDrop.raids;
+          for (const [k, v] of Object.entries(tracker.lastDrop.raids))
+            (tracker.lastDrop[dest(k)] || (tracker.lastDrop[dest(k)] = {}))[k] = v;
+          delete tracker.lastDrop.raids;
         }
-        if (tracker.lastRare.raids) { const r = tracker.lastRare.raids; tracker.lastRare[dest(r.key)] = r; delete tracker.lastRare.raids; }
+        if (tracker.lastRare.raids) {
+          const r = tracker.lastRare.raids;
+          tracker.lastRare[dest(r.key)] = r;
+          delete tracker.lastRare.raids;
+        }
         for (const r of tracker.rareLog) if (r.source === 'raids') r.source = dest(r.key);
         if (moved) saveTracker();
-    })();
+      })();
 
-    // "You step into the Vaults of Malzareth."
-    function noteRaidStart(id, now) {
+      function noteRaidStart(id, now) {
         const a = raidState(id);
         a.start = now;
         a.saw = 0;
         a.last = Math.max(a.last, now);
-    }
+      }
 
-    // The save tells of a clear within 15 seconds, chat at once, but only while its All tab
-    // is open, and never if 50 newer lines came first. So a clear is counted by the first
-    // to tell, and waits for the other: wait is 'chat' or 'save', and goes when that comes.
-    function clearFromSave(before, current, now) {
+      function clearFromSave(before, current, now) {
         let found = false;
         for (const id of Object.keys(RAIDS)) {
-            const b = before.raids && before.raids[id], c = current.raids && current.raids[id];
-            if (!b || !c) continue;
-            if (usedLast[id] === undefined) usedLast[id] = b.last;
-            if (c.done - b.done !== 1) continue;
-            const told = tracker.raidRuns.filter(r => r.raid === id && r.wait === 'save' && now - r.t < 600000).pop();
-            if (told) delete told.wait;
-            else if (c.secs > 0 && c.last !== usedLast[id]) { noteRaidRun(id, c.secs, now, 'chat'); lootRev++; }
-            else continue;                        // no time in the save: chat will tell
-            usedLast[id] = c.last;
-            found = true;
+          const b = before.raids && before.raids[id],
+            c = current.raids && current.raids[id];
+          if (!b || !c) continue;
+          if (usedLast[id] === undefined) usedLast[id] = b.last;
+          if (c.done - b.done !== 1) continue;
+          const told = tracker.raidRuns.filter(r => r.raid === id && r.wait === 'save' && now - r.t < 600000).pop();
+          if (told) delete told.wait;
+          else if (c.secs > 0 && c.last !== usedLast[id]) {
+            noteRaidRun(id, c.secs, now, 'chat');
+            lootRev++;
+          } else continue;
+          usedLast[id] = c.last;
+          found = true;
         }
         return found;
-    }
-    // Its time, how it ended, the loot and what was used. A raid done while you were away has no
-    // supplies, and of several only the last is known.
-    function logRaids(current, now) {
+      }
+
+      // Adds a raid to the log: time, result, loot and supplies used.
+      function logRaids(current, now) {
         let found = false;
         for (const id in RAIDS) {
-            const b = previous.raids && previous.raids[id], c = current.raids && current.raids[id], raw = (current.data[RAID_SAVE_KEYS[id]] || {}).last;
-            if (!b || !c || !raw || !c.last || c.last === b.last) continue;
-            const from = tracker.raidStart[id], used = {}, all = tracker.supplies[id] || {};
-            if (from && !awayNow) for (const k in all) { const n = all[k] - (from[k] || 0); if (n > 0) used[k] = n; }
-            delete tracker.raidStart[id];
-            tracker.raidLog.push({ t: now, raid: id, how: String(raw.how || ''), secs: Math.floor((Number(raw.ticks) || 0) * 0.6 + 1e-6), used,
-                got: (Array.isArray(raw.got) ? raw.got : []).filter(g => Array.isArray(g) && typeof g[0] === 'string' && g[1] > 0).slice(0, 20).map(g => [g[0], Number(g[1])]),
-                ...(typeof raw.rare === 'string' ? { rare: raw.rare } : {}) });
-            if (tracker.raidLog.length > 50) tracker.raidLog.shift();
-            found = true;
+          const b = previous.raids && previous.raids[id],
+            c = current.raids && current.raids[id],
+            raw = (current.data[RAID_SAVE_KEYS[id]] || {}).last;
+          if (!b || !c || !raw || !c.last || c.last === b.last) continue;
+          const from = tracker.raidStart[id],
+            used = {},
+            all = tracker.supplies[id] || {};
+          if (from && !awayNow)
+            for (const k in all) {
+              const n = all[k] - (from[k] || 0);
+              if (n > 0) used[k] = n;
+            }
+          delete tracker.raidStart[id];
+          tracker.raidLog.push({
+            t: now,
+            raid: id,
+            how: String(raw.how || ''),
+            secs: Math.floor((Number(raw.ticks) || 0) * 0.6 + 1e-6),
+            used,
+            got: (Array.isArray(raw.got) ? raw.got : [])
+              .filter(g => Array.isArray(g) && typeof g[0] === 'string' && g[1] > 0)
+              .slice(0, 20)
+              .map(g => [g[0], Number(g[1])]),
+            ...(typeof raw.rare === 'string' ? { rare: raw.rare } : {}),
+          });
+          if (tracker.raidLog.length > 50) tracker.raidLog.shift();
+          found = true;
         }
         return found;
-    }
-    let logOpen = false, logSig = '';
-    const lootText = got => got.map(g => formatNumber(g[1]) + ' × ' + itemName(g[0])).join(', ');
-    function drawRaidLog(source) {
+      }
+
+      let logOpen = false,
+        logSig = '';
+      const lootText = got => got.map(g => formatNumber(g[1]) + ' × ' + itemName(g[0])).join(', ');
+
+      function drawRaidLog(source) {
         const id = source && RAIDS[source] ? source : null;
         $('log-open').classList.toggle('hidden', !id);
         $('raid-log').classList.toggle('hidden', !id || !logOpen);
         const label = logOpen ? 'Hide raid log' : 'Raid log';
         if ($('log-open').textContent !== label) $('log-open').textContent = label;
         if (!id || !logOpen) return;
-        // Clears from before there was a log have only a time.
-        const log = tracker.raidLog.filter(r => r.raid === id), old = tracker.raidRuns.filter(r => r.raid === id && !log.some(l => Math.abs(l.t - r.t) < 60000)).map(r => ({ t: r.t, secs: r.secs, how: 'clear', old: true }));
-        const rows = [...log, ...old].sort((a, b) => b.t - a.t).slice(0, 20), sig = JSON.stringify([id, rows]);
+        const log = tracker.raidLog.filter(r => r.raid === id),
+          old = tracker.raidRuns
+            .filter(r => r.raid === id && !log.some(l => Math.abs(l.t - r.t) < 60000))
+            .map(r => ({ t: r.t, secs: r.secs, how: 'clear', old: true }));
+        const rows = [...log, ...old].sort((a, b) => b.t - a.t).slice(0, 20),
+          sig = JSON.stringify([id, rows]);
         if (sig === logSig) return;
         logSig = sig;
-        const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };
-        $('raid-log').replaceChildren(...(rows.length ? rows : [null]).map(r => {
+        const line = (cls, text) => {
+          const e = document.createElement('div');
+          e.className = cls;
+          e.textContent = text;
+          return e;
+        };
+        $('raid-log').replaceChildren(
+          ...(rows.length ? rows : [null]).map(r => {
             if (!r) return line('muted', 'No raids yet.');
-            const row = document.createElement('div'), top = document.createElement('div');
+            const row = document.createElement('div'),
+              top = document.createElement('div');
             row.className = 'rl';
             top.className = 'rl-top' + (r.how === 'clear' ? '' : ' bad');
-            top.append(line('', (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') + fmtRun(r.secs)), line('when', new Date(r.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
+            top.append(
+              line(
+                '',
+                (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') +
+                  fmtRun(r.secs),
+              ),
+              line(
+                'when',
+                new Date(r.t).toLocaleString([], {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }),
+              ),
+            );
             row.append(top);
-            if (r.rare) row.append(line('rare', 'Purple chest: ' + capital(displayName(aliasKey('', canonKey(idToName(r.rare)))))));
-            const got = (r.got || []).filter(g => g[0] !== r.rare), used = Object.entries(r.used || {}).sort((a, b) => b[1] - a[1]);
+            if (r.rare)
+              row.append(
+                line('rare', 'Purple chest: ' + capital(displayName(aliasKey('', canonKey(idToName(r.rare)))))),
+              );
+            const got = (r.got || []).filter(g => g[0] !== r.rare),
+              used = Object.entries(r.used || {}).sort((a, b) => b[1] - a[1]);
             if (got.length) row.append(line('', lootText(got)));
             if (used.length) row.append(line('muted', 'Used: ' + lootText(used)));
             if (!r.old) {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'share';
-                b.textContent = 'Copy as a picture';
-                b.addEventListener('click', () => shareRaid(r, b));
-                row.append(b);
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'share';
+              b.textContent = 'Copy as a picture';
+              b.addEventListener('click', () => shareRaid(r, b));
+              row.append(b);
             }
             return row;
-        }));
-    }
-    const usedLast = {};
-    function clearFromChat(id, secs, now) {
+          }),
+        );
+      }
+
+      const usedLast = {};
+
+      function clearFromChat(id, secs, now) {
         const open = tracker.raidRuns.filter(r => r.raid === id && r.wait === 'chat');
         const told = open.find(r => Math.abs(r.secs - secs) <= 1) || open.find(r => now - r.t < 60000);
-        if (told) delete told.wait; else noteRaidRun(id, secs, now, 'save');
-    }
+        if (told) delete told.wait;
+        else noteRaidRun(id, secs, now, 'save');
+      }
 
-    // One clear of a raid.
-    function noteRaidRun(id, secs, now, wait) {
-        const a = raidState(id), was = a.ms;
+      // Records a raid clear.
+      function noteRaidRun(id, secs, now, wait) {
+        const a = raidState(id),
+          was = a.ms;
         addRun(a, secs, now);
         noteCleared(id, a.ms - was);
         a.start = 0;
@@ -1571,71 +1867,78 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         if (tracker.raidRuns.length > 100) tracker.raidRuns.shift();
         tracker.raidClears[id] = (tracker.raidClears[id] || 0) + 1;
         tracker.raidSession[id] = (tracker.raidSession[id] || 0) + 1;
-        // The raid's own box on the Loot tab counts its clears for the odds.
         tracker.lootKills[id] = (tracker.lootKills[id] || 0) + 1;
-    }
+      }
 
-    function raidInRaid(a) {
+      function raidInRaid(a) {
         return !!(a && a.start && a.start > a.end && Date.now() - a.start <= RAID_LIVE_MS);
-    }
+      }
 
-    // The latest moment this raid was in the news.
-    function raidWhen(a) {
+      function raidWhen(a) {
         return a ? Math.max(a.last || 0, a.start || 0, a.end || 0) : 0;
-    }
+      }
 
-    // "In the raid 12:34 · est. finish 9:50 PM (avg 34:18)" while a run is on. The estimate is
-    // the start plus your average clear time (the last 20 clears; your best time from the
-    // save when none were seen yet).
-    function raidProgress(id, a) {
+      // Status line while a raid is in progress.
+      function raidProgress(id, a) {
         if (!raidInRaid(a)) return '';
         const elapsed = Math.max(0, Math.round((Date.now() - a.start) / 1000));
         const runs = tracker.raidRuns.filter(r => r.raid === id).slice(-20);
         let avg = runs.length ? runs.reduce((x, r) => x + r.secs, 0) / runs.length : 0;
         let basis = runs.length > 1 ? 'avg' : runs.length === 1 ? 'last clear' : '';
         if (!avg) {
-            const saved = previous && previous.raids && previous.raids[id];
-            if (saved && saved.best > 0) { avg = saved.best; basis = 'best clear'; }
+          const saved = previous && previous.raids && previous.raids[id];
+          if (saved && saved.best > 0) {
+            avg = saved.best;
+            basis = 'best clear';
+          }
         }
         let text = 'In the raid ' + fmtRun(elapsed);
         if (avg > 0) {
-            text += elapsed < avg
-                ? ' · est. finish ' + new Date(a.start + avg * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
-                    ' (' + basis + ' ' + fmtRun(avg) + ')'
-                : ' · past your ' + basis + ' ' + fmtRun(avg);
+          text +=
+            elapsed < avg
+              ? ' · est. finish ' +
+                new Date(a.start + avg * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
+                ' (' +
+                basis +
+                ' ' +
+                fmtRun(avg) +
+                ')'
+              : ' · past your ' + basis + ' ' + fmtRun(avg);
         }
         return text;
-    }
+      }
 
-    // Average / best / last of the most recent clears of one raid.
-    function raidRunSummary(id) {
+      // Average, best and last time of recent clears.
+      function raidRunSummary(id) {
         return runSummary(tracker.raidRuns.filter(r => r.raid === id).slice(-20));
-    }
+      }
 
-    // Lifetime clears: the game's own count when the save has one, else what the chat showed.
-    function raidLifetime(id) {
+      // Lifetime clears: the game's own count when the save has one, else what the chat showed.
+      function raidLifetime(id) {
         const saved = previous && previous.raids && previous.raids[id];
         return { n: Math.max(saved ? saved.done : 0, tracker.raidClears[id] || 0), fromSave: !!saved };
-    }
+      }
 
-    // The save says whether you are inside a raid right now; the start line in the chat
-    // says so as well. A run that ended (cleared, failed, left) closes the "in the raid" state.
-    function syncRaids(current, now) {
+      // Updates the raid status from the save.
+      function syncRaids(current, now) {
         if (!current || !current.raids) return;
         for (const [id, r] of Object.entries(current.raids)) {
-            if (!r.inRun && !tracker.activity[RAID_PREFIX + id]) continue;
-            const a = raidState(id);
-            if (r.inRun && !raidInRaid(a)) { a.start = now; a.last = Math.max(a.last, now); a.saw = 1; }
-            else if (r.inRun) a.saw = 1;
-            // Closed only once the save has shown the run and no longer does (a chat start line
-            // alone stays until the finish line, since the save may lag behind it).
-            else if (a.saw && a.start && a.start > a.end) { a.start = 0; a.saw = 0; }
+          if (!r.inRun && !tracker.activity[RAID_PREFIX + id]) continue;
+          const a = raidState(id);
+          if (r.inRun && !raidInRaid(a)) {
+            a.start = now;
+            a.last = Math.max(a.last, now);
+            a.saw = 1;
+          } else if (r.inRun) a.saw = 1;
+          else if (a.saw && a.start && a.start > a.end) {
+            a.start = 0;
+            a.saw = 0;
+          }
         }
-    }
+      }
 
-    // Drop chances for one raid's uniques, per clear. Lifetime: the clears and the items
-    // you hold both come from the save.
-    function raidDrops(id) {
+      // Drop chances for one raid's uniques, per clear.
+      function raidDrops(id) {
         const info = RAIDS[id];
         const table = info && tableFor(info.table);
         if (!table) return '';
@@ -1643,298 +1946,403 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         const done = life.n;
         const saveLoot = previous && previous.loot ? Object.assign({}, previous.loot.pets, previous.loot.raids) : null;
         const rows = dropRows(table, saveLoot, done, 7, ['Uncommon', 'Rare', 'Very rare']);
-        return rows ? 'Drop chances (' + formatNumber(done) + (done === 1 ? ' clear' : ' clears') + (life.fromSave ? ', lifetime' : ' tracked') + '):\n' + rows : '';
-    }
+        return rows
+          ? 'Drop chances (' +
+              formatNumber(done) +
+              (done === 1 ? ' clear' : ' clears') +
+              (life.fromSave ? ', lifetime' : ' tracked') +
+              '):\n' +
+              rows
+          : '';
+      }
 
-    // The newest rare from this raid's own table (the save's 'raids' loot is shared).
-    function raidLastRare(id) {
+      // The newest rare from this raid's own table (the save's 'raids' loot is shared).
+      function raidLastRare(id) {
         const info = RAIDS[id];
         const table = info && tableFor(info.table);
         if (!table) return null;
         for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
-            const r = tracker.rareLog[i];
-            if ((r.source === id || r.source === 'raids') && table.drops.has(canonKey(displayName(r.key)))) return r;
+          const r = tracker.rareLog[i];
+          if ((r.source === id || r.source === 'raids') && table.drops.has(canonKey(displayName(r.key)))) return r;
         }
         return null;
-    }
+      }
 
-    let fightText = '', fightSince = 0, steady = false, fightNames = null, namesFor = -1;
-    // Called at every read. True if the status box says something else than before.
-    function watchFight() {
-        const d = doing(), k = d.skill;
-        // Training a skill that isn't used to fight.
-        const text = /^idle\b/i.test(d.what) || !d.fight && k && k !== 'magic' && k !== 'prayer' && !FIGHT_SKILLS.has(k) || /^(?:\S+\s+)?(?:alch|enchant|teleport)/i.test(d.what) ? '' : d.what.replace(/\s*\([^()]*\)$/, '').replace(/[\d,.%]+/g, '#').slice(0, 80);
-        const same = text === fightText, now = Date.now();
+      let fightText = '',
+        fightSince = 0,
+        steady = false,
+        fightNames = null,
+        namesFor = -1;
+
+      function watchFight() {
+        const d = doing(),
+          k = d.skill;
+        const text =
+          /^idle\b/i.test(d.what) ||
+          (!d.fight && k && k !== 'magic' && k !== 'prayer' && !FIGHT_SKILLS.has(k)) ||
+          /^(?:\S+\s+)?(?:alch|enchant|teleport)/i.test(d.what)
+            ? ''
+            : d.what
+                .replace(/\s*\([^()]*\)$/, '')
+                .replace(/[\d,.%]+/g, '#')
+                .slice(0, 80);
+        const same = text === fightText,
+          now = Date.now();
         if (d.what) {
-            // Time spent on each monster: only while the box says so.
-            const id = text ? (same ? fightWas : '') : '';
-            if (id) spent[id] = (spent[id] || 0) + now - lookedAt;
-            if (boxText && d.what !== boxText) boxMoved = true;
-            boxText = d.what;
+          // Time spent fighting each monster, according to the status box.
+          const id = text ? (same ? fightWas : '') : '';
+          if (id) spent[id] = (spent[id] || 0) + now - lookedAt;
+          if (boxText && d.what !== boxText) boxMoved = true;
+          boxText = d.what;
         } else boxText = '';
         elsewhere = boxMoved && !!boxText && !d.fight;
         lookedAt = now;
         if (!same) {
-            fightText = text;
-            fightSince = Date.now();
-            steady = false;
+          fightText = text;
+          fightSince = Date.now();
+          steady = false;
         }
         const news = watchTrip(d);
         fightWas = fightId();
         if (fightWas && spent[fightWas] === undefined) spent[fightWas] = 0;
         return news || !same;
-    }
-    const spent = {};
-    let fightWas = '', lookedAt = 0, boxText = '', boxMoved = false, elsewhere = false;
-    // Milliseconds since the last kill was counted, without walking about, other monsters and rests.
-    const fightTime = (key, ms) => (boxText && spent[key] !== undefined ? Math.min(ms, spent[key]) : ms);
-    // The box also counts the kills of this trip, at once, from 0 after every interruption. The
-    // save still does all counting; this only fills the wait for it. So the kills are never
-    // added up here: what is shown is the save's number plus how far the box has come since
-    // that save, and every save starts it afresh. atSave = the box's number at the last save.
-    let run = null, first = true, idleAt = 0, hitAt = 0, hitId = '', lateAt = 0, savedAt = 0, ended = null;
-    let carry = {};                               // from trips that ended after the last save
-    const aheadOf = id => Math.max(0, (carry[id] || 0) + (run && run.id === id ? run.n - run.atSave : 0));
-    function endRun() {
-        if (run) { carry[run.id] = (carry[run.id] || 0) + Math.max(0, run.n - run.atSave); ended = run; }
+      }
+
+      const spent = {};
+      let fightWas = '',
+        lookedAt = 0,
+        boxText = '',
+        boxMoved = false,
+        elsewhere = false;
+      // Fighting time since the last counted kill.
+      const fightTime = (key, ms) => (boxText && spent[key] !== undefined ? Math.min(ms, spent[key]) : ms);
+      // Live kills from the status box, which is ahead of the save.
+      let run = null,
+        first = true,
+        idleAt = 0,
+        hitAt = 0,
+        hitId = '',
+        lateAt = 0,
+        savedAt = 0,
+        ended = null;
+      let carry = {}; // From trips that ended after the last save
+      const aheadOf = id => Math.max(0, (carry[id] || 0) + (run && run.id === id ? run.n - run.atSave : 0));
+
+      function endRun() {
+        if (run) {
+          carry[run.id] = (carry[run.id] || 0) + Math.max(0, run.n - run.atSave);
+          ended = run;
+        }
         run = null;
-    }
-    function watchTrip(d) {
-        const loading = first, now = Date.now(), n = d.kills;
+      }
+
+      function watchTrip(d) {
+        const loading = first,
+          now = Date.now(),
+          n = d.kills;
         first = false;
         if (/^idle\b/i.test(d.what)) {
-            endRun();
-            if (idleAt) return false;
-            idleAt = now;
-            return true;
+          endRun();
+          if (idleAt) return false;
+          idleAt = now;
+          return true;
         }
         const rested = !!idleAt;
         idleAt = 0;
         if (!d.fight) return rested;
         const id = fightId();
         if (!run || run.id !== id) {
-            endRun();
-            if (!id) return rested;
-            // The first kill of a new trip counts. A higher number, or the one that was there
-            // before, is of a trip already going.
-            const going = loading || n > 1 || (ended && ended.id === id && ended.n === n);
-            run = { id, n: n || 0, atSave: going ? n || 0 : 0, seen: n !== null, synced: !going, shown: n !== null };
-            if (run.n > run.atSave) { hitAt = now; hitId = id; }
-            return true;
+          endRun();
+          if (!id) return rested;
+          const going = loading || n > 1 || (ended && ended.id === id && ended.n === n);
+          run = { id, n: n || 0, atSave: going ? n || 0 : 0, seen: n !== null, synced: !going, shown: n !== null };
+          if (run.n > run.atSave) {
+            hitAt = now;
+            hitId = id;
+          }
+          return true;
         }
         if (n !== null) run.shown = true;
-        // The number is back and stays as it was: all kills are in it.
         if (n === run.n && run.atSave > n && now - savedAt > 1200) run.atSave = n;
-        if (n === null || n === run.n) return rested;       // no number now says nothing about the kills
+        if (n === null || n === run.n) return rested;
         if (!run.seen) {
-            run.seen = true;
-            if (n > 1) { run.n = run.atSave = n; run.synced = false; return rested; }
+          run.seen = true;
+          if (n > 1) {
+            run.n = run.atSave = n;
+            run.synced = false;
+            return rested;
+          }
         }
-        if (n < run.n) {                                     // a new trip
-            const old = run;
-            endRun();
-            // A kill that only the save told of so far may be the first of this trip.
-            run = { id, n, atSave: n > 1 ? n : Math.max(0, old.atSave - old.n), seen: true, synced: n <= 1, shown: true, old: n ? null : old };
+        if (n < run.n) {
+          const old = run;
+          endRun();
+          run = {
+            id,
+            n,
+            atSave: n > 1 ? n : Math.max(0, old.atSave - old.n),
+            seen: true,
+            synced: n <= 1,
+            shown: true,
+            old: n ? null : old,
+          };
         } else {
-            // From 0 straight back to where it was: that 0 was no new trip.
-            if (run.old && n >= run.old.n) {
-                carry[id] = (carry[id] || 0) - Math.max(0, run.old.n - run.old.atSave);
-                run = run.old;
-            }
-            run.old = null;
-            run.n = n;
+          if (run.old && n >= run.old.n) {
+            carry[id] = (carry[id] || 0) - Math.max(0, run.old.n - run.old.atSave);
+            run = run.old;
+          }
+          run.old = null;
+          run.n = n;
         }
-        if (run.n > run.atSave) { hitAt = now; hitId = id; }
+        if (run.n > run.atSave) {
+          hitAt = now;
+          hitId = id;
+        }
         return true;
-    }
-    // A save came in. All kills are in it, but for one from the last moment.
-    function settle(before, now) {
+      }
+
+      // Settles the live kills when a new save arrives.
+      function settle(before, now) {
         const ids = new Set(Object.keys(carry));
         if (run) ids.add(run.id);
         const late = {};
-        let some = false, unseen = 0;
+        let some = false,
+          unseen = 0;
         if (run && run.synced) {
-            // The box hides its number between two kills ("Approaching", "Waiting for a
-            // respawn"). Kills that the save tells of first are no news when it is back.
-            const seen = (carry[run.id] || 0) + run.n - run.atSave;
-            unseen = Math.max(0, (now[run.id] || 0) - (before[run.id] || 0) - (run.shown ? Math.max(0, seen) : seen));
+          const seen = (carry[run.id] || 0) + run.n - run.atSave;
+          unseen = Math.max(0, (now[run.id] || 0) - (before[run.id] || 0) - (run.shown ? Math.max(0, seen) : seen));
         }
         for (const id of ids) {
-            const n = aheadOf(id);
-            if (n > 0) some = true;
-            if (n > Math.max(0, (now[id] || 0) - (before[id] || 0)) && id === hitId && Date.now() - hitAt < 2000 && lateAt !== hitAt) { late[id] = 1; lateAt = hitAt; }
+          const n = aheadOf(id);
+          if (n > 0) some = true;
+          if (
+            n > Math.max(0, (now[id] || 0) - (before[id] || 0)) &&
+            id === hitId &&
+            Date.now() - hitAt < 2000 &&
+            lateAt !== hitAt
+          ) {
+            late[id] = 1;
+            lateAt = hitAt;
+          }
         }
         carry = late;
         if (run) {
-            run.atSave = run.n + unseen;
-            savedAt = Date.now();
-            run.synced = true;
-            run.shown = false;
-            if (run.old) run.old.atSave = run.old.n + unseen;
+          run.atSave = run.n + unseen;
+          savedAt = Date.now();
+          run.synced = true;
+          run.shown = false;
+          if (run.old) run.old.atSave = run.old.n + unseen;
         }
-        // A reset leaves out the kills shown at that moment. Never more than there are.
         for (const id in tracker.cardBase) {
-            const all = (tracker.monsterKills[id] || 0) + aheadOf(id);
-            if (id.charAt(0) !== '#' && tracker.cardBase[id] > all) { tracker.cardBase[id] = all; some = true; }
+          const all = (tracker.monsterKills[id] || 0) + aheadOf(id);
+          if (id.charAt(0) !== '#' && tracker.cardBase[id] > all) {
+            tracker.cardBase[id] = all;
+            some = true;
+          }
         }
         return some;
-    }
-    // One kind of monster died while the box said the same thing all along: that is its text.
-    function learnFight(killed) {
-        const all = tracker.fights, was = Object.hasOwn(all, fightText) ? all[fightText] : null;
-        if (steady && fightText && !namedFight() && killed.length === 1 && was !== killed[0] && was !== '' && (was !== null || Object.keys(all).length < 500)) {
-            all[fightText] = was === null ? killed[0] : '';
+      }
+
+      // Learns which status text belongs to which monster.
+      function learnFight(killed) {
+        const all = tracker.fights,
+          was = Object.hasOwn(all, fightText) ? all[fightText] : null;
+        if (
+          steady &&
+          fightText &&
+          !namedFight() &&
+          killed.length === 1 &&
+          was !== killed[0] &&
+          was !== '' &&
+          (was !== null || Object.keys(all).length < 500)
+        ) {
+          all[fightText] = was === null ? killed[0] : '';
         }
         steady = true;
-    }
-    function fightId() {
+      }
+
+      function fightId() {
         if (!fightText) return '';
         return namedFight() || (Object.hasOwn(tracker.fights, fightText) ? tracker.fights[fightText] : '');
-    }
-    function namedFight() {
-        const monsters = previous && previous.monsters || {}, many = Object.keys(monsters).length;
+      }
+
+      function namedFight() {
+        const monsters = (previous && previous.monsters) || {},
+          many = Object.keys(monsters).length;
         const plain = t => canonKey(t.replace(/^the\s+/i, '').replace(/\s*\([^()]*\)$/, ''));
         if (many !== namesFor) {
-            namesFor = many;
-            fightNames = new Map();
-            for (const id of [...Object.keys(monsters), ...DROP_SOURCES.keys(), ...Object.keys(MONSTER_NAMES)]) {
-                if (RAIDS[id] || id === 'raids' || id === 'fight_caves') continue;
-                const name = plain(sourceName(id));
-                if (!fightNames.has(name)) fightNames.set(name, id);
-            }
+          namesFor = many;
+          fightNames = new Map();
+          for (const id of [...Object.keys(monsters), ...DROP_SOURCES.keys(), ...Object.keys(MONSTER_NAMES)]) {
+            if (RAIDS[id] || id === 'raids' || id === 'fight_caves') continue;
+            const name = plain(sourceName(id));
+            if (!fightNames.has(name)) fightNames.set(name, id);
+          }
         }
         const name = fightText.replace(/^[^:]*:\s*/, '').replace(/^(?:fighting|attacking|killing|slaying)\s+/i, '');
         return fightNames.get(plain(name)) || '';
-    }
-    function fightKey() {
-        // Just stopped, and the save doesn't have the last kill yet: still that monster.
+      }
+
+      function fightKey() {
         const id = fightId() || (Date.now() - hitAt < 20000 && aheadOf(hitId) > 0 ? hitId : '');
         return CAVE_IDS.has(id) ? CAVE_KEY : id;
-    }
+      }
 
-    // What the Overview card is about: what the status box says you are fighting, unless
-    // you are in a raid. If it doesn't say, the monster you killed most recently this
-    // session, or the Cinderkin Cave if that monster belongs to it.
-    function currentMonster() {
-        let best = null, last = 0;
+      function currentMonster() {
+        let best = null,
+          last = 0;
         for (const [key, a] of Object.entries(tracker.activity)) {
-            if (key.charAt(0) === '#' || !a || !(a.last > last)) continue;
-            best = key; last = a.last;
+          if (key.charAt(0) === '#' || !a || !(a.last > last)) continue;
+          best = key;
+          last = a.last;
         }
         let pick = best && CAVE_IDS.has(best) ? CAVE_KEY : best;
         // A raid you are in, or one that just finished, takes the card.
-        let raidKey = null, raidAt = 0, inRaid = false;
+        let raidKey = null,
+          raidAt = 0,
+          inRaid = false;
         for (const [key, a] of Object.entries(tracker.activity)) {
-            if (!isRaidKey(key)) continue;
-            const live = raidInRaid(a), at = raidWhen(a);
-            if ((live && !inRaid) || (live === inRaid && at > raidAt)) { raidKey = key; raidAt = at; inRaid = live; }
+          if (!isRaidKey(key)) continue;
+          const live = raidInRaid(a),
+            at = raidWhen(a);
+          if ((live && !inRaid) || (live === inRaid && at > raidAt)) {
+            raidKey = key;
+            raidAt = at;
+            inRaid = live;
+          }
         }
         if (raidKey && (inRaid || raidAt > last)) pick = raidKey;
-        // What the box already said when the raid ended may be left over from it.
-        return !inRaid && !(pick && pick === raidKey && fightSince <= raidAt) && fightKey() || pick;
-    }
+        return (!inRaid && !(pick && pick === raidKey && fightSince <= raidAt) && fightKey()) || pick;
+      }
 
-    // Reset kills / Reset rate on the Overview card. Each one can be undone for a few seconds.
-    let nowUndo = null;   // { text, until, undo() }
-    const NOW_UNDO_MS = 8000;
+      // Reset kills / Reset rate on the Overview card.
+      let nowUndo = null; // { text, until, undo() }
+      const NOW_UNDO_MS = 8000;
 
-    function resetCardKills() {
+      function resetCardKills() {
         const key = currentMonster();
         if (!key) return;
         const had = Object.prototype.hasOwnProperty.call(tracker.cardBase, key);
         const before = tracker.cardBase[key];
-        tracker.cardBase[key] = isRaidKey(key) ? (tracker.raidSession[key.slice(RAID_PREFIX.length)] || 0)
-            : key === CAVE_KEY ? tracker.monsterKills[CAVE_BOSS] || 0 : (tracker.monsterKills[key] || 0) + aheadOf(key);
+        tracker.cardBase[key] = isRaidKey(key)
+          ? tracker.raidSession[key.slice(RAID_PREFIX.length)] || 0
+          : key === CAVE_KEY
+            ? tracker.monsterKills[CAVE_BOSS] || 0
+            : (tracker.monsterKills[key] || 0) + aheadOf(key);
         const undrop = dropSupplies(key);
         delete awayKills[key];
         nowUndo = {
-            text: 'Kills reset.', until: Date.now() + NOW_UNDO_MS,
-            undo() {
-                if (had) tracker.cardBase[key] = before; else delete tracker.cardBase[key];
-                undrop();
-            }
+          text: 'Kills reset.',
+          until: Date.now() + NOW_UNDO_MS,
+          undo() {
+            if (had) tracker.cardBase[key] = before;
+            else delete tracker.cardBase[key];
+            undrop();
+          },
         };
         saveTracker();
         renderNow();
-    }
+      }
 
-    function resetCardRate() {
+      function resetCardRate() {
         const key = currentMonster();
         if (!key) return;
         const before = JSON.parse(JSON.stringify(tracker.activity[key]));
-        // Like the first kill of a run: no time before it, so the rate starts at 0
-        // and the next kill is measured from this moment.
         tracker.activity[key] = isRaidKey(key)
-            ? Object.assign(caveFresh(Date.now()), { start: before.start || 0 })
-            : key === CAVE_KEY
-                ? caveFresh(Date.now())
-                : { ms: 0, runs: 1, kills: 1, last: Date.now(), prev: 0 };
+          ? Object.assign(caveFresh(Date.now()), { start: before.start || 0 })
+          : key === CAVE_KEY
+            ? caveFresh(Date.now())
+            : { ms: 0, runs: 1, kills: 1, last: Date.now(), prev: 0 };
         nowUndo = {
-            text: 'Kills/hour restarted.', until: Date.now() + NOW_UNDO_MS,
-            undo() { tracker.activity[key] = before; }
+          text: 'Kills/hour restarted.',
+          until: Date.now() + NOW_UNDO_MS,
+          undo() {
+            tracker.activity[key] = before;
+          },
         };
         saveTracker();
         renderNow();
-    }
+      }
 
-    function undoCardReset() {
+      function undoCardReset() {
         if (!nowUndo) return;
         nowUndo.undo();
         nowUndo = null;
         saveTracker();
         renderNow();
-    }
+      }
 
-    const addUp = (a, b) => {
+      const addUp = (a, b) => {
         const out = Object.assign({}, a);
         for (const id in b) out[id] = (out[id] || 0) + b[id];
         return out;
-    };
-    // What the card is about, as supplies are filed.
-    const cardSource = key => (key === CAVE_KEY ? 'fight_caves' : isRaidKey(key) ? key.slice(RAID_PREFIX.length) : key);
+      };
+      // The source that supplies are filed under.
+      const cardSource = key =>
+        key === CAVE_KEY ? 'fight_caves' : isRaidKey(key) ? key.slice(RAID_PREFIX.length) : key;
 
-    // Takes what was used on what the card is about off its list, and gives back how to undo it.
-    function dropSupplies(key) {
-        const source = cardSource(key), used = addUp(tracker.supplies[source], tracker.suppliesOpen), back = restartClocks([source]);
+      // Clears the supplies of the current source and returns an undo function.
+      function dropSupplies(key) {
+        const source = cardSource(key),
+          used = addUp(tracker.supplies[source], tracker.suppliesOpen),
+          back = restartClocks([source]);
         delete tracker.supplies[source];
         tracker.suppliesOpen = {};
-        return () => { back(); tracker.supplies[source] = addUp(used, tracker.supplies[source]); };
-    }
-    // The supplies' own clocks start again, and with them the rates. In the middle of a raid
-    // or the cave they wait for the next run. Undo leaves out what was used in between.
-    function restartClocks(sources) {
+        return () => {
+          back();
+          tracker.supplies[source] = addUp(used, tracker.supplies[source]);
+        };
+      }
+
+      // Restarts the supply rates.
+      function restartClocks(sources) {
         const old = {};
         for (const s of sources) {
-            old[s] = tracker.suppliesClock[s];
-            delete tracker.suppliesClock[s];
-            const cave = tracker.activity[CAVE_KEY];
-            if (RAIDS[s] ? raidInRaid(tracker.activity[RAID_PREFIX + s]) : s === 'fight_caves' && cave && Date.now() - cave.last < CAVE_LIVE_MS) tracker.suppliesClock[s] = { ms: 0, n: 0, base: {}, used: {}, late: true };
+          old[s] = tracker.suppliesClock[s];
+          delete tracker.suppliesClock[s];
+          const cave = tracker.activity[CAVE_KEY];
+          if (
+            RAIDS[s]
+              ? raidInRaid(tracker.activity[RAID_PREFIX + s])
+              : s === 'fight_caves' && cave && Date.now() - cave.last < CAVE_LIVE_MS
+          )
+            tracker.suppliesClock[s] = { ms: 0, n: 0, base: {}, used: {}, late: true };
         }
         return () => {
-            for (const s of sources) {
-                const c = old[s], since = tracker.supplies[s];
-                if (c) tracker.suppliesClock[s] = Object.assign({}, c, { base: addUp(c.base, since), used: addUp(c.used, since) }); else delete tracker.suppliesClock[s];
-            }
+          for (const s of sources) {
+            const c = old[s],
+              since = tracker.supplies[s];
+            if (c)
+              tracker.suppliesClock[s] = Object.assign({}, c, {
+                base: addUp(c.base, since),
+                used: addUp(c.used, since),
+              });
+            else delete tracker.suppliesClock[s];
+          }
         };
-    }
-    function clearCardSupplies() {
+      }
+
+      function clearCardSupplies() {
         const key = currentMonster();
         if (!key) return;
         nowUndo = { text: 'Supplies cleared.', until: Date.now() + NOW_UNDO_MS, undo: dropSupplies(key) };
         saveTracker();
         renderNow();
-    }
+      }
 
-    // Lifetime numbers from the save, with the kills the status box is ahead of it.
-    function lifeCount(source) {
+      // Lifetime kills, including live kills that are not saved yet.
+      function lifeCount(source) {
         if (RAIDS[source]) return raidLifetime(source).n;
-        const id = source === 'fight_caves' ? CAVE_BOSS : source, n = previous && previous.monsters ? Number(previous.monsters[id]) || 0 : 0;
+        const id = source === 'fight_caves' ? CAVE_BOSS : source,
+          n = previous && previous.monsters ? Number(previous.monsters[id]) || 0 : 0;
         return n + aheadOf(id);
-    }
-    const unitOf = (source, n) => (RAIDS[source] ? 'clear' : source === 'fight_caves' ? 'completion' : 'kill') + (n === 1 ? '' : 's');
-    const cardOf = source => (RAIDS[source] ? RAID_PREFIX + source : source === 'fight_caves' ? CAVE_KEY : source);
-    let asking = false;
-    function drawGoal(source) {
+      }
+
+      const unitOf = (source, n) =>
+        (RAIDS[source] ? 'clear' : source === 'fight_caves' ? 'completion' : 'kill') + (n === 1 ? '' : 's');
+      const cardOf = source => (RAIDS[source] ? RAID_PREFIX + source : source === 'fight_caves' ? CAVE_KEY : source);
+      let asking = false;
+
+      function drawGoal(source) {
         const g = source && tracker.killGoals[source];
         if (!g || source !== noteFor) asking = asking && !g;
         $('goal-row').classList.toggle('hidden', !g);
@@ -1943,26 +2351,49 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         const label = asking ? 'Cancel' : 'Set goal';
         if ($('goal-set').textContent !== label) $('goal-set').textContent = label;
         if (!g) return;
-        const done = Math.max(0, lifeCount(source) - g.from), rate = activeRate(cardOf(source)), h = rate > 0 ? (g.n - done) / rate : 0;
-        const time = !(h > 0) ? '' : ' · about ' + (h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : h < 10 ? Math.floor(h) + ' h' + (Math.round((h % 1) * 6) % 6 ? ' ' + Math.round((h % 1) * 6) * 10 + ' min' : '') : Math.round(h) + ' h');
-        const text = done >= g.n ? 'Goal reached: ' + formatNumber(g.n) + ' ' + unitOf(source, g.n) : 'Goal: ' + formatNumber(done) + ' of ' + formatNumber(g.n) + ' ' + unitOf(source, g.n) + time;
+        const done = Math.max(0, lifeCount(source) - g.from),
+          rate = activeRate(cardOf(source)),
+          h = rate > 0 ? (g.n - done) / rate : 0;
+        const time = !(h > 0)
+          ? ''
+          : ' · about ' +
+            (h < 1
+              ? Math.max(1, Math.round(h * 60)) + ' min'
+              : h < 10
+                ? Math.floor(h) +
+                  ' h' +
+                  (Math.round((h % 1) * 6) % 6 ? ' ' + Math.round((h % 1) * 6) * 10 + ' min' : '')
+                : Math.round(h) + ' h');
+        const text =
+          done >= g.n
+            ? 'Goal reached: ' + formatNumber(g.n) + ' ' + unitOf(source, g.n)
+            : 'Goal: ' + formatNumber(done) + ' of ' + formatNumber(g.n) + ' ' + unitOf(source, g.n) + time;
         if ($('goal-text').textContent !== text) $('goal-text').textContent = text;
-    }
-    // By the save only, so that it is never told too early.
-    function checkGoals() {
+      }
+
+      function checkGoals() {
         for (const [source, g] of Object.entries(tracker.killGoals)) {
-            if (g.met || lifeCount(source) - aheadOf(source === 'fight_caves' ? CAVE_BOSS : source) - g.from < g.n) continue;
-            g.met = true;
-            saveTracker();
-            const text = 'Goal reached: ' + formatNumber(g.n) + ' ' + unitOf(source, g.n) + ', ' + sourceName(source);
-            win.flash('goal', '#55c878', text);
-            alarm('goal', text, [659, 784, 1047]);
+          if (g.met || lifeCount(source) - aheadOf(source === 'fight_caves' ? CAVE_BOSS : source) - g.from < g.n)
+            continue;
+          g.met = true;
+          saveTracker();
+          const text = 'Goal reached: ' + formatNumber(g.n) + ' ' + unitOf(source, g.n) + ', ' + sourceName(source);
+          win.flash('goal', '#55c878', text);
+          alarm('goal', text, [659, 784, 1047]);
         }
-    }
-    let noteFor = null, writing = false;
-    function drawNote(source) {
-        if (source !== noteFor) { noteFor = source; writing = false; $('note-in').value = source && tracker.notes[source] || ''; if ($('note-in')._syncClear) $('note-in')._syncClear(); }
-        const text = source && tracker.notes[source] || '';
+      }
+
+      let noteFor = null,
+        writing = false;
+
+      function drawNote(source) {
+        if (source !== noteFor) {
+          noteFor = source;
+          writing = false;
+          $('note-in').value = (source && tracker.notes[source]) || '';
+          if ($('note-in')._syncClear) $('note-in')._syncClear();
+        }
+        const text = (source && tracker.notes[source]) || '';
         $('note').classList.toggle('hidden', !source);
         ($('note-in').closest('.clr-wrap') || $('note-in')).classList.toggle('hidden', !writing);
         $('note-in').classList.toggle('hidden', !writing);
@@ -1971,11 +2402,15 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         drawRaidLog(source);
         const label = writing ? 'Done' : text ? 'Edit note' : 'Add note';
         if ($('note-edit').textContent !== label) $('note-edit').textContent = label;
-    }
-    const RATE_NOTE = 'Rate estimated from the time you spent fighting here. Breaks don’t count.';
-    let usedSig = '';
-    function renderSupplies(key) {
-        const used = Object.entries(key && tracker.supplies[cardSource(key)] || {}).filter(u => u[1] > 0).sort((x, y) => y[1] - x[1]);
+      }
+
+      const RATE_NOTE = 'Rate estimated from the time you spent fighting here. Breaks don’t count.';
+      let usedSig = '';
+
+      function renderSupplies(key) {
+        const used = Object.entries((key && tracker.supplies[cardSource(key)]) || {})
+          .filter(u => u[1] > 0)
+          .sort((x, y) => y[1] - x[1]);
         const rates = used.map(u => supplyRate(cardSource(key), u[0]));
         const sig = JSON.stringify([key, tracker.suppliesShown, tracker.lootIcons, used, rates]);
         if (sig === usedSig) return showLeft(key, used);
@@ -1983,7 +2418,9 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         $('now-sup').classList.toggle('hidden', !key);
         $('now-sup').setAttribute('aria-expanded', String(tracker.suppliesShown));
         $('now-used').classList.toggle('hidden', !key || !tracker.suppliesShown);
-        const top = document.createElement('div'), title = document.createElement('b'), clear = document.createElement('button');
+        const top = document.createElement('div'),
+          title = document.createElement('b'),
+          clear = document.createElement('button');
         top.className = 'used-top';
         title.textContent = 'Used Supplies';
         clear.type = 'button';
@@ -1994,234 +2431,364 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         clear.addEventListener('click', clearCardSupplies);
         top.append(title);
         if (used.length) top.append(clear);
-        $('now-used').replaceChildren(top, ...(used.length ? used : [null]).map((u, i) => {
+        $('now-used').replaceChildren(
+          top,
+          ...(used.length ? used : [null]).map((u, i) => {
             if (!u) return document.createTextNode('Nothing used here yet this session.');
-            const one = document.createElement('span'), img = new Image();
+            const one = document.createElement('span'),
+              img = new Image();
             img.alt = '';
             img.hidden = true;
-            img.onload = () => { img.hidden = false; };
-            img.onerror = () => { img.hidden = true; };
-            if (tracker.lootIcons) loadIcon(u[0]).then(url => { if (url) img.src = url; });
+            img.onload = () => {
+              img.hidden = false;
+            };
+            img.onerror = () => {
+              img.hidden = true;
+            };
+            if (tracker.lootIcons)
+              loadIcon(u[0]).then(url => {
+                if (url) img.src = url;
+              });
             one.append(img, formatNumber(u[1]) + ' × ' + itemName(u[0]));
             if (rates[i]) {
-                const rate = document.createElement('em');
-                rate.textContent = rates[i];
-                rate.title = RATE_NOTE;
-                one.append(rate);
+              const rate = document.createElement('em');
+              rate.textContent = rates[i];
+              rate.title = RATE_NOTE;
+              one.append(rate);
             }
             one.dataset.id = u[0];
             return one;
-        }));
+          }),
+        );
         leftSig = null;
         markLow();
         showLeft(key, used);
-    }
+      }
 
-    // Everywhere it can be: bank, backpack, belt, rune pouch and equipped, as in the last save.
-    // Only what was used lately: an old kind of arrow, or the last of another food, is not
-    // missed. A raid or the cave is judged between two runs, not in the middle of one.
-    const usedAt = {}, told = {};                    // item id -> last used, how it was told
-    let lowNow = {};                                 // item id -> what the tooltip says
-    function checkSupplies() {
-        const now = Date.now(), set = alerts(), key = currentMonster(), source = key && cardSource(key), data = previous && previous.data;
-        const cave = source === 'fight_caves', run = cave || !!RAIDS[source], used = source && tracker.supplies[source] || {};
-        if (run && (cave ? now - ((tracker.activity[CAVE_KEY] || {}).last || 0) < 60000 : raidInRaid(tracker.activity[RAID_PREFIX + source]))) return;
-        const low = {}, fresh = [];
+      // How many of an item you have in the bank, backpack, belt, pouch and equipped.
+      const usedAt = {},
+        told = {}; // Item id -> last use and warning state
+      let lowNow = {}; // Item id -> tooltip text
+
+      function checkSupplies() {
+        const now = Date.now(),
+          set = alerts(),
+          key = currentMonster(),
+          source = key && cardSource(key),
+          data = previous && previous.data;
+        const cave = source === 'fight_caves',
+          run = cave || !!RAIDS[source],
+          used = (source && tracker.supplies[source]) || {};
+        if (
+          run &&
+          (cave
+            ? now - ((tracker.activity[CAVE_KEY] || {}).last || 0) < 60000
+            : raidInRaid(tracker.activity[RAID_PREFIX + source]))
+        )
+          return;
+        const low = {},
+          fresh = [];
         if (set.low && data) {
-            const ids = Object.keys(used).filter(id => usedAt[id] && now - usedAt[id] < (run ? 60 : 10) * 60000);
-            const held = stock && stock.data === data ? stock.held : countItems(data, Object.fromEntries(ids.map(id => [id, 1])));
-            for (const id of ids) {
-                const left = held[id] || 0, p = supplyPace(source, id), mins = p ? left / p.hour * 60 : Infinity;
-                // One or two of something say too little about its pace.
-                const is = p && p.run ? left < p.run : left === 0 ? used[id] >= 3 : !!p && p.n >= 3 && mins < set.mins;
-                if (is) {
-                    low[id] = itemName(id) + ': ' + leftText(source, id, left);
-                    const how = left === 0 ? 'out' : 'low';
-                    if (told[id] !== how && told[id] !== 'out') fresh.push(id);
-                    told[id] = how;
-                } else if (left > 0 && (p && p.run ? left >= p.run : mins > set.mins * 1.5)) delete told[id];
-            }
+          const ids = Object.keys(used).filter(id => usedAt[id] && now - usedAt[id] < (run ? 60 : 10) * 60000);
+          const held =
+            stock && stock.data === data ? stock.held : countItems(data, Object.fromEntries(ids.map(id => [id, 1])));
+          for (const id of ids) {
+            const left = held[id] || 0,
+              p = supplyPace(source, id),
+              mins = p ? (left / p.hour) * 60 : Infinity;
+            const is = p && p.run ? left < p.run : left === 0 ? used[id] >= 3 : !!p && p.n >= 3 && mins < set.mins;
+            if (is) {
+              low[id] = itemName(id) + ': ' + leftText(source, id, left);
+              const how = left === 0 ? 'out' : 'low';
+              if (told[id] !== how && told[id] !== 'out') fresh.push(id);
+              told[id] = how;
+            } else if (left > 0 && (p && p.run ? left >= p.run : mins > set.mins * 1.5)) delete told[id];
+          }
         }
         lowNow = low;
         markLow();
         if (!Object.keys(low).length) win.flash('low', null);
         else if (fresh.length) {
-            win.flash('low', '#f2a33a', 'Running low. ' + Object.values(low).join(' · '));
-            alarm('low', 'Running low. ' + Object.values(low).join(' · '), [740, 587, 740]);
+          win.flash('low', '#f2a33a', 'Running low. ' + Object.values(low).join(' · '));
+          alarm('low', 'Running low. ' + Object.values(low).join(' · '), [740, 587, 740]);
         }
-    }
-    function markLow() {
-        for (const e of $('now-used').querySelectorAll(':scope > span')) e.classList.toggle('low', !!lowNow[e.dataset.id]);
-        $('now-sup').classList.toggle('low', Object.keys(lowNow).length > 0);
-    }
+      }
 
-    // raid id -> in it at the last look, its newest clear then, and when an end was told
-    const inRaid = {}, clearAt = {}, raidOver = {};
-    function raidEnds() {
-        const now = Date.now(), set = alerts(), one = tracker.raidTell;
+      function markLow() {
+        for (const e of $('now-used').querySelectorAll(':scope > span'))
+          e.classList.toggle('low', !!lowNow[e.dataset.id]);
+        $('now-sup').classList.toggle('low', Object.keys(lowNow).length > 0);
+      }
+
+      // Raid state at the last check, for the end-of-raid alert.
+      const inRaid = {},
+        clearAt = {},
+        raidOver = {};
+
+      function raidEnds() {
+        const now = Date.now(),
+          set = alerts(),
+          one = tracker.raidTell;
         let live = '';
         for (const id of Object.keys(RAIDS)) {
-            const a = tracker.activity[RAID_PREFIX + id], inside = raidInRaid(a);
-            if (inside) live = id;
-            // Chat tells of a clear at once, while the save may show the raid for 15 seconds more.
-            const run = tracker.raidRuns.filter(r => r.raid === id).pop(), at = run ? run.t : 0;
-            const cleared = clearAt[id] !== undefined && at > clearAt[id];
-            // A start that is still there has only become too old.
-            const ended = cleared || inRaid[id] && !inside && !(a && a.start);
-            inRaid[id] = inside;
-            clearAt[id] = at;
-            if (!ended || now - (raidOver[id] || 0) < 60000) continue;
-            raidOver[id] = now;
-            const how = { notify: one.notify || set.raidNotify, taskbar: one.flash || set.raidFlash };
-            if (one.notify || one.flash) { tracker.raidTell = { notify: false, flash: false }; saveTracker(); }
-            if (awayNow || !(how.notify || how.taskbar)) continue;
-            const text = RAIDS[id].name + (cleared ? ': cleared in ' + fmtRun(run.secs) + '. ' + formatNumber(tracker.raidSession[id] || 0) + ' this session.' : ' is over.');
-            win.flash('raid', '#6fd07e', text);
-            alarm('raid', text, [587, 740, 880], how);
+          const a = tracker.activity[RAID_PREFIX + id],
+            inside = raidInRaid(a);
+          if (inside) live = id;
+          const run = tracker.raidRuns.filter(r => r.raid === id).pop(),
+            at = run ? run.t : 0;
+          const cleared = clearAt[id] !== undefined && at > clearAt[id];
+          const ended = cleared || (inRaid[id] && !inside && !(a && a.start));
+          inRaid[id] = inside;
+          clearAt[id] = at;
+          if (!ended || now - (raidOver[id] || 0) < 60000) continue;
+          raidOver[id] = now;
+          const how = { notify: one.notify || set.raidNotify, taskbar: one.flash || set.raidFlash };
+          if (one.notify || one.flash) {
+            tracker.raidTell = { notify: false, flash: false };
+            saveTracker();
+          }
+          if (awayNow || !(how.notify || how.taskbar)) continue;
+          const text =
+            RAIDS[id].name +
+            (cleared
+              ? ': cleared in ' +
+                fmtRun(run.secs) +
+                '. ' +
+                formatNumber(tracker.raidSession[id] || 0) +
+                ' this session.'
+              : ' is over.');
+          win.flash('raid', '#6fd07e', text);
+          alarm('raid', text, [587, 740, 880], how);
         }
-        const key = currentMonster(), show = canCall && !!live && key === RAID_PREFIX + live && now - (raidOver[live] || 0) > 20000;
+        const key = currentMonster(),
+          show = canCall && !!live && key === RAID_PREFIX + live && now - (raidOver[live] || 0) > 20000;
         $('raid-tell').classList.toggle('hidden', !show);
-        if (show) for (const [k, all] of [['notify', set.raidNotify], ['flash', set.raidFlash]]) {
+        if (show)
+          for (const [k, all] of [
+            ['notify', set.raidNotify],
+            ['flash', set.raidFlash],
+          ]) {
             const b = $('tell-' + k);
             b.setAttribute('aria-pressed', String(all || tracker.raidTell[k]));
             b.disabled = all;
-            b.title = all ? 'On for every raid. Change it with the gear, under Alerts.' : 'Only for this raid. It turns itself off after that.';
-        }
-    }
-    let leftSig = null;
-    function showLeft(key, used) {
+            b.title = all
+              ? 'On for every raid. Change it with the gear, under Alerts.'
+              : 'Only for this raid. It turns itself off after that.';
+          }
+      }
+
+      let leftSig = null;
+
+      function showLeft(key, used) {
         const data = previous && previous.data;
         if (!data || leftSig === data || !tracker.suppliesShown) return;
         leftSig = data;
-        const held = countItems(data, Object.fromEntries(used.map(u => [u[0], 1]))), lines = $('now-used').querySelectorAll(':scope > span');
+        const held = countItems(data, Object.fromEntries(used.map(u => [u[0], 1]))),
+          lines = $('now-used').querySelectorAll(':scope > span');
         used.forEach((u, i) => {
-            if (!lines[i]) return;
-            const left = leftText(cardSource(key), u[0], held[u[0]]), rate = lines[i].querySelector('em');
-            lines[i].title = left;
-            if (rate) rate.title = left + '\n' + RATE_NOTE;
+          if (!lines[i]) return;
+          const left = leftText(cardSource(key), u[0], held[u[0]]),
+            rate = lines[i].querySelector('em');
+          lines[i].title = left;
+          if (rate) rate.title = left + '\n' + RATE_NOTE;
         });
-    }
+      }
 
-    // Text in the color of a rarity: marked in the text here, drawn by putTinted.
-    const tint = (rarity, text) => (RARITY_COLORS[rarity] ? '\u0001' + rarity + '\u0002' + text + '\u0003' : text);
-    const tintedDrop = (source, r) => tint((entryFor(source, r.key) || r).rarity, capital(displayName(r.key)));
-    function putTinted(el, text) {
-        el.replaceChildren(...text.split(/(\u0001[^\u0003]*\u0003)/).filter(Boolean).map(part => {
-            if (part.charAt(0) !== '\u0001') return document.createTextNode(part);
-            const [rarity, words] = part.slice(1, -1).split('\u0002'), span = document.createElement('span');
-            span.style.color = RARITY_COLORS[rarity];
-            span.textContent = words;
-            return span;
-        }));
-    }
+      // Marks text to be drawn in the color of its rarity by putTinted().
+      const tint = (rarity, text) => (RARITY_COLORS[rarity] ? '\u0001' + rarity + '\u0002' + text + '\u0003' : text);
+      const tintedDrop = (source, r) => tint((entryFor(source, r.key) || r).rarity, capital(displayName(r.key)));
 
-    // Every unique from a raid's table came out of a purple chest; the pet didn't.
-    const RAID_PETS = new Set(['thechainling', 'lilgorgulch']);
-    function purpleChests(id) {
-        const table = tableFor(RAIDS[id].table), got = previous && previous.loot && previous.loot.raids, done = raidLifetime(id).n;
+      function putTinted(el, text) {
+        el.replaceChildren(
+          ...text
+            .split(/(\u0001[^\u0003]*\u0003)/)
+            .filter(Boolean)
+            .map(part => {
+              if (part.charAt(0) !== '\u0001') return document.createTextNode(part);
+              const [rarity, words] = part.slice(1, -1).split('\u0002'),
+                span = document.createElement('span');
+              span.style.color = RARITY_COLORS[rarity];
+              span.textContent = words;
+              return span;
+            }),
+        );
+      }
+
+      // Purple chests, counted from the raid's uniques.
+      const RAID_PETS = new Set(['thechainling', 'lilgorgulch']);
+
+      function purpleChests(id) {
+        const table = tableFor(RAIDS[id].table),
+          got = previous && previous.loot && previous.loot.raids,
+          done = raidLifetime(id).n;
         if (!table || !got) return '';
         let n = 0;
         for (const item in got) {
-            const key = aliasKey('', canonKey(idToName(item)));
-            if (table.drops.has(key) && !RAID_PETS.has(key)) n += Number(got[item]) || 0;
+          const key = aliasKey('', canonKey(idToName(item)));
+          if (table.drops.has(key) && !RAID_PETS.has(key)) n += Number(got[item]) || 0;
         }
-        const at = Object.entries(tracker.lastDrop[id] || {}).filter(([k]) => table.drops.has(k) && !RAID_PETS.has(k)).map(e => e[1]);
+        const at = Object.entries(tracker.lastDrop[id] || {})
+          .filter(([k]) => table.drops.has(k) && !RAID_PETS.has(k))
+          .map(e => e[1]);
         const since = at.length ? Math.max(0, sourceKills(id) - Math.max(...at)) : -1;
         const clears = x => formatNumber(x) + (x === 1 ? ' clear' : ' clears');
-        return tint('Very rare', 'Purple chests: ' + (n ? formatNumber(n) + ' in ' + clears(Math.max(n, done)) + (since >= 0 ? ' · ' + clears(since) + ' since' : '') : 'none yet in ' + clears(done)));
-    }
+        return tint(
+          'Very rare',
+          'Purple chests: ' +
+            (n
+              ? formatNumber(n) +
+                ' in ' +
+                clears(Math.max(n, done)) +
+                (since >= 0 ? ' · ' + clears(since) + ' since' : '')
+              : 'none yet in ' + clears(done)),
+        );
+      }
 
-    let nowSig = '';
-    function renderNow() {
+      let nowSig = '';
+
+      function renderNow() {
         if (!shadow || !$('now-card')) return;
         const key = currentMonster();
-        const known = key && tracker.activity[key], fight = !!key && key === fightKey();
+        const known = key && tracker.activity[key],
+          fight = !!key && key === fightKey();
         const a = known || (fight ? { ms: 0, runs: 0, kills: 0, last: aheadOf(key) > 0 ? hitAt : 0, prev: 0 } : null);
-        let name, rate, state, live = false, sub, rare = '', miss = '';
+        let name,
+          rate,
+          state,
+          live = false,
+          sub,
+          rare = '',
+          miss = '';
         const cave = key === CAVE_KEY;
         const raid = isRaidKey(key);
         const rid = raid ? key.slice(RAID_PREFIX.length) : '';
 
         if (!a) {
-            name = 'No kills yet'; rate = '0.0'; state = '';
-            sub = 'Start killing to see your rate here.';
+          name = 'No kills yet';
+          rate = '0.0';
+          state = '';
+          sub = 'Start killing to see your rate here.';
         } else if (raid) {
-            const inside = raidInRaid(a);
-            const since = Date.now() - raidWhen(a);
-            live = inside;
-            name = raidName(rid);
-            rate = formatRate(caveRate(a));
-            state = inside ? '● in the raid' : 'idle · ' + fmtAgo(since);
-            const done = Math.max(0, (tracker.raidSession[rid] || 0) - (tracker.cardBase[key] || 0));
-            const life = raidLifetime(rid);
-            sub = formatNumber(done) + (done === 1 ? ' clear' : ' clears') + ' this session' +
-                (life.n ? ' · ' + formatNumber(life.n) + (life.fromSave ? ' lifetime' : ' tracked') : '');
-            const lastRare = raidLastRare(rid);
-            const drops = raidDrops(rid);
-            rare = lastRare
-                ? 'Last rare here: ' + tintedDrop(rid, lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t)
-                : (drops ? '' : 'No rare drop from it yet');
-            miss = [raidProgress(rid, a), drops, drops && purpleChests(rid), raidRunSummary(rid)].filter(Boolean).join('\n');
+          const inside = raidInRaid(a);
+          const since = Date.now() - raidWhen(a);
+          live = inside;
+          name = raidName(rid);
+          rate = formatRate(caveRate(a));
+          state = inside ? '● in the raid' : 'idle · ' + fmtAgo(since);
+          const done = Math.max(0, (tracker.raidSession[rid] || 0) - (tracker.cardBase[key] || 0));
+          const life = raidLifetime(rid);
+          sub =
+            formatNumber(done) +
+            (done === 1 ? ' clear' : ' clears') +
+            ' this session' +
+            (life.n ? ' · ' + formatNumber(life.n) + (life.fromSave ? ' lifetime' : ' tracked') : '');
+          const lastRare = raidLastRare(rid);
+          const drops = raidDrops(rid);
+          rare = lastRare
+            ? 'Last rare here: ' + tintedDrop(rid, lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t)
+            : drops
+              ? ''
+              : 'No rare drop from it yet';
+          miss = [raidProgress(rid, a), drops, drops && purpleChests(rid), raidRunSummary(rid)]
+            .filter(Boolean)
+            .join('\n');
         } else if (cave) {
-            const since = Date.now() - a.last;
-            live = fight || since <= CAVE_LIVE_MS;
-            name = 'The Cinder Cave';
-            rate = formatRate(caveRate());
-            state = live ? '● in the cave' : 'idle · ' + fmtAgo(since);
-            const life = previous && previous.monsters ? previous.monsters[CAVE_BOSS] : 0;
-            const done = Math.max(0, (tracker.monsterKills[CAVE_BOSS] || 0) - (tracker.cardBase[CAVE_KEY] || 0));
-            sub = formatNumber(done) + (done === 1 ? ' completion' : ' completions') + ' this session' +
-                (life ? ' · ' + formatNumber(life) + ' lifetime' : '');
-            let lastRare = null;
-            for (const id of [...CAVE_IDS, 'fight_caves']) {
-                const r = tracker.lastRare[id];
-                if (r && (!lastRare || r.t > lastRare.t)) lastRare = r;
+          const since = Date.now() - a.last;
+          live = fight || since <= CAVE_LIVE_MS;
+          name = 'The Cinder Cave';
+          rate = formatRate(caveRate());
+          state = live ? '● in the cave' : 'idle · ' + fmtAgo(since);
+          const life = previous && previous.monsters ? previous.monsters[CAVE_BOSS] : 0;
+          const done = Math.max(0, (tracker.monsterKills[CAVE_BOSS] || 0) - (tracker.cardBase[CAVE_KEY] || 0));
+          sub =
+            formatNumber(done) +
+            (done === 1 ? ' completion' : ' completions') +
+            ' this session' +
+            (life ? ' · ' + formatNumber(life) + ' lifetime' : '');
+          let lastRare = null;
+          for (const id of [...CAVE_IDS, 'fight_caves']) {
+            const r = tracker.lastRare[id];
+            if (r && (!lastRare || r.t > lastRare.t)) lastRare = r;
+          }
+          if (!lastRare) {
+            for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
+              if (CAVE_IDS.has(tracker.rareLog[i].source) || tracker.rareLog[i].source === 'fight_caves') {
+                lastRare = tracker.rareLog[i];
+                break;
+              }
             }
-            if (!lastRare) {
-                for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
-                    if (CAVE_IDS.has(tracker.rareLog[i].source) || tracker.rareLog[i].source === 'fight_caves') { lastRare = tracker.rareLog[i]; break; }
-                }
-            }
-            const drops = caveDrops();
-            // With the Drops block showing, "no rare drop yet" would only repeat it.
-            rare = lastRare
-                ? 'Last rare here: ' + tintedDrop('fight_caves', lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t)
-                : (drops ? '' : 'No rare drop from it yet');
-            miss = [drops, caveRunSummary()].filter(Boolean).join('\n');
+          }
+          const drops = caveDrops();
+          rare = lastRare
+            ? 'Last rare here: ' + tintedDrop('fight_caves', lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t)
+            : drops
+              ? ''
+              : 'No rare drop from it yet';
+          miss = [drops, caveRunSummary()].filter(Boolean).join('\n');
         } else {
-            const since = Date.now() - a.last;
-            const lately = since <= (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS) || aheadOf(key) > 0;
-            live = !idleAt && (fight || lately && !elsewhere);
-            name = sourceName(key);
-            rate = formatRate(activeRate(key));
-            state = live && lately ? '● killing now' : live ? '● fighting now' : 'idle · ' + fmtAgo(since);
-            const life = (previous && previous.monsters && previous.monsters[key] || 0) + aheadOf(key);
-            sub = formatNumber(Math.max(0, (tracker.monsterKills[key] || 0) + aheadOf(key) - (tracker.cardBase[key] || 0))) + ' this session' +
-                (life ? ' · ' + formatNumber(life) + ' lifetime' : '') + (awayKills[key] ? ' · +' + formatNumber(awayKills[key]) + ' while away' : '');
+          const since = Date.now() - a.last;
+          const lately = since <= (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS) || aheadOf(key) > 0;
+          live = !idleAt && (fight || (lately && !elsewhere));
+          name = sourceName(key);
+          rate = formatRate(activeRate(key));
+          state = live && lately ? '● killing now' : live ? '● fighting now' : 'idle · ' + fmtAgo(since);
+          const life = ((previous && previous.monsters && previous.monsters[key]) || 0) + aheadOf(key);
+          sub =
+            formatNumber(Math.max(0, (tracker.monsterKills[key] || 0) + aheadOf(key) - (tracker.cardBase[key] || 0))) +
+            ' this session' +
+            (life ? ' · ' + formatNumber(life) + ' lifetime' : '') +
+            (awayKills[key] ? ' · +' + formatNumber(awayKills[key]) + ' while away' : '');
 
-            let lastRare = tracker.lastRare[key] || null;
-            if (!lastRare) {
-                for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
-                    if (tracker.rareLog[i].source === key) { lastRare = tracker.rareLog[i]; break; }
-                }
+          let lastRare = tracker.lastRare[key] || null;
+          if (!lastRare) {
+            for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
+              if (tracker.rareLog[i].source === key) {
+                lastRare = tracker.rareLog[i];
+                break;
+              }
             }
-            rare = lastRare
-                ? 'Last rare here: ' + tintedDrop(key, lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t) +
-                    (lastRare.kills !== undefined
-                        ? ' · ' + (n => formatNumber(n) + (n === 1 ? ' kill' : ' kills') + ' since')(Math.max(0, sourceKills(key) + aheadOf(key) - lastRare.kills)) : '')
-                : 'No rare drop from it yet';
-            const m = missingRares(key);
-            if (m) {
-                miss = 'Not received yet (' + formatNumber(m.kills + aheadOf(key)) + ' lifetime kills):\n' +
-                    m.list.slice(0, 5).map(x => tint(x.rarity, capital(x.name) + ' 1/' + fmtOdds(x.n) + ' · ' + fmtChance(x.p) + ' by now')).join('\n') +
-                    (m.list.length > 5 ? '\n+' + (m.list.length - 5) + ' more' : '');
-            }
+          }
+          rare = lastRare
+            ? 'Last rare here: ' +
+              tintedDrop(key, lastRare) +
+              ' · ' +
+              fmtAgo(Date.now() - lastRare.t) +
+              (lastRare.kills !== undefined
+                ? ' · ' +
+                  (n => formatNumber(n) + (n === 1 ? ' kill' : ' kills') + ' since')(
+                    Math.max(0, sourceKills(key) + aheadOf(key) - lastRare.kills),
+                  )
+                : '')
+            : 'No rare drop from it yet';
+          const m = missingRares(key);
+          if (m) {
+            miss =
+              'Not received yet (' +
+              formatNumber(m.kills + aheadOf(key)) +
+              ' lifetime kills):\n' +
+              m.list
+                .slice(0, 5)
+                .map(x => tint(x.rarity, capital(x.name) + ' 1/' + fmtOdds(x.n) + ' · ' + fmtChance(x.p) + ' by now'))
+                .join('\n') +
+              (m.list.length > 5 ? '\n+' + (m.list.length - 5) + ' more' : '');
+          }
         }
 
         renderSupplies(a ? key : null);
         drawNote(a ? cardSource(key) : null);
         if (nowUndo && Date.now() > nowUndo.until) nowUndo = null;
-        const sig = [name, rate, state, sub, rare, miss, cave ? 'c' : raid ? 'r' : '', a ? 1 : 0, known ? 1 : 0, nowUndo ? nowUndo.text : ''].join('|');
+        const sig = [
+          name,
+          rate,
+          state,
+          sub,
+          rare,
+          miss,
+          cave ? 'c' : raid ? 'r' : '',
+          a ? 1 : 0,
+          known ? 1 : 0,
+          nowUndo ? nowUndo.text : '',
+        ].join('|');
         if (sig === nowSig) return;
         nowSig = sig;
         $('now-actions').classList.toggle('hidden', !known || !!nowUndo);
@@ -2230,39 +2797,54 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         $('now-name').textContent = name;
         $('now-rate').textContent = rate;
         $('now-unit').textContent = raid ? 'clears / hour' : cave ? 'completions / hour' : 'kills / hour';
-        $('now-reset-kills').textContent = raid ? 'Reset Session Clears' : cave ? 'Reset Session Completions' : 'Reset Session Kills';
-        $('now-reset-kills').title = raid ? 'Reset the raid clear count' : cave ? 'Reset the cave completion count' : "Reset this monster's session kill count";
-        $('now-reset-rate').textContent = raid ? 'Reset Clears/hour' : cave ? 'Reset Completions/hour' : 'Reset Kills/hour';
-        $('now-reset-rate').title = raid ? "Restart the raid's clears/hour" : cave ? "Restart the cave's completions/hour" : "Restart this monster's kills/hour";
+        $('now-reset-kills').textContent = raid
+          ? 'Reset Session Clears'
+          : cave
+            ? 'Reset Session Completions'
+            : 'Reset Session Kills';
+        $('now-reset-kills').title = raid
+          ? 'Reset the raid clear count'
+          : cave
+            ? 'Reset the cave completion count'
+            : "Reset this monster's session kill count";
+        $('now-reset-rate').textContent = raid
+          ? 'Reset Clears/hour'
+          : cave
+            ? 'Reset Completions/hour'
+            : 'Reset Kills/hour';
+        $('now-reset-rate').title = raid
+          ? "Restart the raid's clears/hour"
+          : cave
+            ? "Restart the cave's completions/hour"
+            : "Restart this monster's kills/hour";
         $('now-state').textContent = state;
         $('now-state').classList.toggle('live', live);
         $('now-sub').textContent = sub;
         putTinted($('now-rare'), rare);
         putTinted($('now-miss'), miss);
         $('now-miss').classList.toggle('hidden', !miss);
-    }
+      }
 
-    function getKPH() {
+      function getKPH() {
         return activeRate('#all');
-    }
+      }
 
-    function getCPH() {
+      function getCPH() {
         return activeRate('#chests');
-    }
+      }
 
-    function getCluesPerHour() {
+      function getCluesPerHour() {
         return activeRate('#clues');
-    }
+      }
 
-    // --------------------------------------------------
-    // DASHBOARD
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Dashboard
+      // ------------------------------------------------------------
 
-    const host = document.createElement('div');
-    host.id = 'idlevale-kill-tracker';
+      const host = document.createElement('div');
+      host.id = 'idlevale-kill-tracker';
 
-    // A compact sheet that rises from the game's bottom bar. The core places it.
-    host.style.cssText = `
+      host.style.cssText = `
         position: fixed;
         z-index: 99998;
         right: 12px;
@@ -2271,9 +2853,9 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         height: min(540px, calc(100vh - 24px));
     `;
 
-    shadow = host.attachShadow({ mode: 'open' });
+      shadow = host.attachShadow({ mode: 'open' });
 
-    shadow.innerHTML = `
+      shadow.innerHTML = `
         <style>
             * { box-sizing: border-box; }
 
@@ -2486,7 +3068,6 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
                 outline: none;
             }
             #search:focus, #loot-search:focus { border-color: #6fd07e; }
-            /* The ✕ that clears a text box. Added by makeClearable() to every typing field. */
             .clr-wrap { position: relative; display: block; }
             .clr-wrap.is-field { margin-top: 8px; }
             .row2 > .clr-wrap { flex: 1; min-width: 0; margin-top: 0; }
@@ -2527,32 +3108,18 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
             .row2 select, .row2 .action { flex: 1; min-width: 0; width: auto; }
             .row2 #loot-glow { flex: 2.1; }
 
-            /* Options: smaller, blue-tinted, and fenced off from the loot boxes. */
             #loot-opts-toggle {
                 display: flex; align-items: center; justify-content: space-between;
-                width: 100%; height: 30px; margin-top: 8px; padding: 0 10px;
-                background: #1f2a3d; border: 1px solid #34507d; border-radius: 9px;
-                color: #8fb8ff; font: inherit; font-size: 12px; font-weight: 800;
-                letter-spacing: .08em; text-transform: uppercase;
+                width: 100%; height: 36px; margin-top: 8px; padding: 0 12px;
+                background: #262c37; border: 1px solid #3a4252; border-radius: 9px;
+                color: #e6eaf2; font: inherit; font-size: 14px; font-weight: 600;
                 cursor: pointer;
             }
-            #loot-opts-toggle:hover { background: #243350; border-color: #4a6ea8; }
-            #loot-opts-toggle .arrow { color: #8fb8ff; font-size: 10px; transition: transform .15s; }
+            #loot-opts-toggle:hover { background: #303846; }
+            #loot-opts-toggle .arrow { color: #a7afbe; font-size: 10px; transition: transform .15s; }
             #loot-opts-toggle[aria-expanded="true"] .arrow { transform: rotate(180deg); }
-            #loot-opts {
-                margin: 6px 0 14px; padding: 2px 8px 8px;
-                background: #18202e; border: 1px solid #2a3b59; border-radius: 10px;
-            }
-            #loot-opts .row2 { gap: 6px; margin-top: 6px; }
-            #loot-opts .row2 select, #loot-opts .row2 .action {
-                height: 28px; padding: 0 8px; border-radius: 8px;
-                background: #222d42; border: 1px solid #34507d;
-                color: #8fb8ff; font-size: 12px; font-weight: 700;
-            }
+            #loot-opts { margin: 0 0 14px; }
             #loot-opts .row2 select { padding-right: 2px; }
-            #loot-opts .row2 select:hover, #loot-opts .row2 .action:hover { background: #2a3857; }
-            #loot-opts .row2 .action.reset { color: #f29b9b; border-color: #5a3a42; background: #2a2230; }
-            #loot-opts .row2 .action.reset:hover { background: #3b2a30; }
             #loot-opts.hidden { display: none; }
 
             .monster {
@@ -2625,9 +3192,14 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
             #welcome li { margin: 2px 0; }
             #welcome .row2 { margin-top: 8px; }
             #welcome .action { height: 32px; font-size: 12.5px; }
+            #ask { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: rgba(12,14,19,.72); border-radius: inherit; }
+            #ask.hidden { display: none; }
+            #ask-box { width: 100%; max-width: 320px; padding: 16px; background: #1c2029; border: 1px solid #3a4252; border-radius: 12px; }
+            #ask-text { font-size: 14px; font-weight: 600; line-height: 1.45; }
+            #ask-box .row2 { margin-top: 14px; }
             #backup-nag {
                 margin: 0 0 12px; padding: 10px 12px; border-radius: 10px;
-                background: #1f2a3a; border: 1px solid #35506f; color: #bcd3ee;
+                background: #262c37; border: 1px solid #3a4252; color: #e6eaf2;
                 font-size: 12.5px; line-height: 1.4;
             }
             #backup-nag .row2 { margin-top: 8px; gap: 6px; }
@@ -2652,7 +3224,6 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
             #rare-recent .drow:first-child { margin-top: 8px; }
             #data-msg:empty { display: none; }
 
-            /* ---- loot boxes (one per monster) ---- */
             .lb {
                 margin-top: 8px;
                 background: #262c37;
@@ -2773,23 +3344,15 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
                     <button type="button" id="reset-bar-undo">Undo</button>
                 </div>
 
-                <div id="welcome" class="hidden">
-                    <div class="w-title">Welcome to Loot Tracker</div>
-                    <div class="w-body">
-                        It counts your kills and loot as you play, with drop rarities from the Wiki.
-                        <ul>
-                            <li><b>Overview</b>: the monster you're killing now, with kills/hour.</li>
-                            <li><b>Loot</b>: everything you've received, per monster, with odds.</li>
-                            <li><b>Monsters</b>: your kill counts, lifetime and this session.</li>
-                            <li><b>Data</b>: backups, CSV export and settings.</li>
-                        </ul>
-                        It only reads the game's local save in this browser. Nothing is sent anywhere,
-                        and your game is never changed. Your loot history is stored in this browser only,
-                        so use <b>Data → Export backup</b> now and then.
+                <div id="ask" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="ask-text">
+                    <div id="ask-box">
+                        <div id="ask-text"></div>
+                        <div class="row2">
+                            <button class="action" id="ask-no">Cancel</button>
+                            <button class="action reset" id="ask-yes"></button>
+                        </div>
                     </div>
-                    <div class="row2"><button class="action" id="welcome-ok">Got it</button></div>
                 </div>
-
                 <div id="backup-nag" class="hidden">
                     <div id="backup-nag-text"></div>
                     <div class="row2">
@@ -2933,20 +3496,16 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
                 </div>
                 <div id="data-view-panel" class="hidden">
                     <div class="dsec first"><span class="caps">Backup</span></div>
-                    <div class="hint">Your loot and settings live in this browser only. Save a copy before clearing site data or switching browsers.</div>
-                    <div class="hint" id="backup-info"></div>
+                    <div class="hint">Your loot and settings live in this browser only. <span id="backup-info"></span></div>
                     <div class="row2">
+                        <button class="action" id="backup-open">Open backups</button>
                         <button class="action" id="backup-toggle"></button>
                     </div>
-                    <div class="row2">
-                        <button class="action" id="export-data">Export backup</button>
-                        <button class="action" id="import-data">Import backup</button>
-                    </div>
-                    <input type="file" id="file-backup" accept=".json,application/json" style="display:none">
+                    <div class="dsec"><span class="caps">Spreadsheet</span></div>
                     <div class="row2">
                         <button class="action" id="export-csv" title="One row per monster and item">Export loot as CSV</button>
                     </div>
-                    <div class="hint">Opens in Excel or Google Sheets. It is for looking at your drops, not a backup: it cannot be imported back.</div>
+                    <div class="hint">Opens in Excel or Google Sheets. This is not a backup.</div>
 
                     <div class="dsec"><span class="caps">Rarity overrides</span></div>
                     <div class="hint">Rate an item the Wiki does not list.</div>
@@ -2979,7 +3538,7 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
                     <div id="hist-list"></div>
                     <div class="row2"><button class="action reset" id="clear-history">Clear history</button></div>
                     <div class="dsec"><span class="caps">Reset</span></div>
-                    <div class="hint">Erases everything the tracker has saved in this browser (loot, history, settings and icons) and starts fresh. Your game is not touched. Export a backup first if you might want it back.</div>
+                    <div class="hint">Erases everything the tracker has saved in this browser (loot, history, settings and icons) and starts fresh. Your game is not touched.</div>
                     <div class="row2"><button class="action reset" id="wipe-data">Reset all tracker data</button></div>
                     <div class="hint" id="data-msg"></div>
                 </div>
@@ -2992,44 +3551,30 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         </div>
     `;
 
-    document.body.appendChild(host);
+      document.body.appendChild(host);
 
-    // Typing in one of the tracker's boxes must not trigger the game's hotkeys
-    // (i = backpack, m = map ...). The game sees a key press inside the shadow
-    // DOM as coming from the tracker's host element, not from an input, so it
-    // cannot tell that you are typing. Key presses from a text box are stopped
-    // at the host; presses anywhere else in the sheet still reach the game.
-    for (const type of ['keydown', 'keyup', 'keypress']) {
+      for (const type of ['keydown', 'keyup', 'keypress']) {
         host.addEventListener(type, event => {
-            const origin = event.composedPath ? event.composedPath()[0] : event.target;
-            if (origin && /^(INPUT|TEXTAREA|SELECT)$/.test(origin.tagName || '')) event.stopPropagation();
+          const origin = event.composedPath ? event.composedPath()[0] : event.target;
+          if (origin && /^(INPUT|TEXTAREA|SELECT)$/.test(origin.tagName || '')) event.stopPropagation();
         });
-    }
+      }
 
-    // Always starts closed, like the game's own panels.
-    host.style.display = 'none';
-    host.style.setProperty('--ivt-font', getComputedStyle(document.body).fontFamily);
+      host.style.display = 'none';
+      host.style.setProperty('--ivt-font', getComputedStyle(document.body).fontFamily);
 
-    // --------------------------------------------------
-    // VIEW SWITCHING
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // View switching
+      // ------------------------------------------------------------
 
-    function updateView() {
-        $('dashboard-view').classList.toggle(
-            'hidden', tracker.activeView !== 'dashboard'
-        );
+      function updateView() {
+        $('dashboard-view').classList.toggle('hidden', tracker.activeView !== 'dashboard');
 
-        $('monster-view-panel').classList.toggle(
-            'hidden', tracker.activeView !== 'monsters'
-        );
+        $('monster-view-panel').classList.toggle('hidden', tracker.activeView !== 'monsters');
 
-        $('loot-view-panel').classList.toggle(
-            'hidden', tracker.activeView !== 'loot'
-        );
+        $('loot-view-panel').classList.toggle('hidden', tracker.activeView !== 'loot');
 
-        $('data-view-panel').classList.toggle(
-            'hidden', tracker.activeView !== 'data'
-        );
+        $('data-view-panel').classList.toggle('hidden', tracker.activeView !== 'data');
         $('data-view').classList.toggle('on', tracker.activeView === 'data');
         $('missing-view').classList.toggle('on', tracker.activeView === 'missing');
         $('missing-view-panel').classList.toggle('hidden', tracker.activeView !== 'missing');
@@ -3040,184 +3585,286 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         $('loot-view').classList.toggle('on', tracker.activeView === 'loot');
 
         saveTracker();
-    }
+      }
 
-    $('monster-view').addEventListener('click', () => {
+      $('monster-view').addEventListener('click', () => {
         tracker.activeView = 'monsters';
         renderMonsters(previous);
         updateView();
-    });
+      });
 
-    $('loot-view').addEventListener('click', () => {
+      $('loot-view').addEventListener('click', () => {
         tracker.activeView = 'loot';
         renderLoot();
         updateView();
-    });
+      });
 
-    $('missing-view').addEventListener('click', () => { tracker.activeView = 'missing'; updateView(); });
-    $('miss-what').addEventListener('change', () => { missSig = ''; renderMissing(); });
-    // The Wiki's bosses, in its order (2026-12-25), and the raids. Those without a drop table
-    // of their own are left out.
-    const BOSSES = 'gutrot ironjaw briar_witch dreadnoth archmage_veyl king_black_dragon dagannoth_rex dagannoth_prime dagannoth_supreme ozryx dusk aragog vexis zulrah fight_caves malzareth crimson_depths'.split(' ');
-    const many = (n, word) => formatNumber(n) + ' ' + word + (n === 1 ? '' : 's');
-    function drawWeek() {
-        const d = tracker.days, sum = f => weekSum(d, f, 0), before = weekSum(d, 'k', 7);
-        weekBars($('week'), d, 'k', x => [many(x.k || 0, 'kill'), many(x.r || 0, 'rare drop'), many(x.c || 0, 'raid clear')].join('\n'));
-        const text = many(sum('k'), 'kill') + ' · ' + many(sum('r'), 'rare drop') + ' · ' + many(sum('c'), 'raid clear') + (before ? '. The 7 days before: ' + many(before, 'kill') + '.' : '');
+      $('missing-view').addEventListener('click', () => {
+        tracker.activeView = 'missing';
+        updateView();
+      });
+      $('miss-what').addEventListener('change', () => {
+        missSig = '';
+        renderMissing();
+      });
+      const BOSSES =
+        'gutrot ironjaw briar_witch dreadnoth archmage_veyl king_black_dragon dagannoth_rex dagannoth_prime dagannoth_supreme ozryx dusk aragog vexis zulrah fight_caves malzareth crimson_depths'.split(
+          ' ',
+        );
+      const many = (n, word) => formatNumber(n) + ' ' + word + (n === 1 ? '' : 's');
+
+      function drawWeek() {
+        const d = tracker.days,
+          sum = f => weekSum(d, f, 0),
+          before = weekSum(d, 'k', 7);
+        weekBars($('week'), d, 'k', x =>
+          [many(x.k || 0, 'kill'), many(x.r || 0, 'rare drop'), many(x.c || 0, 'raid clear')].join('\n'),
+        );
+        const text =
+          many(sum('k'), 'kill') +
+          ' · ' +
+          many(sum('r'), 'rare drop') +
+          ' · ' +
+          many(sum('c'), 'raid clear') +
+          (before ? '. The 7 days before: ' + many(before, 'kill') + '.' : '');
         if ($('week-sum').textContent !== text) $('week-sum').textContent = text;
-    }
-    let missSig = '';
-    function rareDrops(source) {
-        const raid = !!RAIDS[source], cave = source === 'fight_caves', table = raid ? tableFor(RAIDS[source].table) : tableFor(source);
+      }
+
+      let missSig = '';
+
+      function rareDrops(source) {
+        const raid = !!RAIDS[source],
+          cave = source === 'fight_caves',
+          table = raid ? tableFor(RAIDS[source].table) : tableFor(source);
         if (!table) return null;
-        const save = previous && previous.loot || {}, own = new Set();
-        for (const [id, n] of Object.entries(Object.assign({}, save.pets, raid ? save.raids : cave ? Object.assign({}, save[CAVE_BOSS], save.fight_caves) : save[source]))) {
-            if (!(Number(n) > 0)) continue;
-            const k = aliasKey('', canonKey(idToName(id)));
-            for (const a of [k, aliasKey(source, k), canonKey(displayName(k)), canonKey(idToName(id))]) own.add(a);
+        const save = (previous && previous.loot) || {},
+          own = new Set();
+        for (const [id, n] of Object.entries(
+          Object.assign(
+            {},
+            save.pets,
+            raid ? save.raids : cave ? Object.assign({}, save[CAVE_BOSS], save.fight_caves) : save[source],
+          ),
+        )) {
+          if (!(Number(n) > 0)) continue;
+          const k = aliasKey('', canonKey(idToName(id)));
+          for (const a of [k, aliasKey(source, k), canonKey(displayName(k)), canonKey(idToName(id))]) own.add(a);
         }
-        const tiers = raid || cave ? ['Uncommon', 'Rare', 'Very rare'] : ['Rare', 'Very rare'], n = lifeCount(source), all = [];
+        const tiers = raid || cave ? ['Uncommon', 'Rare', 'Very rare'] : ['Rare', 'Very rare'],
+          n = lifeCount(source),
+          all = [];
         for (const [key, e] of table.drops) {
-            if (!e || e.typical || !(e.n >= 2) || !tiers.includes(e.rarity)) continue;
-            const name = WIKI_NAMES.get(key) || idToName(key);
-            all.push({ name, n: e.n, rarity: e.rarity, have: own.has(key) || own.has(canonKey(name)), p: chanceByNow(e.n, n) });
+          if (!e || e.typical || !(e.n >= 2) || !tiers.includes(e.rarity)) continue;
+          const name = WIKI_NAMES.get(key) || idToName(key);
+          all.push({
+            name,
+            n: e.n,
+            rarity: e.rarity,
+            have: own.has(key) || own.has(canonKey(name)),
+            p: chanceByNow(e.n, n),
+          });
         }
         return all.length ? { source, n, all, left: all.filter(d => !d.have).sort((a, b) => a.n - b.n) } : null;
-    }
-    function renderMissing() {
-        const every = $('miss-what').value === 'all', killed = previous && previous.monsters ? Object.keys(previous.monsters).filter(m => previous.monsters[m] > 0 && !CAVE_IDS.has(m)) : [];
-        const list = [...new Set([...BOSSES, ...(every ? killed : [])])].map(rareDrops).filter(d => d && (!every || d.n > 0));
-        // Started and closest to done first, then those not tried yet, then what is complete.
+      }
+
+      function renderMissing() {
+        const every = $('miss-what').value === 'all',
+          killed =
+            previous && previous.monsters
+              ? Object.keys(previous.monsters).filter(m => previous.monsters[m] > 0 && !CAVE_IDS.has(m))
+              : [];
+        const list = [...new Set([...BOSSES, ...(every ? killed : [])])]
+          .map(rareDrops)
+          .filter(d => d && (!every || d.n > 0));
+        // Sorts by progress, with completed sources last.
         const rank = d => (!d.left.length ? 2 : d.n > 0 ? 0 : 1);
         list.sort((a, b) => rank(a) - rank(b) || a.left.length - b.left.length || b.n - a.n);
         const sig = JSON.stringify([every, list.map(d => [d.source, d.n, d.left.length])]);
         if (sig === missSig) return;
         missSig = sig;
-        const total = list.reduce((a, d) => a + d.all.length, 0), left = list.reduce((a, d) => a + d.left.length, 0);
-        $('miss-sum').textContent = previous ? 'You have ' + formatNumber(total - left) + ' of ' + formatNumber(total) + ' rare drops. Closest to complete first.' : 'Waiting for the game…';
-        $('miss-list').replaceChildren(...list.map(d => {
-            const box = document.createElement('div'), head = document.createElement('div'), name = document.createElement('span'), count = document.createElement('span');
+        const total = list.reduce((a, d) => a + d.all.length, 0),
+          left = list.reduce((a, d) => a + d.left.length, 0);
+        $('miss-sum').textContent = previous
+          ? 'You have ' +
+            formatNumber(total - left) +
+            ' of ' +
+            formatNumber(total) +
+            ' rare drops. Closest to complete first.'
+          : 'Waiting for the game…';
+        $('miss-list').replaceChildren(
+          ...list.map(d => {
+            const box = document.createElement('div'),
+              head = document.createElement('div'),
+              name = document.createElement('span'),
+              count = document.createElement('span');
             box.className = 'lb miss';
             head.className = 'miss-top';
             name.textContent = sourceName(d.source);
             count.className = 'muted';
-            count.textContent = (d.all.length - d.left.length) + ' of ' + d.all.length + ' · ' + formatNumber(d.n) + ' ' + unitOf(d.source, d.n);
+            count.textContent =
+              d.all.length -
+              d.left.length +
+              ' of ' +
+              d.all.length +
+              ' · ' +
+              formatNumber(d.n) +
+              ' ' +
+              unitOf(d.source, d.n);
             head.append(name, count);
             box.append(head);
-            for (const m of d.left) { const line = document.createElement('div'); putTinted(line, tint(m.rarity, capital(m.name)) + ' 1/' + fmtOdds(m.n) + (d.n > 0 ? ' · ' + fmtChance(m.p) + ' by now' : '')); box.append(line); }
-            if (!d.left.length) { const line = document.createElement('div'); line.className = 'all'; line.textContent = 'Complete'; box.append(line); }
+            for (const m of d.left) {
+              const line = document.createElement('div');
+              putTinted(
+                line,
+                tint(m.rarity, capital(m.name)) +
+                  ' 1/' +
+                  fmtOdds(m.n) +
+                  (d.n > 0 ? ' · ' + fmtChance(m.p) + ' by now' : ''),
+              );
+              box.append(line);
+            }
+            if (!d.left.length) {
+              const line = document.createElement('div');
+              line.className = 'all';
+              line.textContent = 'Complete';
+              box.append(line);
+            }
             return box;
-        }));
-    }
-    $('data-view').addEventListener('click', () => {
+          }),
+        );
+      }
+
+      $('data-view').addEventListener('click', () => {
         tracker.activeView = 'data';
         renderData();
         updateView();
-    });
+      });
 
-    $('tab-dashboard').addEventListener('click', () => {
+      $('tab-dashboard').addEventListener('click', () => {
         tracker.activeView = 'dashboard';
         updateView();
-    });
+      });
 
-    $('close').addEventListener('click', () => setPanelHidden(true));
+      $('close').addEventListener('click', () => setPanelHidden(true));
 
-    $('now-reset-kills').addEventListener('click', resetCardKills);
-    for (const k of ['notify', 'flash']) $('tell-' + k).addEventListener('click', () => { tracker.raidTell[k] = !tracker.raidTell[k]; saveTracker(); raidEnds(); });
-    $('now-sup').addEventListener('click', () => { tracker.suppliesShown = !tracker.suppliesShown; saveTracker(); renderNow(); });
-    $('now-reset-rate').addEventListener('click', resetCardRate);
-    $('now-undo').addEventListener('click', undoCardReset);
+      $('now-reset-kills').addEventListener('click', resetCardKills);
+      for (const k of ['notify', 'flash'])
+        $('tell-' + k).addEventListener('click', () => {
+          tracker.raidTell[k] = !tracker.raidTell[k];
+          saveTracker();
+          raidEnds();
+        });
+      $('now-sup').addEventListener('click', () => {
+        tracker.suppliesShown = !tracker.suppliesShown;
+        saveTracker();
+        renderNow();
+      });
+      $('now-reset-rate').addEventListener('click', resetCardRate);
+      $('now-undo').addEventListener('click', undoCardReset);
 
-    // --------------------------------------------------
-    // OPTIONS, ALERTS, DATA TAB
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Options, alerts, data tab
+      // ------------------------------------------------------------
 
-    const ALERT_LABELS = { Off: 'Alert: off', Uncommon: 'Alert: Uncommon+', Rare: 'Alert: Rare+', 'Very rare': 'Alert: Very rare' };
-    const ALERT_NEXT = { Off: 'Uncommon', Uncommon: 'Rare', Rare: 'Very rare', 'Very rare': 'Off' };
+      const ALERT_LABELS = {
+        Off: 'Alert: off',
+        Uncommon: 'Alert: Uncommon+',
+        Rare: 'Alert: Rare+',
+        'Very rare': 'Alert: Very rare',
+      };
+      const ALERT_NEXT = { Off: 'Uncommon', Uncommon: 'Rare', Rare: 'Very rare', 'Very rare': 'Off' };
 
-    function syncAlertButtons() {
+      function syncAlertButtons() {
         $('alert-tier').textContent = ALERT_LABELS[tracker.alertTier];
         $('alert-sound').textContent = 'Sound: ' + (tracker.alertSound ? 'on' : 'off');
-    }
-    syncAlertButtons();
+      }
 
-    $('alert-tier').addEventListener('click', () => {
+      syncAlertButtons();
+
+      $('alert-tier').addEventListener('click', () => {
         tracker.alertTier = ALERT_NEXT[tracker.alertTier] || 'Rare';
         syncAlertButtons();
         saveTracker();
-    });
-    $('alert-sound').addEventListener('click', () => {
+      });
+      $('alert-sound').addEventListener('click', () => {
         tracker.alertSound = !tracker.alertSound;
         tracker.alertSoundUser = true;
         syncAlertButtons();
         saveTracker();
-        if (tracker.alertSound) playChime(1);   // a click is a gesture: also lets sound start
-    });
+        if (tracker.alertSound) playChime(1);
+      });
 
-    // The Options area remembers whether it was open.
-    function setOptsOpen(open) {
+      function setOptsOpen(open) {
         $('loot-opts').classList.toggle('hidden', !open);
         $('loot-opts-toggle').setAttribute('aria-expanded', String(open));
-    }
-    setOptsOpen(tracker.lootOptsOpen);
-    $('loot-opts-toggle').addEventListener('click', () => {
+      }
+
+      setOptsOpen(tracker.lootOptsOpen);
+      $('loot-opts-toggle').addEventListener('click', () => {
         tracker.lootOptsOpen = $('loot-opts').classList.contains('hidden');
         setOptsOpen(tracker.lootOptsOpen);
         saveTracker();
-    });
+      });
 
-    function fmtAgo(ms) {
+      function fmtAgo(ms) {
         const m = Math.floor(ms / 60000);
         if (m < 1) return 'just now';
         if (m < 60) return m + 'm ago';
         const h = Math.floor(m / 60);
         return h < 24 ? h + 'h ago' : Math.floor(h / 24) + 'd ago';
-    }
+      }
 
-    function fmtDuration(ms) {
+      function fmtDuration(ms) {
         const m = Math.max(1, Math.round(ms / 60000));
         return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
-    }
+      }
 
-    function dataRow(main, sub, right, onRemove) {
+      function dataRow(main, sub, right, onRemove) {
         const row = document.createElement('div');
         row.className = 'drow';
         const grow = document.createElement('span');
         grow.className = 'grow';
         putTinted(grow, main);
         if (sub) {
-            const small = document.createElement('span');
-            small.className = 'sub';
-            small.textContent = sub;
-            grow.appendChild(small);
+          const small = document.createElement('span');
+          small.className = 'sub';
+          small.textContent = sub;
+          grow.appendChild(small);
         }
         row.appendChild(grow);
         if (right) {
-            const when = document.createElement('span');
-            when.className = 'when';
-            when.textContent = right;
-            row.appendChild(when);
+          const when = document.createElement('span');
+          when.className = 'when';
+          when.textContent = right;
+          row.appendChild(when);
         }
         if (onRemove) {
-            const x = document.createElement('span');
-            x.className = 'x';
-            x.textContent = '✕';
-            x.title = 'Remove';
-            x.addEventListener('click', onRemove);
-            row.appendChild(x);
+          const x = document.createElement('span');
+          x.className = 'x';
+          x.textContent = '✕';
+          x.title = 'Remove';
+          x.addEventListener('click', onRemove);
+          row.appendChild(x);
         }
         return row;
-    }
+      }
 
-    function capital(text) {
+      function capital(text) {
         return text.charAt(0).toUpperCase() + text.slice(1);
-    }
+      }
 
-    // Overview: the last few rare (or better) drops.
-    // Drawn here from the pictures the plugin already has. Nothing is sent anywhere.
-    async function drawCard({ title, sub, color, items }) {
-        const cols = 8, size = 56, gap = 8, pad = 20, rows = Math.ceil(items.length / cols), w = pad * 2 + cols * size + (cols - 1) * gap, h = 92 + rows * (size + gap) + 34, k = 2;
-        const c = document.createElement('canvas'), x = c.getContext('2d');
+      // Draws Recent rare drops.
+      async function drawCard({ title, sub, color, items }) {
+        const cols = 8,
+          size = 56,
+          gap = 8,
+          pad = 20,
+          rows = Math.ceil(items.length / cols),
+          w = pad * 2 + cols * size + (cols - 1) * gap,
+          h = 92 + rows * (size + gap) + 34,
+          k = 2;
+        const c = document.createElement('canvas'),
+          x = c.getContext('2d');
         c.width = w * k;
         c.height = h * k;
         x.scale(k, k);
@@ -3225,211 +3872,368 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         x.fillRect(0, 0, w, h);
         x.fillStyle = color || '#f2c14e';
         x.fillRect(0, 0, w, 4);
-        const font = (px, weight) => { x.font = weight + ' ' + px + 'px Montserrat, system-ui, sans-serif'; };
-        const fit = (text, px, weight, most) => { do font(px, weight); while (x.measureText(text).width > most && --px > 9); return text; };
+        const font = (px, weight) => {
+          x.font = weight + ' ' + px + 'px Montserrat, system-ui, sans-serif';
+        };
+        const fit = (text, px, weight, most) => {
+          do font(px, weight);
+          while (x.measureText(text).width > most && --px > 9);
+          return text;
+        };
         x.textBaseline = 'alphabetic';
         x.fillStyle = '#ffffff';
         x.fillText(fit(title, 22, 800, w - 2 * pad), pad, 40);
         x.fillStyle = '#c3cad6';
         x.fillText(fit(sub, 14, 600, w - 2 * pad), pad, 64);
         for (const [i, it] of items.entries()) {
-            const l = pad + (i % cols) * (size + gap), t = 82 + Math.floor(i / cols) * (size + gap), edge = RARITY_COLORS[it.rarity];
-            x.fillStyle = '#14181f';
-            x.beginPath();
-            x.roundRect(l, t, size, size, 9);
-            x.fill();
-            x.strokeStyle = edge || '#2e3440';
-            x.lineWidth = edge ? 2 : 1;
-            x.stroke();
-            const url = PETS.has(it.key) || it.source === 'pets' ? petPics.get(it.key) || PAW : await resolveIcon(it.key), img = new Image();
-            let ok = false;
-            if (url) { img.src = url; try { await img.decode(); ok = true; } catch (e) { /* its letters instead */ } }
-            if (ok) { const s = Math.min(40 / img.naturalWidth, 40 / img.naturalHeight) || 1, iw = img.naturalWidth * s, ih = img.naturalHeight * s; x.drawImage(img, l + (size - iw) / 2, t + (size - ih) / 2 + 3, iw, ih); }
-            else { x.fillStyle = '#8d96a7'; font(16, 700); x.textAlign = 'center'; x.fillText(initials(displayName(it.key)), l + size / 2, t + size / 2 + 8); x.textAlign = 'left'; }
-            font(12, 800);
-            x.lineWidth = 3;
-            x.strokeStyle = '#000000';
-            x.strokeText(fmtQty(it.qty).text, l + 5, t + 14);
-            x.fillStyle = it.qty >= 1e5 ? '#ffffff' : '#ffff00';
-            x.fillText(fmtQty(it.qty).text, l + 5, t + 14);
+          const l = pad + (i % cols) * (size + gap),
+            t = 82 + Math.floor(i / cols) * (size + gap),
+            edge = RARITY_COLORS[it.rarity];
+          x.fillStyle = '#14181f';
+          x.beginPath();
+          x.roundRect(l, t, size, size, 9);
+          x.fill();
+          x.strokeStyle = edge || '#2e3440';
+          x.lineWidth = edge ? 2 : 1;
+          x.stroke();
+          const url = PETS.has(it.key) || it.source === 'pets' ? petPics.get(it.key) || PAW : await resolveIcon(it.key),
+            img = new Image();
+          let ok = false;
+          if (url) {
+            img.src = url;
+            try {
+              await img.decode();
+              ok = true;
+            } catch (e) {}
+          }
+          if (ok) {
+            const s = Math.min(40 / img.naturalWidth, 40 / img.naturalHeight) || 1,
+              iw = img.naturalWidth * s,
+              ih = img.naturalHeight * s;
+            x.drawImage(img, l + (size - iw) / 2, t + (size - ih) / 2 + 3, iw, ih);
+          } else {
+            x.fillStyle = '#8d96a7';
+            font(16, 700);
+            x.textAlign = 'center';
+            x.fillText(initials(displayName(it.key)), l + size / 2, t + size / 2 + 8);
+            x.textAlign = 'left';
+          }
+          font(12, 800);
+          x.lineWidth = 3;
+          x.strokeStyle = '#000000';
+          x.strokeText(fmtQty(it.qty).text, l + 5, t + 14);
+          x.fillStyle = it.qty >= 1e5 ? '#ffffff' : '#ffff00';
+          x.fillText(fmtQty(it.qty).text, l + 5, t + 14);
         }
         x.fillStyle = '#8d96a7';
         font(11, 600);
-        x.fillText('IdleVale Toolkit · ' + new Date().toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }), pad, h - 14);
+        x.fillText(
+          'IdleVale Toolkit · ' +
+            new Date().toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }),
+          pad,
+          h - 14,
+        );
         return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('No picture'))), 'image/png'));
-    }
-    // The clipboard wants to be asked during the click, so it gets the picture as a promise.
-    async function sharePicture(card, button) {
-        const was = button.title, text = button.tagName === 'BUTTON' ? button.textContent : '', png = drawCard(card);
-        const say = words => { button.title = words; button.classList.add('done'); if (text) button.textContent = words; setTimeout(() => { button.title = was; button.classList.remove('done'); if (text) button.textContent = text; }, 2500); };
+      }
+
+      // Copies a picture to the clipboard, or saves it as a file.
+      async function sharePicture(card, button) {
+        const was = button.title,
+          text = button.tagName === 'BUTTON' ? button.textContent : '',
+          png = drawCard(card);
+        const say = words => {
+          button.title = words;
+          button.classList.add('done');
+          if (text) button.textContent = words;
+          setTimeout(() => {
+            button.title = was;
+            button.classList.remove('done');
+            if (text) button.textContent = text;
+          }, 2500);
+        };
         try {
-            await navigator.clipboard.write([new PAGE.ClipboardItem({ 'image/png': png })]);
-            say('Copied. Paste it anywhere.');
+          await navigator.clipboard.write([new PAGE.ClipboardItem({ 'image/png': png })]);
+          say('Copied. Paste it anywhere.');
         } catch (e) {
-            downloadFile('idlevale-' + card.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png', await png, 'image/png');
-            say('Saved as a picture');
+          downloadFile(
+            'idlevale-' +
+              card.title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '') +
+              '.png',
+            await png,
+            'image/png',
+          );
+          say('Saved as a picture');
         }
-    }
-    function shareBox(source, button) {
+      }
+
+      function shareBox(source, button) {
         const items = [];
-        for (const [key, from] of Object.entries(tracker.lootSources)) if (from[source] > 0) items.push({ key, source, qty: from[source], rarity: (entryFor(source, key) || {}).rarity });
-        const rank = i => RARITY_RANK[i.rarity] ?? 9, n = sourceKills(source);
+        for (const [key, from] of Object.entries(tracker.lootSources))
+          if (from[source] > 0)
+            items.push({ key, source, qty: from[source], rarity: (entryFor(source, key) || {}).rarity });
+        const rank = i => RARITY_RANK[i.rarity] ?? 9,
+          n = sourceKills(source);
         items.sort((a, b) => rank(a) - rank(b) || b.qty - a.qty);
-        return sharePicture({ title: sourceName(source), sub: (n > 0 ? many(n, unitOf(source, 1)) + ' · ' : '') + many(items.length, 'item') + (items.length > 40 ? ', the best 40 shown' : ''), items: items.slice(0, 40), color: RARITY_COLORS[(items[0] || {}).rarity] }, button);
-    }
-    function shareRaid(r, button) {
-        const items = (r.got || []).map(([id, qty]) => { const key = aliasKey('', canonKey(idToName(id))); if (!tracker.lootIds[key]) tracker.lootIds[key] = id; return { key, source: r.raid, qty, rarity: id === r.rare ? 'Very rare' : (entryFor(r.raid, key) || {}).rarity }; });
+        return sharePicture(
+          {
+            title: sourceName(source),
+            sub:
+              (n > 0 ? many(n, unitOf(source, 1)) + ' · ' : '') +
+              many(items.length, 'item') +
+              (items.length > 40 ? ', the best 40 shown' : ''),
+            items: items.slice(0, 40),
+            color: RARITY_COLORS[(items[0] || {}).rarity],
+          },
+          button,
+        );
+      }
+
+      function shareRaid(r, button) {
+        const items = (r.got || []).map(([id, qty]) => {
+          const key = aliasKey('', canonKey(idToName(id)));
+          if (!tracker.lootIds[key]) tracker.lootIds[key] = id;
+          return {
+            key,
+            source: r.raid,
+            qty,
+            rarity: id === r.rare ? 'Very rare' : (entryFor(r.raid, key) || {}).rarity,
+          };
+        });
         items.sort((a, b) => (RARITY_RANK[a.rarity] ?? 9) - (RARITY_RANK[b.rarity] ?? 9) || b.qty - a.qty);
-        return sharePicture({ title: RAIDS[r.raid].name, sub: (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') + fmtRun(r.secs) + (r.rare ? ' · Purple chest!' : ''), items, color: r.rare ? '#c084fc' : '#6fd07e' }, button);
-    }
-    let recentSig = null;
-    const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5l4-4 4 4M5 12v7.5h14V12"/></svg>';
-    const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-    const BELL = off => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/>' + (off ? '<path d="M3.5 3.5l17 17"/>' : '') + '</svg>';
-    function unlist(key, on) {
-        if (on) tracker.unlisted[key] = true; else delete tracker.unlisted[key];
+        return sharePicture(
+          {
+            title: RAIDS[r.raid].name,
+            sub:
+              (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') +
+              fmtRun(r.secs) +
+              (r.rare ? ' · Purple chest!' : ''),
+            items,
+            color: r.rare ? '#c084fc' : '#6fd07e',
+          },
+          button,
+        );
+      }
+
+      let recentSig = null;
+      const CAMERA =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5l4-4 4 4M5 12v7.5h14V12"/></svg>';
+      const PIN =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      const BELL = off =>
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/>' +
+        (off ? '<path d="M3.5 3.5l17 17"/>' : '') +
+        '</svg>';
+
+      function unlist(key, on) {
+        if (on) tracker.unlisted[key] = true;
+        else delete tracker.unlisted[key];
         saveTracker();
         renderRecent();
         renderData();
-    }
-    function mute(key, on) {
-        if (on) tracker.muted[key] = true; else delete tracker.muted[key];
+      }
+
+      function mute(key, on) {
+        if (on) tracker.muted[key] = true;
+        else delete tracker.muted[key];
         saveTracker();
         renderRecent();
         renderData();
-    }
-    function renderRecent() {
+      }
+
+      function renderRecent() {
         if (tracker.panelHidden || tracker.activeView !== 'dashboard') return;
         const box = $('rare-recent');
-        const items = tracker.rareLog.filter(r => !tracker.unlisted[r.key]).slice(-5).reverse();
+        const items = tracker.rareLog
+          .filter(r => !tracker.unlisted[r.key])
+          .slice(-5)
+          .reverse();
         const sig = items.map(i => i.t + ':' + fmtAgo(Date.now() - i.t) + !!tracker.muted[i.key]).join('|');
         if (sig === recentSig) return;
         recentSig = sig;
 
         const frag = document.createDocumentFragment();
         if (!items.length) {
-            const none = document.createElement('div');
-            none.className = 'hint';
-            none.textContent = 'Nothing rare yet.';
-            frag.appendChild(none);
+          const none = document.createElement('div');
+          none.className = 'hint';
+          none.textContent = 'Nothing rare yet.';
+          frag.appendChild(none);
         }
         for (const r of items) {
-            const odds = r.rarity === 'Gold' || !r.n ? r.rarity : '1/' + fmtOdds(r.n) + ' ' + r.rarity;
-            const row = dataRow(
-                tint(r.rarity, capital(displayName(r.key))) + (r.qty > 1 ? ' ×' + r.qty : ''),
-                sourceName(r.source) + ' · ' + odds + (r.nth ? ' · ' + nthText(r.source, r.nth) : ''),
-                fmtAgo(Date.now() - r.t)
-            ), bell = document.createElement('button'), off = !!tracker.muted[r.key];
-            bell.type = 'button';
-            bell.className = 'bell' + (off ? ' off' : '');
-            bell.innerHTML = BELL(off);
-            bell.title = off ? 'No alert for this item. Click to turn it on again.' : 'Don’t alert for this item any more';
-            bell.setAttribute('aria-label', bell.title);
-            bell.addEventListener('click', () => mute(r.key, !off));
-            row.appendChild(bell);
-            const never = document.createElement('button');
-            never.type = 'button';
-            never.className = 'bell never';
-            never.innerHTML = CROSS;
-            never.title = 'Never show this item here again. It still counts, and the Data tab can bring it back.';
-            never.setAttribute('aria-label', 'Never show ' + displayName(r.key) + ' here again');
-            never.addEventListener('click', () => unlist(r.key, true));
-            row.appendChild(never);
-            frag.appendChild(row);
+          const odds = r.rarity === 'Gold' || !r.n ? r.rarity : '1/' + fmtOdds(r.n) + ' ' + r.rarity;
+          const row = dataRow(
+              tint(r.rarity, capital(displayName(r.key))) + (r.qty > 1 ? ' ×' + r.qty : ''),
+              sourceName(r.source) + ' · ' + odds + (r.nth ? ' · ' + nthText(r.source, r.nth) : ''),
+              fmtAgo(Date.now() - r.t),
+            ),
+            bell = document.createElement('button'),
+            off = !!tracker.muted[r.key];
+          bell.type = 'button';
+          bell.className = 'bell' + (off ? ' off' : '');
+          bell.innerHTML = BELL(off);
+          bell.title = off
+            ? 'No alert for this item. Click to turn it on again.'
+            : 'Don’t alert for this item any more';
+          bell.setAttribute('aria-label', bell.title);
+          bell.addEventListener('click', () => mute(r.key, !off));
+          row.appendChild(bell);
+          const never = document.createElement('button');
+          never.type = 'button';
+          never.className = 'bell never';
+          never.innerHTML = CROSS;
+          never.title = 'Never show this item here again. It still counts, and the Data tab can bring it back.';
+          never.setAttribute('aria-label', 'Never show ' + displayName(r.key) + ' here again');
+          never.addEventListener('click', () => unlist(r.key, true));
+          row.appendChild(never);
+          frag.appendChild(row);
         }
         box.replaceChildren(frag);
-    }
+      }
 
-    function recordSessionHistory() {
+      function recordSessionHistory() {
         if (!(tracker.sessionKills > 0 || tracker.sessionChests > 0 || tracker.sessionClues > 0)) return;
         const end = Date.now();
         tracker.history.push({
-            start: tracker.sessionStarted,
-            end,
-            kills: tracker.sessionKills,
-            kph: getKPH(),
-            chests: tracker.sessionChests,
-            clues: tracker.sessionClues,
-            top: Object.entries(tracker.monsterKills).sort((a, b) => b[1] - a[1]).slice(0, 3)
-                .map(([m, c]) => ({ m, c })),
-            notable: tracker.rareLog.filter(r => r.t >= tracker.sessionStarted).slice(-10)
-                .map(r => ({ key: r.key, source: r.source, rarity: r.rarity, n: r.n, qty: r.qty }))
+          start: tracker.sessionStarted,
+          end,
+          kills: tracker.sessionKills,
+          kph: getKPH(),
+          chests: tracker.sessionChests,
+          clues: tracker.sessionClues,
+          top: Object.entries(tracker.monsterKills)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([m, c]) => ({ m, c })),
+          notable: tracker.rareLog
+            .filter(r => r.t >= tracker.sessionStarted)
+            .slice(-10)
+            .map(r => ({ key: r.key, source: r.source, rarity: r.rarity, n: r.n, qty: r.qty })),
         });
         if (tracker.history.length > 50) tracker.history.splice(0, tracker.history.length - 50);
-    }
+      }
 
-    function setDataMessage(text) {
+      function setDataMessage(text) {
         $('data-msg').textContent = text || '';
-    }
+      }
 
-    function renderData() {
+      function renderData() {
         $('wiki-date').textContent = 'Rarity: Wiki ' + WIKI_DATE;
 
-
-        // Overrides
         const ov = document.createDocumentFragment();
         for (const [key, o] of Object.entries(tracker.rarityOverrides)) {
-            ov.appendChild(dataRow(o.name || key, o.rarity + ' · 1/' + fmtOdds(o.n), '', () => {
-                delete tracker.rarityOverrides[key];
-                lootRev++;
-                saveTracker();
-                renderData();
-                renderLoot();
-            }));
+          ov.appendChild(
+            dataRow(o.name || key, o.rarity + ' · 1/' + fmtOdds(o.n), '', () => {
+              delete tracker.rarityOverrides[key];
+              lootRev++;
+              saveTracker();
+              renderData();
+              renderLoot();
+            }),
+          );
         }
         $('ov-list').replaceChildren(ov);
-        const byName = o => Object.keys(o).sort((a, b) => displayName(a).localeCompare(displayName(b))), gone = byName(tracker.unlisted);
+        const byName = o => Object.keys(o).sort((a, b) => displayName(a).localeCompare(displayName(b))),
+          gone = byName(tracker.unlisted);
         $('unlisted').classList.toggle('hidden', !gone.length);
-        $('unlisted-list').replaceChildren(...gone.map(key => dataRow(capital(displayName(key)), 'Not shown', '', () => unlist(key, false))));
-        $('mute-list').replaceChildren(...byName(tracker.muted).map(key => dataRow(capital(displayName(key)), 'No alert', '', () => mute(key, false))));
+        $('unlisted-list').replaceChildren(
+          ...gone.map(key => dataRow(capital(displayName(key)), 'Not shown', '', () => unlist(key, false))),
+        );
+        $('mute-list').replaceChildren(
+          ...byName(tracker.muted).map(key =>
+            dataRow(capital(displayName(key)), 'No alert', '', () => mute(key, false)),
+          ),
+        );
 
-        // History
         const hist = document.createDocumentFragment();
         const list = tracker.history.slice(-10).reverse();
         if (!list.length) {
-            const none = document.createElement('div');
-            none.className = 'hint';
-            none.textContent = 'Reset the session on the Overview tab to save one here.';
-            hist.appendChild(none);
+          const none = document.createElement('div');
+          none.className = 'hint';
+          none.textContent = 'Reset the session on the Overview tab to save one here.';
+          hist.appendChild(none);
         }
         for (const h of list) {
-            const hours = (h.end - h.start) / 3600000;
-            const when = new Date(h.start).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-            const top = (h.top || []).map(t => sourceName(t.m) + ' ' + formatNumber(t.c)).join(', ');
-            const notable = (h.notable || []).map(n => capital(displayName(n.key))).join(', ');
-            hist.appendChild(dataRow(
-                when + ' · ' + fmtDuration(h.end - h.start),
-                formatNumber(h.kills) + ' kills' + (h.kph > 0 ? ' (' + formatRate(h.kph) + '/h)' : (!('kph' in h) && hours > 0 ? ' (' + formatRate(h.kills / hours) + '/h)' : '')) +
-                    (top ? ' · ' + top : '') + (notable ? ' · ' + notable : ''),
-                ''
-            ));
+          const hours = (h.end - h.start) / 3600000;
+          const when = new Date(h.start).toLocaleString([], {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          });
+          const top = (h.top || []).map(t => sourceName(t.m) + ' ' + formatNumber(t.c)).join(', ');
+          const notable = (h.notable || []).map(n => capital(displayName(n.key))).join(', ');
+          hist.appendChild(
+            dataRow(
+              when + ' · ' + fmtDuration(h.end - h.start),
+              formatNumber(h.kills) +
+                ' kills' +
+                (h.kph > 0
+                  ? ' (' + formatRate(h.kph) + '/h)'
+                  : !('kph' in h) && hours > 0
+                    ? ' (' + formatRate(h.kills / hours) + '/h)'
+                    : '') +
+                (top ? ' · ' + top : '') +
+                (notable ? ' · ' + notable : ''),
+              '',
+            ),
+          );
         }
         $('hist-list').replaceChildren(hist);
-    }
+      }
 
-    $('clear-history').addEventListener('click', () => {
-        if (!tracker.history.length || !confirm('Delete the saved session history?')) return;
+      // Asks for confirmation inside the window.
+      let answer = null;
+
+      function askFirst(text, yes) {
+        if (answer) answer(false);
+        const before = shadow.activeElement;
+        $('ask-text').textContent = text;
+        $('ask-yes').textContent = yes;
+        $('ask').classList.remove('hidden');
+        $('ask-no').focus();
+        return new Promise(resolve => {
+          answer = ok => {
+            answer = null;
+            $('ask').classList.add('hidden');
+            if (before && before.isConnected) before.focus();
+            resolve(ok);
+          };
+        });
+      }
+
+      $('ask-yes').addEventListener('click', () => answer && answer(true));
+      $('ask-no').addEventListener('click', () => answer && answer(false));
+      $('ask').addEventListener('keydown', e => {
+        if (e.key === 'Escape' && answer) {
+          e.stopPropagation();
+          answer(false);
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          (shadow.activeElement === $('ask-no') ? $('ask-yes') : $('ask-no')).focus();
+        }
+      });
+
+      $('clear-history').addEventListener('click', async () => {
+        if (!tracker.history.length || !(await askFirst('Delete the saved session history?', 'Delete'))) return;
         const before = tracker.history;
         tracker.history = [];
         allUndo = {
-            text: 'History cleared.', until: Date.now() + 8000,
-            undo() { tracker.history = before.concat(tracker.history).slice(-50); renderData(); }
+          text: 'History cleared.',
+          until: Date.now() + 8000,
+          undo() {
+            tracker.history = before.concat(tracker.history).slice(-50);
+            renderData();
+          },
         };
         saveTracker();
         renderData();
         renderAllUndo();
-    });
+      });
 
-    // ---- backup ----
-    const BACKUP_KEYS = [
-        'sessionKills', 'monsterKills', 'activity', 'sessionChests', 'sessionClues', 'sessionStarted',
-        'chestStarted', 'clueStarted', 'lootItems', 'lootNames', 'lootSources',
-        'totalLootQuantity', 'lootKills', 'lootIds', 'lootTimes', 'lootCollapsed',
-        'lootMessageCounts', 'rareLog', 'caveRuns', 'raidRuns', 'raidClears', 'raidSession', 'lastDrop', 'lastRare', 'history', 'rarityOverrides',
-        'lootGroup', 'lootGlow', 'lootIcons', 'alertTier', 'alertSound', 'alertSoundUser', 'supplies', 'suppliesOpen', 'suppliesClock', 'firstKill', 'pinned', 'muted', 'notes', 'killGoals', 'raidLog', 'days', 'unlisted', 'quiet'
-    ];
-
-    function downloadFile(name, text, type) {
+      function downloadFile(name, text, type) {
         const url = URL.createObjectURL(new Blob([text], { type }));
         const a = document.createElement('a');
         a.href = url;
@@ -3438,229 +4242,197 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-    }
+      }
 
-    // ---- backup reminder ----
-    const BACKUP_DUE_MS = 7 * 86400000;    // nag when the last backup is older than this
-    const BACKUP_SNOOZE_MS = 3 * 86400000; // "Later" hides the reminder this long
+      // ------------------------------------------------------------
+      // Backup reminder
+      // ------------------------------------------------------------
+      const BACKUP_DUE_MS = 7 * 86400000; // Remind after 7 days
+      const BACKUP_SNOOZE_MS = 3 * 86400000; // Snooze for 3 days
 
-    function agoText(ms) {
+      function agoText(ms) {
         const days = Math.floor(ms / 86400000);
         if (days < 1) return 'today';
         return days === 1 ? '1 day ago' : days + ' days ago';
-    }
+      }
 
-    function backupDue(now) {
+      function backupDue(now) {
         if (tracker.backupNever) return false;
-        if (!Object.keys(tracker.lootItems).length) return false;   // nothing worth saving yet
+        if (!Object.keys(tracker.lootItems).length) return false;
         if (now < tracker.backupSnooze) return false;
-        return !tracker.lastBackup || now - tracker.lastBackup > BACKUP_DUE_MS;
-    }
+        return !lastBackup() || now - lastBackup() > BACKUP_DUE_MS;
+      }
 
-    let backupCheckedAt = 0;
-    function updateBackupNag(force) {
+      let backupCheckedAt = 0;
+
+      function updateBackupNag(force) {
         const nag = $('backup-nag');
         if (!nag) return;
         const now = Date.now();
-        if (!force && now - backupCheckedAt < 30000) return;   // a clock check twice a minute is plenty
+        if (!force && now - backupCheckedAt < 30000) return;
         backupCheckedAt = now;
         const due = backupDue(now);
         nag.classList.toggle('hidden', !due);
         if (due) {
-            $('backup-nag-text').textContent = tracker.lastBackup
-                ? 'Your last backup was ' + agoText(now - tracker.lastBackup) + '. Your loot lives only in this browser.'
-                : 'No backup yet. Your loot lives only in this browser and is lost if the site data is cleared.';
+          $('backup-nag-text').textContent = lastBackup()
+            ? 'Your last backup was ' + agoText(now - lastBackup()) + '. Your loot lives only in this browser.'
+            : 'No backup yet. Your loot lives only in this browser and is lost if the site data is cleared.';
         }
         const toggle = $('backup-toggle');
-        if (toggle) toggle.textContent = 'Backup reminders: ' + (tracker.backupNever ? 'Off' : 'On');
+        if (toggle) toggle.textContent = 'Reminders: ' + (tracker.backupNever ? 'Off' : 'On');
         const info = $('backup-info');
         if (info) {
-            info.textContent = tracker.lastBackup
-                ? 'Last backup: ' + agoText(now - tracker.lastBackup) + '.'
-                : 'No backup made yet.';
+          info.textContent = lastBackup() ? 'Last backup: ' + agoText(now - lastBackup()) + '.' : 'No backup made yet.';
         }
-    }
+      }
 
-    function exportBackup() {
-        const data = { app: 'idlevale-kill-tracker', format: 1, exportedAt: new Date().toISOString(), tracker: {} };
-        for (const k of BACKUP_KEYS) data.tracker[k] = tracker[k];
-        downloadFile('idlevale-tracker-backup-' + data.exportedAt.slice(0, 10) + '.json',
-            JSON.stringify(data), 'application/json');
-        tracker.lastBackup = Date.now();
+      function saveBackup() {
+        backups.save();
         tracker.backupSnooze = 0;
         saveTracker();
         updateBackupNag(true);
-        setDataMessage('Backup saved: ' + formatNumber(Object.keys(tracker.lootItems).length) + ' items, ' +
-            formatNumber(tracker.history.length) + ' sessions.');
-    }
+      }
 
-    $('export-data').addEventListener('click', exportBackup);
+      const lastBackup = () => Math.max(tracker.lastBackup, backups.last());
 
-    // ---- first-run welcome ----
-    function updateWelcome() {
-        $('welcome').classList.add('hidden');
-    }
-    $('welcome-ok').addEventListener('click', () => {
-        tracker.welcomed = true;
-        saveTracker();
-        updateWelcome();
-    });
-    updateWelcome();
-    // A brand-new install records the flag right away, so the welcome stays until dismissed.
-    saveTracker();
+      saveTracker();
 
-    // ---- reset all tracker data (two clicks, no pop-up) ----
-    let wipeArmed = 0;
-    let wipeTimer = null;
-    function disarmWipe() {
+      // ------------------------------------------------------------
+      // Reset all tracker data
+      // ------------------------------------------------------------
+      let wipeArmed = 0;
+      let wipeTimer = null;
+
+      function disarmWipe() {
         wipeArmed = 0;
         clearTimeout(wipeTimer);
         $('wipe-data').textContent = 'Reset all tracker data';
-    }
-    $('wipe-data').addEventListener('click', () => {
+      }
+
+      $('wipe-data').addEventListener('click', () => {
         if (!wipeArmed) {
-            wipeArmed = Date.now();
-            $('wipe-data').textContent = 'Click again to erase everything';
-            wipeTimer = setTimeout(disarmWipe, 6000);
-            return;
+          wipeArmed = Date.now();
+          $('wipe-data').textContent = 'Click again to erase everything';
+          wipeTimer = setTimeout(disarmWipe, 6000);
+          return;
         }
         clearTimeout(wipeTimer);
         $('wipe-data').disabled = true;
         $('wipe-data').textContent = 'Saving a copy first…';
         const erase = () => {
-            wiping = true;   // nothing may write the old data back
-            try { localStorage.removeItem(TRACKER_KEY); } catch (e) {}
-            try { indexedDB.deleteDatabase('idlevale-kill-tracker-icons'); } catch (e) {}
-            $('wipe-data').textContent = 'Erased. Reloading…';
-            setTimeout(() => location.reload(), 600);
+          wiping = true;
+          try {
+            localStorage.removeItem(TRACKER_KEY);
+          } catch (e) {}
+          try {
+            indexedDB.deleteDatabase('idlevale-kill-tracker-icons');
+          } catch (e) {}
+          $('wipe-data').textContent = 'Erased. Reloading…';
+          setTimeout(() => location.reload(), 600);
         };
-        saveCopy('wipe').then(erase, () => {
-            if (confirm('A safety copy could not be made. Erase everything anyway?')) { erase(); return; }
-            $('wipe-data').disabled = false;
-            disarmWipe();
+        saveCopy('wipe').then(erase, async () => {
+          if (await askFirst('A safety copy could not be made. Erase everything anyway?', 'Erase')) {
+            erase();
+            return;
+          }
+          $('wipe-data').disabled = false;
+          disarmWipe();
         });
-    });
-    $('backup-now').addEventListener('click', exportBackup);
-    $('backup-never').addEventListener('click', () => {
+      });
+      $('backup-now').addEventListener('click', saveBackup);
+      $('backup-open').addEventListener('click', () => backups.open());
+      $('backup-never').addEventListener('click', () => {
         tracker.backupNever = true;
         saveTracker();
         updateBackupNag(true);
         setDataMessage('Backup reminders are off. You can turn them back on here.');
-    });
-    $('backup-toggle').addEventListener('click', () => {
+      });
+      $('backup-toggle').addEventListener('click', () => {
         tracker.backupNever = !tracker.backupNever;
         tracker.backupSnooze = 0;
         saveTracker();
         updateBackupNag(true);
         setDataMessage(tracker.backupNever ? 'Backup reminders are off.' : 'Backup reminders are on.');
-    });
-    $('backup-later').addEventListener('click', () => {
+      });
+      $('backup-later').addEventListener('click', () => {
         tracker.backupSnooze = Date.now() + BACKUP_SNOOZE_MS;
         saveTracker();
         updateBackupNag(true);
-    });
+      });
 
-    // ---- loot as a spreadsheet ----
-    function csvCell(value) {
+      // ------------------------------------------------------------
+      // Spreadsheet export
+      // ------------------------------------------------------------
+      function csvCell(value) {
         let v = value === undefined || value === null ? '' : String(value);
-        // Stops a spreadsheet from reading text as a formula.
         if (typeof value === 'string' && /^[=+\-@\t\r]/.test(v)) v = "'" + v;
         return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    }
+      }
 
-    function buildLootCsv() {
-        const head = ['Source', 'Item', 'Quantity', 'Rarity', 'Odds (1 in)', 'Notes',
-            'Kills of source', 'Expected drops', 'Kills since last drop'];
+      function buildLootCsv() {
+        const head = [
+          'Source',
+          'Item',
+          'Quantity',
+          'Rarity',
+          'Odds (1 in)',
+          'Notes',
+          'Kills of source',
+          'Expected drops',
+          'Kills since last drop',
+        ];
         const rows = [];
         const add = (source, key, qty) => {
-            if (!(qty > 0)) return;
-            const e = entryFor(source, key);
-            const kills = source ? sourceKills(source) : 0;
-            const hasOdds = e && !e.typical && !e.note && e.rarity !== 'Always' && e.n >= 1;
-            const ld = tracker.lastDrop[source] && tracker.lastDrop[source][key];
-            rows.push([
-                source ? sourceName(source) : 'Earlier loot',
-                capital(displayName(key)),
-                qty,
-                e ? (e.typical ? e.rarity + ' (usually)' : e.rarity) : '',
-                hasOdds ? +e.n.toFixed(2) : '',
-                e && e.note ? e.note : '',
-                kills || '',
-                hasOdds && e.n >= 2 && kills > 0 ? +(kills / e.n).toFixed(2) : '',
-                ld !== undefined && kills ? Math.max(0, kills - ld) : ''
-            ]);
+          if (!(qty > 0)) return;
+          const e = entryFor(source, key);
+          const kills = source ? sourceKills(source) : 0;
+          const hasOdds = e && !e.typical && !e.note && e.rarity !== 'Always' && e.n >= 1;
+          const ld = tracker.lastDrop[source] && tracker.lastDrop[source][key];
+          rows.push([
+            source ? sourceName(source) : 'Earlier loot',
+            capital(displayName(key)),
+            qty,
+            e ? (e.typical ? e.rarity + ' (usually)' : e.rarity) : '',
+            hasOdds ? +e.n.toFixed(2) : '',
+            e && e.note ? e.note : '',
+            kills || '',
+            hasOdds && e.n >= 2 && kills > 0 ? +(kills / e.n).toFixed(2) : '',
+            ld !== undefined && kills ? Math.max(0, kills - ld) : '',
+          ]);
         };
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-            for (const [source, qty] of Object.entries(sources)) add(source, key, qty);
+          for (const [source, qty] of Object.entries(sources)) add(source, key, qty);
         }
         for (const [key, total] of Object.entries(tracker.lootItems)) {
-            let counted = 0;
-            for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
-            if (total > counted) add('', key, total - counted);
+          let counted = 0;
+          for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
+          if (total > counted) add('', key, total - counted);
         }
         rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[1]).localeCompare(String(b[1])));
-        // The BOM makes Excel read the file as UTF-8 (curly apostrophes, accents).
-        return { text: '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n', rows: rows.length };
-    }
-
-    $('export-csv').addEventListener('click', () => {
-        const csv = buildLootCsv();
-        if (!csv.rows) { setDataMessage('There is no loot to export yet.'); return; }
-        downloadFile('idlevale-loot-' + new Date().toISOString().slice(0, 10) + '.csv', csv.text, 'text/csv;charset=utf-8');
-        setDataMessage('Loot saved as a spreadsheet: ' + formatNumber(csv.rows) + ' rows.');
-    });
-
-    function readPickedFile(input, handler) {
-        const file = input.files && input.files[0];
-        input.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            try {
-                handler(JSON.parse(String(reader.result)));
-            } catch (e) {
-                setDataMessage('That file could not be read: ' + (e && e.message || e));
-            }
+        return {
+          text: '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n',
+          rows: rows.length,
         };
-        reader.onerror = () => setDataMessage('That file could not be read.');
-        reader.readAsText(file);
-    }
+      }
 
-    function importBackup(data) {
-        if (!data || data.app !== 'idlevale-kill-tracker' || !data.tracker || typeof data.tracker !== 'object') {
-            throw new Error('this is not a Loot Tracker backup.');
+      $('export-csv').addEventListener('click', () => {
+        const csv = buildLootCsv();
+        if (!csv.rows) {
+          setDataMessage('There is no loot to export yet.');
+          return;
         }
-        const items = Object.keys(data.tracker.lootItems || {}).length;
-        if (!confirm('Replace the tracker\'s current loot, kills and settings with this backup (' +
-            items + ' items, saved ' + String(data.exportedAt || '').slice(0, 10) + ')?')) return;
+        downloadFile(
+          'idlevale-loot-' + new Date().toISOString().slice(0, 10) + '.csv',
+          csv.text,
+          'text/csv;charset=utf-8',
+        );
+        setDataMessage('Loot saved as a spreadsheet: ' + formatNumber(csv.rows) + ' rows.');
+      });
 
-        for (const k of BACKUP_KEYS) {
-            const v = data.tracker[k];
-            if (v === undefined) continue;
-            const same = typeof v === typeof tracker[k] && Array.isArray(v) === Array.isArray(tracker[k]) && v !== null;
-            if (same) tracker[k] = v;
-        }
-        if (data.tracker.quiet === undefined) tracker.quiet = 0;
-        startQuiet(tracker);
-        tracker.cardBase = {};
-        // A backup from before dry streaks has no streak data to match its kill counts.
-        if (data.tracker.lastDrop === undefined) tracker.lastDrop = {};
-        if (data.tracker.lastRare === undefined) tracker.lastRare = {};
-        migrateKeys(tracker);
-        lootRev++;
-        saveTracker();
-        syncAlertButtons();
-        if (previous) render(previous);
-        renderLoot();
-        renderData();
-        setDataMessage('Backup restored.');
-    }
-
-    $('import-data').addEventListener('click', () => $('file-backup').click());
-    $('file-backup').addEventListener('change', () => readPickedFile($('file-backup'), importBackup));
-
-    // ---- rarity overrides ----
-    function addOverride(name, rarity, n) {
+      // ------------------------------------------------------------
+      // Rarity overrides
+      // ------------------------------------------------------------
+      function addOverride(name, rarity, n) {
         const key = canonKey(name);
         n = Number(n);
         if (!key || !['Common', 'Uncommon', 'Rare', 'Very rare'].includes(rarity) || !(n >= 1)) return false;
@@ -3668,20 +4440,23 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         lootRev++;
         saveTracker();
         return true;
-    }
+      }
 
-    $('note-edit').addEventListener('click', () => {
+      $('note-edit').addEventListener('click', () => {
         writing = !writing;
         renderNow();
         if (writing) $('note-in').focus();
-    });
-    $('log-open').addEventListener('click', () => { logOpen = !logOpen; renderNow(); });
-    $('goal-set').addEventListener('click', () => {
+      });
+      $('log-open').addEventListener('click', () => {
+        logOpen = !logOpen;
+        renderNow();
+      });
+      $('goal-set').addEventListener('click', () => {
         asking = !asking;
         renderNow();
         if (asking) $('goal-in').focus();
-    });
-    const startGoal = () => {
+      });
+      const startGoal = () => {
         const n = Math.round(Number($('goal-in').value));
         if (!noteFor || !(n >= 1)) return;
         tracker.killGoals[noteFor] = { from: lifeCount(noteFor), n };
@@ -3690,28 +4465,36 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         asking = false;
         saveTracker();
         renderNow();
-    };
-    $('goal-ok').addEventListener('click', startGoal);
-    $('goal-in').addEventListener('keydown', e => { if (e.key === 'Enter') startGoal(); });
-    $('goal-x').addEventListener('click', () => { delete tracker.killGoals[noteFor]; saveTracker(); renderNow(); });
-    $('note-in').addEventListener('input', () => {
+      };
+      $('goal-ok').addEventListener('click', startGoal);
+      $('goal-in').addEventListener('keydown', e => {
+        if (e.key === 'Enter') startGoal();
+      });
+      $('goal-x').addEventListener('click', () => {
+        delete tracker.killGoals[noteFor];
+        saveTracker();
+        renderNow();
+      });
+      $('note-in').addEventListener('input', () => {
         const text = $('note-in').value.trim();
         if (!noteFor) return;
-        if (text) tracker.notes[noteFor] = text; else delete tracker.notes[noteFor];
+        if (text) tracker.notes[noteFor] = text;
+        else delete tracker.notes[noteFor];
         saveTracker();
-    });
-    $('mute-add').addEventListener('click', () => {
-        const name = $('mute-name').value.trim(), key = aliasKey('', canonKey(name));
+      });
+      $('mute-add').addEventListener('click', () => {
+        const name = $('mute-name').value.trim(),
+          key = aliasKey('', canonKey(name));
         if (!key) return;
         if (displayName(key) === key) tracker.lootNames[key] = name;
         $('mute-name').value = '';
         refreshClearables();
         mute(key, true);
-    });
-    $('ov-add').addEventListener('click', () => {
+      });
+      $('ov-add').addEventListener('click', () => {
         if (!addOverride($('ov-name').value, $('ov-tier').value, $('ov-n').value)) {
-            setDataMessage('Enter an item name and "1 in" odds of 1 or more.');
-            return;
+          setDataMessage('Enter an item name and "1 in" odds of 1 or more.');
+          return;
         }
         $('ov-name').value = '';
         $('ov-n').value = '';
@@ -3719,52 +4502,52 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         setDataMessage('');
         renderData();
         renderLoot();
-    });
+      });
 
-    // --------------------------------------------------
-    // RESET ALL (header buttons)
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Reset buttons
+      // ------------------------------------------------------------
 
-    // One undo slot for the two header buttons, open for a few seconds.
-    let allUndo = null;   // { text, until, undo() }
+      let allUndo = null; // { text, until, undo() }
 
-    function renderAllUndo() {
+      function renderAllUndo() {
         if (!shadow || !$('reset-bar')) return;
         if (allUndo && Date.now() > allUndo.until) allUndo = null;
         $('reset-bar').classList.toggle('hidden', !allUndo);
         if (allUndo) $('reset-bar-text').textContent = allUndo.text;
-    }
+      }
 
-    function afterResetAll() {
+      function afterResetAll() {
         lootRev++;
         saveTracker();
         if (previous) render(previous);
         renderNow();
         renderLoot();
         renderAllUndo();
-    }
+      }
 
-    // Every monster's session kill count (and the chest and clue counts) back to
-    // 0. The finished session is saved to the history first. Loot is NOT touched.
-    function resetAllKillCount() {
+      // Every monster's session kill count (and the chest and clue counts) back to 0.
+      function resetAllKillCount() {
         for (const k in awayKills) delete awayKills[k];
         const snap = {
-            sessionKills: tracker.sessionKills,
-            monsterKills: Object.assign({}, tracker.monsterKills),
-            raidSession: Object.assign({}, tracker.raidSession),
-            cardBase: Object.assign({}, tracker.cardBase),
-            sessionChests: tracker.sessionChests,
-            sessionClues: tracker.sessionClues,
-            sessionStarted: tracker.sessionStarted,
-            chestStarted: tracker.chestStarted,
-            clueStarted: tracker.clueStarted,
-            lastChestTime: tracker.lastChestTime,
-            lastClueTime: tracker.lastClueTime,
-            history: tracker.history.slice(),
-            supplies: tracker.supplies,
-            suppliesOpen: tracker.suppliesOpen
+          sessionKills: tracker.sessionKills,
+          monsterKills: Object.assign({}, tracker.monsterKills),
+          raidSession: Object.assign({}, tracker.raidSession),
+          cardBase: Object.assign({}, tracker.cardBase),
+          sessionChests: tracker.sessionChests,
+          sessionClues: tracker.sessionClues,
+          sessionStarted: tracker.sessionStarted,
+          chestStarted: tracker.chestStarted,
+          clueStarted: tracker.clueStarted,
+          lastChestTime: tracker.lastChestTime,
+          lastClueTime: tracker.lastClueTime,
+          history: tracker.history.slice(),
+          supplies: tracker.supplies,
+          suppliesOpen: tracker.suppliesOpen,
         };
-        const clocksBack = restartClocks([...new Set([...Object.keys(tracker.supplies), ...Object.keys(tracker.suppliesClock)])]);
+        const clocksBack = restartClocks([
+          ...new Set([...Object.keys(tracker.supplies), ...Object.keys(tracker.suppliesClock)]),
+        ]);
         tracker.supplies = {};
         tracker.suppliesOpen = {};
 
@@ -3783,74 +4566,70 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         tracker.lastChestTime = 0;
         tracker.lastClueTime = 0;
 
-        // lootMessageCounts is intentionally kept: the old chat lines are
-        // still on screen and must not be recounted after a reset.
         previous = readGameData();
 
         allUndo = {
-            text: 'Kill counts reset.', until: Date.now() + 8000,
-            undo() {
-                // Kills made since the reset are added back on top of the old counts.
-                tracker.sessionKills += snap.sessionKills;
-                for (const [m, c] of Object.entries(snap.monsterKills)) {
-                    tracker.monsterKills[m] = (tracker.monsterKills[m] || 0) + c;
-                }
-                for (const [m, c] of Object.entries(snap.raidSession)) {
-                    tracker.raidSession[m] = (tracker.raidSession[m] || 0) + c;
-                }
-                tracker.cardBase = snap.cardBase;
-                tracker.sessionChests += snap.sessionChests;
-                tracker.sessionClues += snap.sessionClues;
-                tracker.sessionStarted = snap.sessionStarted;
-                tracker.chestStarted = snap.chestStarted;
-                tracker.clueStarted = snap.clueStarted;
-                tracker.lastChestTime = Math.max(tracker.lastChestTime, snap.lastChestTime);
-                tracker.lastClueTime = Math.max(tracker.lastClueTime, snap.lastClueTime);
-                tracker.history = snap.history;
-                clocksBack();
-                for (const k in snap.supplies) tracker.supplies[k] = addUp(snap.supplies[k], tracker.supplies[k]);
-                tracker.suppliesOpen = addUp(snap.suppliesOpen, tracker.suppliesOpen);
+          text: 'Kill counts reset.',
+          until: Date.now() + 8000,
+          undo() {
+            tracker.sessionKills += snap.sessionKills;
+            for (const [m, c] of Object.entries(snap.monsterKills)) {
+              tracker.monsterKills[m] = (tracker.monsterKills[m] || 0) + c;
             }
+            for (const [m, c] of Object.entries(snap.raidSession)) {
+              tracker.raidSession[m] = (tracker.raidSession[m] || 0) + c;
+            }
+            tracker.cardBase = snap.cardBase;
+            tracker.sessionChests += snap.sessionChests;
+            tracker.sessionClues += snap.sessionClues;
+            tracker.sessionStarted = snap.sessionStarted;
+            tracker.chestStarted = snap.chestStarted;
+            tracker.clueStarted = snap.clueStarted;
+            tracker.lastChestTime = Math.max(tracker.lastChestTime, snap.lastChestTime);
+            tracker.lastClueTime = Math.max(tracker.lastClueTime, snap.lastClueTime);
+            tracker.history = snap.history;
+            clocksBack();
+            for (const k in snap.supplies) tracker.supplies[k] = addUp(snap.supplies[k], tracker.supplies[k]);
+            tracker.suppliesOpen = addUp(snap.suppliesOpen, tracker.suppliesOpen);
+          },
         };
         afterResetAll();
-    }
+      }
 
-    // Every kills/hour clock (monsters, chests, clues) restarts from now. The
-    // monster you were killing stays on the Overview card, at 0.0.
-    function resetAllKillsPerHour() {
+      // Every kills/hour clock (monsters, chests, clues) restarts from now.
+      function resetAllKillsPerHour() {
         const before = JSON.parse(JSON.stringify(tracker.activity));
         for (const [key, a] of Object.entries(tracker.activity)) {
-            tracker.activity[key] = isRaidKey(key)
-                ? Object.assign(caveFresh(a.last), { start: a.start || 0 })
-                : key === CAVE_KEY
-                    ? caveFresh(a.last)
-                    : { ms: 0, runs: 1, kills: 1, last: a.last, prev: 0 };
+          tracker.activity[key] = isRaidKey(key)
+            ? Object.assign(caveFresh(a.last), { start: a.start || 0 })
+            : key === CAVE_KEY
+              ? caveFresh(a.last)
+              : { ms: 0, runs: 1, kills: 1, last: a.last, prev: 0 };
         }
         allUndo = {
-            text: 'Kills/hour restarted.', until: Date.now() + 8000,
-            undo() { tracker.activity = before; }
+          text: 'Kills/hour restarted.',
+          until: Date.now() + 8000,
+          undo() {
+            tracker.activity = before;
+          },
         };
         afterResetAll();
-    }
+      }
 
-    $('reset-all-kills').addEventListener('click', resetAllKillCount);
-    $('reset-all-rates').addEventListener('click', resetAllKillsPerHour);
-    $('reset-bar-undo').addEventListener('click', () => {
+      $('reset-all-kills').addEventListener('click', resetAllKillCount);
+      $('reset-all-rates').addEventListener('click', resetAllKillsPerHour);
+      $('reset-bar-undo').addEventListener('click', () => {
         if (!allUndo) return;
         allUndo.undo();
         allUndo = null;
         afterResetAll();
-    });
+      });
 
-    // --------------------------------------------------
-    // SEARCH AND SORT
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Search and sort
+      // ------------------------------------------------------------
 
-    // Every text box a person can type in gets a ✕ that clears the whole thing; it
-    // only shows while the box has something in it. Any new typing field in the
-    // panel's markup is picked up by the scan below. A field made later (in code)
-    // should be passed to makeClearable() once.
-    function makeClearable(input) {
+      function makeClearable(input) {
         if (!input || input.parentNode.classList.contains('clr-wrap')) return;
         const wrap = document.createElement('span');
         wrap.className = 'clr-wrap' + (input.classList.contains('field') ? ' is-field' : '');
@@ -3868,77 +4647,78 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         input.addEventListener('input', sync);
         input.addEventListener('change', sync);
         btn.addEventListener('click', () => {
-            input.value = '';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            sync();
-            input.focus();
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          sync();
+          input.focus();
         });
         sync();
-    }
-    function refreshClearables() {
-        shadow.querySelectorAll('input').forEach(i => { if (i._syncClear) i._syncClear(); });
-    }
-    shadow.querySelectorAll('input[type=text], input[type=number], input[type=search], input:not([type])')
+      }
+
+      function refreshClearables() {
+        shadow.querySelectorAll('input').forEach(i => {
+          if (i._syncClear) i._syncClear();
+        });
+      }
+
+      shadow
+        .querySelectorAll('input[type=text], input[type=number], input[type=search], input:not([type])')
         .forEach(makeClearable);
-    makeClearable($('note-in'));
+      makeClearable($('note-in'));
 
-    $('search').value = tracker.monsterSearch;
-    $('sort').value = tracker.monsterSort;
-    $('loot-search').value = tracker.lootSearch;
-    $('loot-sort').value = tracker.lootSort;
-    refreshClearables();
+      $('search').value = tracker.monsterSearch;
+      $('sort').value = tracker.monsterSort;
+      $('loot-search').value = tracker.lootSearch;
+      $('loot-sort').value = tracker.lootSort;
+      refreshClearables();
 
-    $('search').addEventListener('input', () => {
+      $('search').addEventListener('input', () => {
         tracker.monsterSearch = $('search').value.slice(0, 80);
         saveTracker();
         renderMonsters(previous);
-    });
-    $('sort').addEventListener('change', () => {
+      });
+      $('sort').addEventListener('change', () => {
         tracker.monsterSort = $('sort').value;
         saveTracker();
         renderMonsters(previous);
-    });
+      });
 
-    $('loot-search').addEventListener('input', () => {
+      $('loot-search').addEventListener('input', () => {
         tracker.lootSearch = $('loot-search').value.slice(0, 80);
         saveTracker();
         renderLoot();
-    });
-    $('loot-sort').addEventListener('change', () => {
+      });
+      $('loot-sort').addEventListener('change', () => {
         tracker.lootSort = $('loot-sort').value;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    // --------------------------------------------------
-    // CHEST VISIBILITY
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Chest visibility
+      // ------------------------------------------------------------
 
-    function updateChestVisibility() {
-        const showChests =
-            tracker.lastChestTime > 0 &&
-            Date.now() - tracker.lastChestTime < CHEST_DISPLAY_TIME;
+      function updateChestVisibility() {
+        const showChests = tracker.lastChestTime > 0 && Date.now() - tracker.lastChestTime < CHEST_DISPLAY_TIME;
 
         shadow.querySelectorAll('.chest').forEach(card => {
-            card.classList.toggle('hidden', !showChests);
+          card.classList.toggle('hidden', !showChests);
         });
-    }
+      }
 
-    function updateClueVisibility() {
-        const showClues =
-            tracker.lastClueTime > 0 &&
-            Date.now() - tracker.lastClueTime < CLUE_DISPLAY_TIME;
+      function updateClueVisibility() {
+        const showClues = tracker.lastClueTime > 0 && Date.now() - tracker.lastClueTime < CLUE_DISPLAY_TIME;
 
         shadow.querySelectorAll('.clue').forEach(card => {
-            card.classList.toggle('hidden', !showClues);
+          card.classList.toggle('hidden', !showClues);
         });
-    }
+      }
 
-    // --------------------------------------------------
-    // DASHBOARD RENDERING
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Dashboard rendering
+      // ------------------------------------------------------------
 
-    function render(data) {
+      function render(data) {
         if (!data || !shadow) return;
 
         renderNow();
@@ -3952,254 +4732,262 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         updateClueVisibility();
 
         if (tracker.activeView === 'monsters') {
-            renderMonsters(data);
+          renderMonsters(data);
         }
 
         if (tracker.activeView === 'loot') {
-            renderLoot();
+          renderLoot();
         }
-    }
+      }
 
-    // --------------------------------------------------
-    // MONSTER STATISTICS
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Monster statistics
+      // ------------------------------------------------------------
 
-    function renderMonsters(data) {
+      function renderMonsters(data) {
         if (!data || !shadow) return;
 
         const search = $('search').value.toLowerCase();
         const sort = $('sort').value;
 
-        let entries = Object.entries(data.monsters)
-            .filter(([name, count]) =>
-                count > 0 && (name.toLowerCase().includes(search) ||
-                    sourceName(name).toLowerCase().includes(search))
-            );
+        let entries = Object.entries(data.monsters).filter(
+          ([name, count]) =>
+            count > 0 && (name.toLowerCase().includes(search) || sourceName(name).toLowerCase().includes(search)),
+        );
 
         entries.sort((a, b) => {
-            if (sort === 'name') {
-                return a[0].localeCompare(b[0]);
-            }
+          if (sort === 'name') {
+            return a[0].localeCompare(b[0]);
+          }
 
-            if (sort === 'session') {
-                return (tracker.monsterKills[b[0]] || 0) -
-                       (tracker.monsterKills[a[0]] || 0);
-            }
+          if (sort === 'session') {
+            return (tracker.monsterKills[b[0]] || 0) - (tracker.monsterKills[a[0]] || 0);
+          }
 
-            return b[1] - a[1];
+          return b[1] - a[1];
         });
 
         $('list').innerHTML = '';
 
         for (const [name, count] of entries) {
-            const row = document.createElement('div');
-            row.className = 'monster';
+          const row = document.createElement('div');
+          row.className = 'monster';
 
-            const label = document.createElement('span');
-            label.textContent = sourceName(name);
+          const label = document.createElement('span');
+          label.textContent = sourceName(name);
 
-            const lifetime = document.createElement('span');
-            lifetime.textContent = formatNumber(count + aheadOf(name));
+          const lifetime = document.createElement('span');
+          lifetime.textContent = formatNumber(count + aheadOf(name));
 
-            const session = document.createElement('span');
-            session.textContent = formatNumber((tracker.monsterKills[name] || 0) + aheadOf(name));
+          const session = document.createElement('span');
+          session.textContent = formatNumber((tracker.monsterKills[name] || 0) + aheadOf(name));
 
-            row.append(label, lifetime, session);
-            $('list').appendChild(row);
+          row.append(label, lifetime, session);
+          $('list').appendChild(row);
         }
 
         if (!entries.length) {
-            const empty = document.createElement('div');
-            empty.className = 'muted';
-            empty.style.padding = '15px';
-            empty.textContent = 'No monsters found.';
-            $('list').appendChild(empty);
+          const empty = document.createElement('div');
+          empty.className = 'muted';
+          empty.style.padding = '15px';
+          empty.textContent = 'No monsters found.';
+          $('list').appendChild(empty);
         }
-    }
+      }
 
-    // --------------------------------------------------
-    // ITEM ICONS
-    // --------------------------------------------------
-    //
-    // IdleVale serves each item picture as a plain file: /icons/<item_id>.png,
-    // on the same origin as the game (the same files its own Bank screen shows).
-    // To avoid asking for them again and again:
-    //   1. every picture is fetched at most ONCE, then kept in IndexedDB;
-    //   2. later page loads read it from there, with no network request at all;
-    //   3. a picture that does not exist is remembered for 7 days, not retried;
-    //   4. only items inside expanded boxes are loaded, 3 at a time.
-    // Nothing is sent to the game: these are static image GETs, nothing else.
+      // ------------------------------------------------------------
+      // Item icons
+      // ------------------------------------------------------------
 
-    const ICON_BASE = location.origin + '/icons/';
-    const ICON_RETRY_MS = 7 * 24 * 3600 * 1000;
-    const ICON_PARALLEL = 3;
+      const ICON_BASE = location.origin + '/icons/';
+      const ICON_RETRY_MS = 7 * 24 * 3600 * 1000;
+      const ICON_PARALLEL = 3;
 
-    const iconUrls = new Map();      // item id -> object URL | direct URL | null (missing)
-    const iconPending = new Map();   // item id -> Promise
-    const iconByKey = new Map();     // item key -> url | null
-    const iconKeyPending = new Map();
-    let iconDb = null;
-    let iconActive = 0;
-    const iconWaiters = [];
+      const iconUrls = new Map();
+      const iconPending = new Map();
+      const iconByKey = new Map(); // Item key -> url | null
+      const iconKeyPending = new Map();
+      let iconDb = null;
+      let iconActive = 0;
+      const iconWaiters = [];
 
-    function openIconDb() {
+      function openIconDb() {
         if (!iconDb) {
-            iconDb = new Promise(resolve => {
-                try {
-                    const req = indexedDB.open('idlevale-kill-tracker-icons', 1);
-                    req.onupgradeneeded = () => req.result.createObjectStore('icons', { keyPath: 'id' });
-                    req.onsuccess = () => resolve(req.result);
-                    req.onerror = req.onblocked = () => resolve(null);
-                } catch (e) { resolve(null); }
-            });
+          iconDb = new Promise(resolve => {
+            try {
+              const req = indexedDB.open('idlevale-kill-tracker-icons', 1);
+              req.onupgradeneeded = () => req.result.createObjectStore('icons', { keyPath: 'id' });
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = req.onblocked = () => resolve(null);
+            } catch (e) {
+              resolve(null);
+            }
+          });
         }
         return iconDb;
-    }
+      }
 
-    async function idbGet(id) {
+      async function idbGet(id) {
         const db = await openIconDb();
         if (!db) return null;
         return new Promise(resolve => {
-            try {
-                const r = db.transaction('icons').objectStore('icons').get(id);
-                r.onsuccess = () => resolve(r.result || null);
-                r.onerror = () => resolve(null);
-            } catch (e) { resolve(null); }
+          try {
+            const r = db.transaction('icons').objectStore('icons').get(id);
+            r.onsuccess = () => resolve(r.result || null);
+            r.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
         });
-    }
+      }
 
-    async function idbPut(record) {
+      async function idbPut(record) {
         const db = await openIconDb();
         if (!db) return;
-        try { db.transaction('icons', 'readwrite').objectStore('icons').put(record); } catch (e) {}
-    }
+        try {
+          db.transaction('icons', 'readwrite').objectStore('icons').put(record);
+        } catch (e) {}
+      }
 
-    // The game draws every pet in its Collection log, on the Pets tab, as a small picture
-    // inside the page (data:image/png, 64 x 64). They are taken over while that tab is open
-    // and kept with the other pictures, so this needs no request to the server at all.
-    // Pets you don't have are there too, dimmed by the page. Should the game put a
-    // dark shape there instead, it is left alone. A pet you have is always taken.
-    const petPics = new Map(), petSeen = new Map();     // item key -> picture, pet id -> picture last looked at
-    const PET_ROW = '#pet:';
-    let petRev = 0;
-    const petKey = id => aliasKey('', canonKey(idToName(id)));
+      const petPics = new Map(),
+        petSeen = new Map();
+      const PET_ROW = '#pet:';
+      let petRev = 0;
+      const petKey = id => aliasKey('', canonKey(idToName(id)));
 
-    function isPicture(img) {
+      function isPicture(img) {
         const c = document.createElement('canvas');
         c.width = c.height = 32;
         const x = c.getContext('2d', { willReadFrequently: true });
         x.drawImage(img, 0, 0, 32, 32);
         const d = x.getImageData(0, 0, 32, 32).data;
-        let seen = 0, good = 0;
+        let seen = 0,
+          good = 0;
         for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] < 128) continue;
-            seen++;
-            if (Math.max(d[i], d[i + 1], d[i + 2]) > 90) good++;
+          if (d[i + 3] < 128) continue;
+          seen++;
+          if (Math.max(d[i], d[i + 1], d[i + 2]) > 90) good++;
         }
         return seen > 0 && good > seen / 20;
-    }
+      }
 
-    function readPetPics() {
+      function readPetPics() {
         const grid = document.querySelector('.petv');
         if (!grid) return;
         for (const slot of grid.querySelectorAll('[data-act="petsel"][data-v]')) {
-            const id = slot.dataset.v, img = slot.querySelector('img.ii');
-            if (!img || !img.complete || !img.naturalWidth || !/^data:image\/png/.test(img.src) || petSeen.get(id) === img.src) continue;
-            const url = img.src;
-            try { if (url.length > 60000 || !(slot.querySelector('.bq') || isPicture(img))) continue; } catch (e) { continue; }
-            petSeen.set(id, url);
-            petPics.set(petKey(id), url);
-            petRev++;
-            idbPut({ id: PET_ROW + id, url, at: Date.now() });
+          const id = slot.dataset.v,
+            img = slot.querySelector('img.ii');
+          if (
+            !img ||
+            !img.complete ||
+            !img.naturalWidth ||
+            !/^data:image\/png/.test(img.src) ||
+            petSeen.get(id) === img.src
+          )
+            continue;
+          const url = img.src;
+          try {
+            if (url.length > 60000 || !(slot.querySelector('.bq') || isPicture(img))) continue;
+          } catch (e) {
+            continue;
+          }
+          petSeen.set(id, url);
+          petPics.set(petKey(id), url);
+          petRev++;
+          idbPut({ id: PET_ROW + id, url, at: Date.now() });
         }
-    }
+      }
 
-    openIconDb().then(db => {
-        if (!db) return;
-        const req = db.transaction('icons').objectStore('icons').getAll(IDBKeyRange.bound(PET_ROW, PET_ROW + '\uffff'));
-        req.onsuccess = () => {
+      openIconDb()
+        .then(db => {
+          if (!db) return;
+          const req = db
+            .transaction('icons')
+            .objectStore('icons')
+            .getAll(IDBKeyRange.bound(PET_ROW, PET_ROW + '\uffff'));
+          req.onsuccess = () => {
             for (const r of req.result) {
-                const id = r.id.slice(PET_ROW.length);
-                if (petSeen.has(id) || typeof r.url !== 'string') continue;
-                petSeen.set(id, r.url);
-                petPics.set(petKey(id), r.url);
-                petRev++;
+              const id = r.id.slice(PET_ROW.length);
+              if (petSeen.has(id) || typeof r.url !== 'string') continue;
+              petSeen.set(id, r.url);
+              petPics.set(petKey(id), r.url);
+              petRev++;
             }
-        };
-    }).catch(() => {});
+          };
+        })
+        .catch(() => {});
 
-    function iconSlot() {
+      function iconSlot() {
         return new Promise(resolve => {
-            if (iconActive < ICON_PARALLEL) { iconActive++; resolve(); }
-            else iconWaiters.push(resolve);
+          if (iconActive < ICON_PARALLEL) {
+            iconActive++;
+            resolve();
+          } else iconWaiters.push(resolve);
         });
-    }
+      }
 
-    function iconRelease() {
+      function iconRelease() {
         const next = iconWaiters.shift();
-        if (next) next(); else iconActive--;
-    }
+        if (next) next();
+        else iconActive--;
+      }
 
-    function loadIcon(id) {
+      function loadIcon(id) {
         if (iconUrls.has(id)) return Promise.resolve(iconUrls.get(id));
         if (iconPending.has(id)) return iconPending.get(id);
 
-        const remember = url => { iconUrls.set(id, url); return url; };
+        const remember = url => {
+          iconUrls.set(id, url);
+          return url;
+        };
 
         const p = (async () => {
-            const rec = await idbGet(id);
-            if (rec && rec.blob) return remember(URL.createObjectURL(rec.blob));
-            if (rec && !rec.blob && Date.now() - rec.at < ICON_RETRY_MS) return remember(null);
+          const rec = await idbGet(id);
+          if (rec && rec.blob) return remember(URL.createObjectURL(rec.blob));
+          if (rec && !rec.blob && Date.now() - rec.at < ICON_RETRY_MS) return remember(null);
 
-            await iconSlot();
-            try {
-                const res = await fetch(ICON_BASE + encodeURIComponent(id) + '.png', {
-                    credentials: 'same-origin',
-                    cache: 'force-cache'
-                });
-                const type = res.headers.get('content-type') || '';
-                if (res.ok && /^image\//i.test(type)) {
-                    const blob = await res.blob();
-                    idbPut({ id, blob, at: Date.now() });
-                    return remember(URL.createObjectURL(blob));
-                }
-                idbPut({ id, blob: null, at: Date.now() });
-                return remember(null);
-            } catch (e) {
-                // Offline or blocked: let the <img> try the file itself, and
-                // remember nothing on disk.
-                return remember(ICON_BASE + encodeURIComponent(id) + '.png');
-            } finally {
-                iconRelease();
+          await iconSlot();
+          try {
+            const res = await fetch(ICON_BASE + encodeURIComponent(id) + '.png', {
+              credentials: 'same-origin',
+              cache: 'force-cache',
+            });
+            const type = res.headers.get('content-type') || '';
+            if (res.ok && /^image\//i.test(type)) {
+              const blob = await res.blob();
+              idbPut({ id, blob, at: Date.now() });
+              return remember(URL.createObjectURL(blob));
             }
+            idbPut({ id, blob: null, at: Date.now() });
+            return remember(null);
+          } catch (e) {
+            return remember(ICON_BASE + encodeURIComponent(id) + '.png');
+          } finally {
+            iconRelease();
+          }
         })().finally(() => iconPending.delete(id));
 
         iconPending.set(id, p);
         return p;
-    }
+      }
 
-    // Possible file names for an item. The save's own id is exact; otherwise
-    // it is guessed from the name ("Chieftain’s war horn" -> chieftains_war_horn,
-    // "Iron medium helm" -> iron_med_helm).
-    // The game's own ids for items that the Wiki spells differently
-    // (mystic_top for "Starweave robe top"), found from the alias table.
-    const ALIAS_IDS = new Map();
-    for (const map of Object.values(ID_ALIASES)) {
+      // Possible file names for an item.
+      const ALIAS_IDS = new Map();
+      for (const map of Object.values(ID_ALIASES)) {
         for (const [id, wikiName] of Object.entries(map)) {
-            ALIAS_IDS.set(canonKey(id), id);
-            // Loot read from the chat has only the name; its icon is the game's id.
-            if (!ALIAS_IDS.has(canonKey(wikiName))) ALIAS_IDS.set(canonKey(wikiName), id);
+          ALIAS_IDS.set(canonKey(id), id);
+          if (!ALIAS_IDS.has(canonKey(wikiName))) ALIAS_IDS.set(canonKey(wikiName), id);
         }
-    }
+      }
 
-    function iconCandidates(key) {
-        const slug = name => String(name || '').toLowerCase()
+      function iconCandidates(key) {
+        const slug = name =>
+          String(name || '')
+            .toLowerCase()
             .replace(/[’']/g, '')
             .replace(/[^a-z0-9]+/g, '_')
             .replace(/^_+|_+$/g, '');
 
-        // The game's own id first, then the name it was recorded under, then the
-        // Wiki's spelling. Loot recorded before ids were kept has only the name.
         const list = [];
         if (tracker.lootIds[key]) list.push(tracker.lootIds[key]);
         if (ALIAS_IDS.has(key)) list.push(ALIAS_IDS.get(key));
@@ -4207,110 +4995,135 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         list.push(slug(displayName(key)));
 
         for (const id of [...list]) {
-            if (id) list.push(id.replace(/(^|_)medium(_|$)/, '$1med$2'));
+          if (id) list.push(id.replace(/(^|_)medium(_|$)/, '$1med$2'));
         }
         return [...new Set(list.filter(Boolean))];
-    }
+      }
 
-    function resolveIcon(key) {
+      function resolveIcon(key) {
         if (iconByKey.has(key)) return Promise.resolve(iconByKey.get(key));
         if (iconKeyPending.has(key)) return iconKeyPending.get(key);
 
         const p = (async () => {
-            let url = null;
-            for (const id of iconCandidates(key)) {
-                url = await loadIcon(id);
-                if (url) break;
-            }
-            iconByKey.set(key, url);
-            return url;
+          let url = null;
+          for (const id of iconCandidates(key)) {
+            url = await loadIcon(id);
+            if (url) break;
+          }
+          iconByKey.set(key, url);
+          return url;
         })().finally(() => iconKeyPending.delete(key));
 
         iconKeyPending.set(key, p);
         return p;
-    }
+      }
 
-    // --------------------------------------------------
-    // LOOT BOXES (one per monster, RuneLite style)
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Loot boxes
+      // ------------------------------------------------------------
 
-    let lootRev = 0;          // bumped whenever loot data or loot settings change
-    let lootSig = '';
-    let lastTileQty = new Map();
+      let lootRev = 0;
+      let lootSig = '';
+      let lastTileQty = new Map();
 
-    function sourceName(source) {
+      function sourceName(source) {
         if (source === '#chest') return 'Chests';
         if (source === '#casket') return 'Older clue caskets';
         if (source.startsWith('#casket:')) {
-            const tier = source.slice(8);
-            return tier.charAt(0).toUpperCase() + tier.slice(1) + ' clue caskets';
+          const tier = source.slice(8);
+          return tier.charAt(0).toUpperCase() + tier.slice(1) + ' clue caskets';
         }
         if (!source) return 'Earlier loot';
         // The save keeps outfit tokens under "outfit:lumberjack".
         const outfit = source.match(/^outfit:(.+)/i);
-        if (outfit) return idToName(outfit[1]).replace(/ ?outfit$/i, '').replace(/(^|\s)\S/g, c => c.toUpperCase()) + ' Outfit';
+        if (outfit)
+          return (
+            idToName(outfit[1])
+              .replace(/ ?outfit$/i, '')
+              .replace(/(^|\s)\S/g, c => c.toUpperCase()) + ' Outfit'
+          );
         const nm = MONSTER_NAMES[source] || tableFor(source)?.name || idToName(source);
         return nm.charAt(0).toUpperCase() + nm.slice(1);
-    }
+      }
 
-    function sourceKills(source) {
-        return source ? (tracker.lootKills[source] || 0) : 0;
-    }
+      function sourceKills(source) {
+        return source ? tracker.lootKills[source] || 0 : 0;
+      }
 
-    // The odds this item has in this source's own table.
-    function entryFor(source, key) {
+      // The odds this item has in this source's own table.
+      function entryFor(source, key) {
         if (BARROWS_GOLD_KEYS.has(key)) return { rarity: 'Gold', n: key === 'brothersgloves' ? 100 : 129 };
         return sourceEntry(source, key) || typicalEntry(aliasKey(source, key));
-    }
+      }
 
-    function glowClassFor(entry) {
+      function glowClassFor(entry) {
         if (!entry || tracker.lootGlow === 'Off') return '';
         if (entry.rarity === 'Gold') return 'g-g';
         const limit = { Uncommon: 2, Rare: 1, 'Very rare': 0 }[tracker.lootGlow];
         if ((RARITY_RANK[entry.rarity] ?? 99) > limit) return '';
         const cls = { 'Very rare': 'g-v', Rare: 'g-r', Uncommon: 'g-u' }[entry.rarity] || '';
         return cls && entry.n >= 1000 ? 'g-x ' + cls : cls;
-    }
+      }
 
-    // OSRS-style stack colours: yellow below 100K, white to 10M, green above.
-    function fmtQty(n) {
+      // Stack colors: yellow below 100K, white below 10M, green above.
+      function fmtQty(n) {
         if (n >= 1e7) return { text: Math.floor(n / 1e6) + 'M', cls: 'q3' };
         if (n >= 1e5) return { text: Math.floor(n / 1e3) + 'K', cls: 'q2' };
         return { text: String(n), cls: 'q1' };
-    }
+      }
 
-    function tileTitle(key, qty, entry, source) {
+      function tileTitle(key, qty, entry, source) {
         let odds = '';
         if (entry) {
-            odds = entry.note ? ' · ' + entry.note
-                : entry.typical ? ' · usually ' + entry.rarity
-                : entry.rarity === 'Always' ? ' · always'
-                : entry.rarity === 'Gold' ? ' · 1/' + fmtOdds(entry.n) + ' Barrows (Gold)'
-                : ' · 1/' + fmtOdds(entry.n) + ' ' + entry.rarity;
+          odds = entry.note
+            ? ' · ' + entry.note
+            : entry.typical
+              ? ' · usually ' + entry.rarity
+              : entry.rarity === 'Always'
+                ? ' · always'
+                : entry.rarity === 'Gold'
+                  ? ' · 1/' + fmtOdds(entry.n) + ' Barrows (Gold)'
+                  : ' · 1/' + fmtOdds(entry.n) + ' ' + entry.rarity;
         }
         let luck = '';
         const kills = sourceKills(source);
         if (entry && !entry.typical && entry.rarity !== 'Always' && entry.n >= 2 && kills > 0) {
-            const expected = kills / entry.n;
-            luck = '\nExpected ~' + +expected.toFixed(expected < 10 ? 2 : 1) +
-                ' in ' + formatNumber(kills) + ' kills · ' + fmtChance(chanceByNow(entry.n, kills)) +
-                ' chance of at least one by now';
+          const expected = kills / entry.n;
+          luck =
+            '\nExpected ~' +
+            +expected.toFixed(expected < 10 ? 2 : 1) +
+            ' in ' +
+            formatNumber(kills) +
+            ' kills · ' +
+            fmtChance(chanceByNow(entry.n, kills)) +
+            ' chance of at least one by now';
         }
         let streak = '';
         const ld = tracker.lastDrop[source] && tracker.lastDrop[source][key];
-        if (ld !== undefined && entry && !entry.typical) streak = '\nLast dropped ' + killsText(Math.max(0, kills - ld));
-        const name = displayName(key), nth = (tracker.firstKill[source] || {})[key];
+        if (ld !== undefined && entry && !entry.typical)
+          streak = '\nLast dropped ' + killsText(Math.max(0, kills - ld));
+        const name = displayName(key),
+          nth = (tracker.firstKill[source] || {})[key];
         if (nth) streak += '\n' + capital(nthText(source, nth));
-        return name.charAt(0).toUpperCase() + name.slice(1) +
-            '\n' + formatNumber(qty) + ' from ' + sourceName(source) + odds + luck + streak;
-    }
+        return (
+          name.charAt(0).toUpperCase() +
+          name.slice(1) +
+          '\n' +
+          formatNumber(qty) +
+          ' from ' +
+          sourceName(source) +
+          odds +
+          luck +
+          streak
+        );
+      }
 
-    function initials(name) {
+      function initials(name) {
         const words = String(name).trim().split(/\s+/);
         return ((words[0] || '').charAt(0) + (words[1] || words[0] || '').charAt(words[1] ? 0 : 1)).toUpperCase();
-    }
+      }
 
-    function makeTile(key, qty, entry, source) {
+      function makeTile(key, qty, entry, source) {
         const tile = document.createElement('div');
         tile.className = 'tile ' + glowClassFor(entry);
         tile.title = tileTitle(key, qty, entry, source);
@@ -4338,23 +5151,32 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
 
         if (tracker.lootIcons && (source === 'pets' || PETS.has(key))) img.src = petPics.get(key) || PAW;
         else if (tracker.lootIcons) {
-            if (iconByKey.has(key)) {
-                if (iconByKey.get(key)) img.src = iconByKey.get(key);
-            } else {
-                resolveIcon(key).then(url => { if (url) img.src = url; });
-            }
+          if (iconByKey.has(key)) {
+            if (iconByKey.get(key)) img.src = iconByKey.get(key);
+          } else {
+            resolveIcon(key).then(url => {
+              if (url) img.src = url;
+            });
+          }
         }
 
         return tile;
-    }
+      }
 
-    function renderLootBoxes() {
+      function renderLootBoxes() {
         const search = $('loot-search').value.toLowerCase();
         const sort = $('loot-sort').value;
 
         const sig = [
-            lootRev, petRev, search, sort, tracker.lootGlow, tracker.lootIcons,
-            tracker.sessionKills, tracker.sessionChests, tracker.sessionClues
+          lootRev,
+          petRev,
+          search,
+          sort,
+          tracker.lootGlow,
+          tracker.lootIcons,
+          tracker.sessionKills,
+          tracker.sessionChests,
+          tracker.sessionClues,
         ].join('|');
         if (sig === lootSig) return;
         lootSig = sig;
@@ -4362,50 +5184,48 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         // Group everything received by where it dropped.
         const boxes = new Map();
         const add = (source, key, qty) => {
-            if (!(qty > 0)) return;
-            if (search && !displayName(key).toLowerCase().includes(search)) return;
+          if (!(qty > 0)) return;
+          if (search && !displayName(key).toLowerCase().includes(search)) return;
 
-            let box = boxes.get(source);
-            if (!box) boxes.set(source, box = { source, items: [], total: 0, rare: null });
+          let box = boxes.get(source);
+          if (!box) boxes.set(source, (box = { source, items: [], total: 0, rare: null }));
 
-            const entry = entryFor(source, key);
-            box.items.push({ key, qty, entry });
-            box.total += qty;
-            if (entry && (!box.rare || isRarer(entry, box.rare))) box.rare = entry;
+          const entry = entryFor(source, key);
+          box.items.push({ key, qty, entry });
+          box.total += qty;
+          if (entry && (!box.rare || isRarer(entry, box.rare))) box.rare = entry;
         };
 
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-            for (const [source, qty] of Object.entries(sources)) add(source, key, qty);
+          for (const [source, qty] of Object.entries(sources)) add(source, key, qty);
         }
-        // Loot recorded before sources were tracked.
         for (const [key, total] of Object.entries(tracker.lootItems)) {
-            let counted = 0;
-            for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
-            if (total > counted) add('', key, total - counted);
+          let counted = 0;
+          for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
+          if (total > counted) add('', key, total - counted);
         }
 
         const rarityOrder = (a, b) => {
-            const ra = a.entry ? RARITY_RANK[a.entry.rarity] : 99;
-            const rb = b.entry ? RARITY_RANK[b.entry.rarity] : 99;
-            return ra - rb || (b.entry ? b.entry.n : 0) - (a.entry ? a.entry.n : 0);
+          const ra = a.entry ? RARITY_RANK[a.entry.rarity] : 99;
+          const rb = b.entry ? RARITY_RANK[b.entry.rarity] : 99;
+          return ra - rb || (b.entry ? b.entry.n : 0) - (a.entry ? a.entry.n : 0);
         };
 
         const itemCompare = (a, b) => {
-            if (sort === 'name') return displayName(a.key).localeCompare(displayName(b.key));
-            if (sort === 'quantity') return b.qty - a.qty || rarityOrder(a, b);
-            return rarityOrder(a, b) || b.qty - a.qty
-                || displayName(a.key).localeCompare(displayName(b.key));
+          if (sort === 'name') return displayName(a.key).localeCompare(displayName(b.key));
+          if (sort === 'quantity') return b.qty - a.qty || rarityOrder(a, b);
+          return rarityOrder(a, b) || b.qty - a.qty || displayName(a.key).localeCompare(displayName(b.key));
         };
 
         const list = [...boxes.values()];
         list.sort((a, b) => {
-            if (!tracker.pinned[a.source] !== !tracker.pinned[b.source]) return tracker.pinned[a.source] ? -1 : 1;
-            if (sort === 'name') return sourceName(a.source).localeCompare(sourceName(b.source));
-            if (sort === 'quantity') return b.total - a.total;
-            if (sort === 'rarity') {
-                return rarityOrder({ entry: a.rare }, { entry: b.rare }) || b.total - a.total;
-            }
-            return (tracker.lootTimes[b.source] || 0) - (tracker.lootTimes[a.source] || 0);
+          if (!tracker.pinned[a.source] !== !tracker.pinned[b.source]) return tracker.pinned[a.source] ? -1 : 1;
+          if (sort === 'name') return sourceName(a.source).localeCompare(sourceName(b.source));
+          if (sort === 'quantity') return b.total - a.total;
+          if (sort === 'rarity') {
+            return rarityOrder({ entry: a.rare }, { entry: b.rare }) || b.total - a.total;
+          }
+          return (tracker.lootTimes[b.source] || 0) - (tracker.lootTimes[a.source] || 0);
         });
 
         const list$ = $('loot-list');
@@ -4415,166 +5235,167 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         const quantities = new Map();
 
         for (const box of list) {
-            box.items.sort(itemCompare);
-            // While searching, every box with a match is open (your folding is kept).
-            const collapsed = !search && !!tracker.lootCollapsed[box.source];
+          box.items.sort(itemCompare);
+          const collapsed = !search && !!tracker.lootCollapsed[box.source];
 
-            const el = document.createElement('div');
-            el.className = 'lb';
-            el.dataset.s = box.source;
+          const el = document.createElement('div');
+          el.className = 'lb';
+          el.dataset.s = box.source;
 
-            const head = document.createElement('div');
-            head.className = 'lbh';
+          const head = document.createElement('div');
+          head.className = 'lbh';
 
-            const caret = document.createElement('span');
-            caret.className = 'lbc';
-            caret.textContent = collapsed ? '▸' : '▾';
+          const caret = document.createElement('span');
+          caret.className = 'lbc';
+          caret.textContent = collapsed ? '▸' : '▾';
 
-            const name = document.createElement('span');
-            name.className = 'lbn';
-            name.textContent = sourceName(box.source);
+          const name = document.createElement('span');
+          name.className = 'lbn';
+          name.textContent = sourceName(box.source);
 
-            const kills = sourceKills(box.source);
-            const count = document.createElement('span');
-            count.className = 'lbk';
-            count.textContent = kills > 0 ? '× ' + formatNumber(kills) : '';
+          const kills = sourceKills(box.source);
+          const count = document.createElement('span');
+          count.className = 'lbk';
+          count.textContent = kills > 0 ? '× ' + formatNumber(kills) : '';
 
-            const stats = document.createElement('span');
-            stats.className = 'lbs';
-            stats.textContent = box.items.length + (box.items.length === 1 ? ' item' : ' items');
+          const stats = document.createElement('span');
+          stats.className = 'lbs';
+          stats.textContent = box.items.length + (box.items.length === 1 ? ' item' : ' items');
 
-            head.append(caret, name, count, stats);
+          head.append(caret, name, count, stats);
 
-            const color = box.rare && RARITY_COLORS[box.rare.rarity];
-            if (color) {
-                const pip = document.createElement('span');
-                pip.className = 'lbp';
-                pip.style.background = color;
-                pip.title = 'Rarest drop here: ' + box.rare.rarity;
-                head.appendChild(pip);
+          const color = box.rare && RARITY_COLORS[box.rare.rarity];
+          if (color) {
+            const pip = document.createElement('span');
+            pip.className = 'lbp';
+            pip.style.background = color;
+            pip.title = 'Rarest drop here: ' + box.rare.rarity;
+            head.appendChild(pip);
+          }
+
+          const pin = document.createElement('span'),
+            pinned = !!tracker.pinned[box.source];
+          pin.className = 'lbq' + (pinned ? ' on' : '');
+          pin.innerHTML = PIN;
+          pin.title = pinned ? 'Unpin' : 'Pin to the top';
+          head.appendChild(pin);
+          const share = document.createElement('span');
+          share.className = 'lbq share';
+          share.innerHTML = CAMERA;
+          share.title = 'Copy as a picture';
+          head.appendChild(share);
+
+          const clear = document.createElement('span');
+          clear.className = 'lbx';
+          clear.textContent = '✕';
+          clear.title = 'Clear this box';
+          head.appendChild(clear);
+
+          el.appendChild(head);
+
+          if (!collapsed) {
+            const meta = document.createElement('div');
+            meta.className = 'lbm';
+            meta.dataset.s = box.source;
+            meta.textContent = boxStatText(box.source);
+            el.appendChild(meta);
+
+            const grid = document.createElement('div');
+            grid.className = 'lbg';
+            for (const item of box.items) {
+              grid.appendChild(makeTile(item.key, item.qty, item.entry, box.source));
             }
+            el.appendChild(grid);
+          }
 
-            const pin = document.createElement('span'), pinned = !!tracker.pinned[box.source];
-            pin.className = 'lbq' + (pinned ? ' on' : '');
-            pin.innerHTML = PIN;
-            pin.title = pinned ? 'Unpin' : 'Pin to the top';
-            head.appendChild(pin);
-            const share = document.createElement('span');
-            share.className = 'lbq share';
-            share.innerHTML = CAMERA;
-            share.title = 'Copy as a picture';
-            head.appendChild(share);
-
-            const clear = document.createElement('span');
-            clear.className = 'lbx';
-            clear.textContent = '✕';
-            clear.title = 'Clear this box';
-            head.appendChild(clear);
-
-            el.appendChild(head);
-
-            if (!collapsed) {
-                const meta = document.createElement('div');
-                meta.className = 'lbm';
-                meta.dataset.s = box.source;
-                meta.textContent = boxStatText(box.source);
-                el.appendChild(meta);
-
-                const grid = document.createElement('div');
-                grid.className = 'lbg';
-                for (const item of box.items) {
-                    grid.appendChild(makeTile(item.key, item.qty, item.entry, box.source));
-                }
-                el.appendChild(grid);
-            }
-
-            for (const item of box.items) quantities.set(box.source + '|' + item.key, item.qty);
-            frag.appendChild(el);
+          for (const item of box.items) quantities.set(box.source + '|' + item.key, item.qty);
+          frag.appendChild(el);
         }
 
         if (!list.length) {
-            const empty = document.createElement('div');
-            empty.className = 'muted';
-            empty.style.padding = '15px';
-            empty.textContent = search ? 'No matching loot found.' : 'No loot recorded yet.';
-            frag.appendChild(empty);
+          const empty = document.createElement('div');
+          empty.className = 'muted';
+          empty.style.padding = '15px';
+          empty.textContent = search ? 'No matching loot found.' : 'No loot recorded yet.';
+          frag.appendChild(empty);
         }
 
         list$.replaceChildren(frag);
         fitTitles();
         scroller.scrollTop = scroll;
         lastTileQty = quantities;
-    }
+      }
 
-    function fitTitles() {
+      function fitTitles() {
         for (const head of shadow.querySelectorAll('.lbh')) {
-            const name = head.querySelector('.lbn'), over = () => name.scrollWidth > name.clientWidth;
-            head.classList.remove('tight', 'two');
-            if (!name.clientWidth) continue;       // not on screen: done when it is
-            if (over()) head.classList.add('tight');
-            if (over()) head.classList.add('two');
-            const items = head.querySelector('.lbs').textContent;
-            name.title = head.classList.contains('tight') ? name.textContent + (items ? ', ' + items : '') : '';
+          const name = head.querySelector('.lbn'),
+            over = () => name.scrollWidth > name.clientWidth;
+          head.classList.remove('tight', 'two');
+          if (!name.clientWidth) continue;
+          if (over()) head.classList.add('tight');
+          if (over()) head.classList.add('two');
+          const items = head.querySelector('.lbs').textContent;
+          name.title = head.classList.contains('tight') ? name.textContent + (items ? ', ' + items : '') : '';
         }
-    }
-    new ResizeObserver(fitTitles).observe($('loot-list'));
+      }
 
-    // One line under a box's title: kills per hour this session and how often
-    // a rare (or better) drop has come.
-    function boxStatText(source) {
+      new ResizeObserver(fitTitles).observe($('loot-list'));
+
+      function boxStatText(source) {
         const parts = [];
         const rate = activeRate(source);
         if (rate > 0) parts.push(formatRate(rate) + ' kills/h');
 
         let rare = 0;
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-            const qty = sources[source];
-            if (!(qty > 0)) continue;
-            const e = entryFor(source, key);
-            if (e && !e.typical && (e.rarity === 'Rare' || e.rarity === 'Very rare' || e.rarity === 'Gold')) rare += qty;
+          const qty = sources[source];
+          if (!(qty > 0)) continue;
+          const e = entryFor(source, key);
+          if (e && !e.typical && (e.rarity === 'Rare' || e.rarity === 'Very rare' || e.rarity === 'Gold')) rare += qty;
         }
         const kills = sourceKills(source);
         if (rare > 0) {
-            parts.push(rare + ' rare+' + (kills > 0 ? ' · 1 per ' + formatNumber(Math.round(kills / rare)) + ' kills' : ''));
+          parts.push(
+            rare + ' rare+' + (kills > 0 ? ' · 1 per ' + formatNumber(Math.round(kills / rare)) + ' kills' : ''),
+          );
         }
         const lr = tracker.lastRare[source];
         if (lr) parts.push(formatNumber(Math.max(0, kills - lr.kills)) + ' since last rare');
         return parts.join('  ·  ');
-    }
+      }
 
-    function updateBoxStats() {
+      function updateBoxStats() {
         if (tracker.panelHidden || tracker.activeView !== 'loot') return;
         for (const el of shadow.querySelectorAll('.lbm')) {
-            const text = boxStatText(el.dataset.s);
-            if (el.textContent !== text) el.textContent = text;
+          const text = boxStatText(el.dataset.s);
+          if (el.textContent !== text) el.textContent = text;
         }
-    }
+      }
 
-    // Removes everything one source dropped from the session totals.
-    function clearSource(source) {
+      // Removes everything one source dropped from the session totals.
+      function clearSource(source) {
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-            const qty = sources[source];
-            if (!(qty > 0)) continue;
+          const qty = sources[source];
+          if (!(qty > 0)) continue;
 
-            tracker.lootItems[key] = Math.max(0, (tracker.lootItems[key] || 0) - qty);
-            tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - qty);
-            delete sources[source];
+          tracker.lootItems[key] = Math.max(0, (tracker.lootItems[key] || 0) - qty);
+          tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - qty);
+          delete sources[source];
 
-            if (!Object.keys(sources).length) delete tracker.lootSources[key];
-            if (!tracker.lootItems[key]) delete tracker.lootItems[key];
+          if (!Object.keys(sources).length) delete tracker.lootSources[key];
+          if (!tracker.lootItems[key]) delete tracker.lootItems[key];
         }
 
         if (!source) {
-            // "Earlier loot" is whatever the totals hold beyond the known sources.
-            for (const [key, total] of Object.entries(tracker.lootItems)) {
-                let counted = 0;
-                for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
-                if (total > counted) {
-                    tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - (total - counted));
-                    if (counted > 0) tracker.lootItems[key] = counted;
-                    else delete tracker.lootItems[key];
-                }
+          for (const [key, total] of Object.entries(tracker.lootItems)) {
+            let counted = 0;
+            for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
+            if (total > counted) {
+              tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - (total - counted));
+              if (counted > 0) tracker.lootItems[key] = counted;
+              else delete tracker.lootItems[key];
             }
+          }
         }
 
         delete tracker.lootTimes[source];
@@ -4585,47 +5406,64 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         lootRev++;
         saveTracker();
         renderLoot();
-    }
+      }
 
-    // Clears loot with an Undo. What drops in the meantime stays, on top of what comes back.
-    function withLootUndo(text, clear) {
-        const FIELDS = ['lootItems', 'lootNames', 'lootSources', 'lootTimes', 'lootKills', 'lastDrop', 'lastRare', 'lootCollapsed', 'totalLootQuantity'];
+      // Clears loot and offers an undo.
+      function withLootUndo(text, clear) {
+        const FIELDS = [
+          'lootItems',
+          'lootNames',
+          'lootSources',
+          'lootTimes',
+          'lootKills',
+          'lastDrop',
+          'lastRare',
+          'lootCollapsed',
+          'totalLootQuantity',
+        ];
         const take = () => JSON.parse(JSON.stringify(Object.fromEntries(FIELDS.map(k => [k, tracker[k]]))));
         const before = take();
         clear();
         const after = take();
         allUndo = {
-            text, until: Date.now() + 8000,
-            undo() {
-                const now = take(), either = (a, b) => new Set([...Object.keys(a), ...Object.keys(b)]);
-                const plus = (b = {}, a = {}, n = {}) => {      // what was there, and what came since
-                    const out = {};
-                    for (const k of either(b, n)) {
-                        const sum = (b[k] || 0) + (n[k] || 0) - (a[k] || 0);
-                        if (sum > 0) out[k] = sum;
-                    }
-                    return out;
-                };
-                for (const f of ['lootItems', 'lootKills']) tracker[f] = plus(before[f], after[f], now[f]);
-                tracker.lootSources = {};
-                for (const k of either(before.lootSources, now.lootSources)) tracker.lootSources[k] = plus(before.lootSources[k], after.lootSources[k], now.lootSources[k]);
-                tracker.totalLootQuantity = before.totalLootQuantity + now.totalLootQuantity - after.totalLootQuantity;
-                for (const f of ['lootNames', 'lootTimes', 'lootCollapsed']) tracker[f] = Object.assign({}, before[f], now[f]);
-                // Dry streaks are kill counts, so the new ones move up by the kills that come back.
-                tracker.lastDrop = before.lastDrop;
-                tracker.lastRare = before.lastRare;
-                for (const s of either(now.lastDrop, now.lastRare)) {
-                    const shift = (before.lootKills[s] || 0) - (after.lootKills[s] || 0), was = after.lastDrop[s] || {}, rare = now.lastRare[s];
-                    for (const [k, n] of Object.entries(now.lastDrop[s] || {})) if (was[k] !== n) (tracker.lastDrop[s] = tracker.lastDrop[s] || {})[k] = n + shift;
-                    if (rare && JSON.stringify(rare) !== JSON.stringify(after.lastRare[s])) tracker.lastRare[s] = Object.assign({}, rare, { kills: rare.kills + shift });
-                }
+          text,
+          until: Date.now() + 8000,
+          undo() {
+            const now = take(),
+              either = (a, b) => new Set([...Object.keys(a), ...Object.keys(b)]);
+            const plus = (b = {}, a = {}, n = {}) => {
+              const out = {};
+              for (const k of either(b, n)) {
+                const sum = (b[k] || 0) + (n[k] || 0) - (a[k] || 0);
+                if (sum > 0) out[k] = sum;
+              }
+              return out;
+            };
+            for (const f of ['lootItems', 'lootKills']) tracker[f] = plus(before[f], after[f], now[f]);
+            tracker.lootSources = {};
+            for (const k of either(before.lootSources, now.lootSources))
+              tracker.lootSources[k] = plus(before.lootSources[k], after.lootSources[k], now.lootSources[k]);
+            tracker.totalLootQuantity = before.totalLootQuantity + now.totalLootQuantity - after.totalLootQuantity;
+            for (const f of ['lootNames', 'lootTimes', 'lootCollapsed'])
+              tracker[f] = Object.assign({}, before[f], now[f]);
+            tracker.lastDrop = before.lastDrop;
+            tracker.lastRare = before.lastRare;
+            for (const s of either(now.lastDrop, now.lastRare)) {
+              const shift = (before.lootKills[s] || 0) - (after.lootKills[s] || 0),
+                was = after.lastDrop[s] || {},
+                rare = now.lastRare[s];
+              for (const [k, n] of Object.entries(now.lastDrop[s] || {}))
+                if (was[k] !== n) (tracker.lastDrop[s] = tracker.lastDrop[s] || {})[k] = n + shift;
+              if (rare && JSON.stringify(rare) !== JSON.stringify(after.lastRare[s]))
+                tracker.lastRare[s] = Object.assign({}, rare, { kills: rare.kills + shift });
             }
+          },
         };
         renderAllUndo();
-    }
+      }
 
-    // The only way to wipe everything: Session reset deliberately keeps loot.
-    function clearAllLoot() {
+      // Clears all recorded loot.
+      function clearAllLoot() {
         tracker.lootItems = {};
         tracker.lootNames = {};
         tracker.lootSources = {};
@@ -4635,44 +5473,61 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         tracker.lastRare = {};
         tracker.lootCollapsed = {};
         tracker.totalLootQuantity = 0;
-        // lootMessageCounts and lootIds are kept: the former stops old chat
-        // lines being recounted, the latter is only an icon lookup.
         lootRev++;
         saveTracker();
         renderLoot();
-    }
+      }
 
-    // "Granite maul: 3 in total, from 2 monsters" under the search field.
-    function updateSearchSummary() {
+      // Summary line under the search field.
+      function updateSearchSummary() {
         const el = $('loot-search-sum');
         const text = $('loot-search').value.trim().toLowerCase();
-        if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+        if (!text) {
+          el.classList.add('hidden');
+          el.textContent = '';
+          return;
+        }
 
-        const matches = Object.entries(tracker.lootItems)
-            .filter(([key, qty]) => qty > 0 && displayName(key).toLowerCase().includes(text));
+        const matches = Object.entries(tracker.lootItems).filter(
+          ([key, qty]) => qty > 0 && displayName(key).toLowerCase().includes(text),
+        );
         let msg;
         if (!matches.length) {
-            msg = 'No loot matches "' + $('loot-search').value.trim() + '".';
+          msg = 'No loot matches "' + $('loot-search').value.trim() + '".';
         } else if (matches.length === 1) {
-            const [key, qty] = matches[0];
-            const places = Object.entries(tracker.lootSources[key] || {}).filter(([, q]) => q > 0).map(([src]) => src);
-            let counted = 0;
-            for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
-            if (qty > counted) places.push('');   // earlier loot with no known source
-            const onlyMonsters = places.every(src => src && src.charAt(0) !== '#');
-            msg = capital(displayName(key)) + ': ' + formatNumber(qty) + ' in total' +
-                (places.length ? ', from ' + places.length + (onlyMonsters
-                    ? (places.length === 1 ? ' monster' : ' monsters')
-                    : (places.length === 1 ? ' source' : ' sources')) : '');
+          const [key, qty] = matches[0];
+          const places = Object.entries(tracker.lootSources[key] || {})
+            .filter(([, q]) => q > 0)
+            .map(([src]) => src);
+          let counted = 0;
+          for (const q of Object.values(tracker.lootSources[key] || {})) if (q > 0) counted += q;
+          if (qty > counted) places.push(''); // Earlier loot with no known source
+          const onlyMonsters = places.every(src => src && src.charAt(0) !== '#');
+          msg =
+            capital(displayName(key)) +
+            ': ' +
+            formatNumber(qty) +
+            ' in total' +
+            (places.length
+              ? ', from ' +
+                places.length +
+                (onlyMonsters
+                  ? places.length === 1
+                    ? ' monster'
+                    : ' monsters'
+                  : places.length === 1
+                    ? ' source'
+                    : ' sources')
+              : '');
         } else {
-            const total = matches.reduce((n, [, q]) => n + q, 0);
-            msg = matches.length + ' items match · ' + formatNumber(total) + ' in total';
+          const total = matches.reduce((n, [, q]) => n + q, 0);
+          msg = matches.length + ' items match · ' + formatNumber(total) + ' in total';
         }
         el.textContent = msg;
         el.classList.remove('hidden');
-    }
+      }
 
-    function renderLoot() {
+      function renderLoot() {
         if (!shadow || tracker.activeView !== 'loot') return;
 
         updateSearchSummary();
@@ -4683,41 +5538,43 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
 
         if (boxes) renderLootBoxes();
         else renderLootList();
-    }
+      }
 
-    // ---- loot view controls ----
+      // ------------------------------------------------------------
+      // Loot view controls
+      // ------------------------------------------------------------
 
-    $('loot-group').value = tracker.lootGroup;
-    $('loot-glow').value = tracker.lootGlow;
-    $('loot-icons').textContent = 'Icons: ' + (tracker.lootIcons ? 'on' : 'off');
+      $('loot-group').value = tracker.lootGroup;
+      $('loot-glow').value = tracker.lootGlow;
+      $('loot-icons').textContent = 'Icons: ' + (tracker.lootIcons ? 'on' : 'off');
 
-    $('loot-group').addEventListener('change', () => {
+      $('loot-group').addEventListener('change', () => {
         tracker.lootGroup = $('loot-group').value === 'all' ? 'all' : 'monster';
         lootRev++;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    $('loot-glow').addEventListener('change', () => {
+      $('loot-glow').addEventListener('change', () => {
         tracker.lootGlow = $('loot-glow').value;
         lootRev++;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    $('loot-icons').addEventListener('click', () => {
+      $('loot-icons').addEventListener('click', () => {
         tracker.lootIcons = !tracker.lootIcons;
         $('loot-icons').textContent = 'Icons: ' + (tracker.lootIcons ? 'on' : 'off');
         lootRev++;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    $('clear-loot').addEventListener('click', () => {
-        if (confirm('Clear ALL loot recorded by the tracker?')) withLootUndo('All loot cleared.', clearAllLoot);
-    });
+      $('clear-loot').addEventListener('click', async () => {
+        if (await askFirst('Clear all recorded loot?', 'Clear')) withLootUndo('All loot cleared.', clearAllLoot);
+      });
 
-    $('loot-fold').addEventListener('click', () => {
+      $('loot-fold').addEventListener('click', () => {
         const sources = new Set();
         for (const s of Object.values(tracker.lootSources)) for (const k of Object.keys(s)) sources.add(k);
         const anyOpen = [...sources].some(s => !tracker.lootCollapsed[s]);
@@ -4726,27 +5583,33 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         lootRev++;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    $('loot-list').addEventListener('click', event => {
+      $('loot-list').addEventListener('click', event => {
         const clear = event.target.closest('.lbx');
         const head = event.target.closest('.lbh');
         if (!head) return;
 
         const source = head.parentElement.dataset.s;
 
-        if (event.target.closest('.share')) { shareBox(source, event.target.closest('.share')); return; }
+        if (event.target.closest('.share')) {
+          shareBox(source, event.target.closest('.share'));
+          return;
+        }
         if (event.target.closest('.lbq')) {
-            if (tracker.pinned[source]) delete tracker.pinned[source]; else tracker.pinned[source] = true;
-            lootRev++;
-            saveTracker();
-            renderLoot();
-            return;
+          if (tracker.pinned[source]) delete tracker.pinned[source];
+          else tracker.pinned[source] = true;
+          lootRev++;
+          saveTracker();
+          renderLoot();
+          return;
         }
 
         if (clear) {
-            if (confirm('Clear "' + sourceName(source) + '" from the session loot?')) withLootUndo(sourceName(source) + ' cleared.', () => clearSource(source));
-            return;
+          askFirst('Clear the loot of ' + sourceName(source) + '?', 'Clear').then(ok => {
+            if (ok) withLootUndo(sourceName(source) + ' cleared.', () => clearSource(source));
+          });
+          return;
         }
 
         tracker.lootCollapsed[source] = !tracker.lootCollapsed[source];
@@ -4754,189 +5617,172 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         lootRev++;
         saveTracker();
         renderLoot();
-    });
+      });
 
-    // --------------------------------------------------
-    // COMBINED LOOT STATISTICS
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Combined loot statistics
+      // ------------------------------------------------------------
 
-    function renderLootList() {
-
+      function renderLootList() {
         const search = $('loot-search').value.toLowerCase();
         const sort = $('loot-sort').value;
 
-        let entries = Object.entries(tracker.lootItems)
-            .filter(([key, quantity]) =>
-                quantity > 0 && displayName(key).toLowerCase().includes(search)
-            );
+        let entries = Object.entries(tracker.lootItems).filter(
+          ([key, quantity]) => quantity > 0 && displayName(key).toLowerCase().includes(search),
+        );
 
         const infos = new Map();
         for (const [key] of entries) infos.set(key, lootRarityInfo(key));
 
         entries.sort((a, b) => {
-            if (sort === 'name') {
-                return displayName(a[0]).localeCompare(displayName(b[0]));
-            }
-            if (sort === 'rarity' || sort === 'recent') {
-                // Rarest tier first, then the longest odds within a tier.
-                const ia = infos.get(a[0]);
-                const ib = infos.get(b[0]);
-                return (RARITY_RANK[ia.rarity] ?? 99) - (RARITY_RANK[ib.rarity] ?? 99)
-                    || ib.n - ia.n
-                    || displayName(a[0]).localeCompare(displayName(b[0]));
-            }
-            return b[1] - a[1];
+          if (sort === 'name') {
+            return displayName(a[0]).localeCompare(displayName(b[0]));
+          }
+          if (sort === 'rarity' || sort === 'recent') {
+            // Rarest tier first, then the longest odds within a tier.
+            const ia = infos.get(a[0]);
+            const ib = infos.get(b[0]);
+            return (
+              (RARITY_RANK[ia.rarity] ?? 99) - (RARITY_RANK[ib.rarity] ?? 99) ||
+              ib.n - ia.n ||
+              displayName(a[0]).localeCompare(displayName(b[0]))
+            );
+          }
+          return b[1] - a[1];
         });
 
         $('loot-list').innerHTML = '';
 
         for (const [name, quantity] of entries) {
-            const row = document.createElement('div');
-            row.className = 'loot-row';
+          const row = document.createElement('div');
+          row.className = 'loot-row';
 
-            const label = document.createElement('span');
-            // Display every loot item with an uppercase first character, while
-            // preserving the original stored key for matching and rarity lookup.
-            const shown = displayName(name);
-            label.textContent = shown ? shown.charAt(0).toLocaleUpperCase() + shown.slice(1) : shown;
-            const info = infos.get(name);
-            const rarityColor = RARITY_COLORS[info.rarity];
-            if (rarityColor) label.style.color = rarityColor;
-            row.title = lootTooltip(info);
+          const label = document.createElement('span');
+          const shown = displayName(name);
+          label.textContent = shown ? shown.charAt(0).toLocaleUpperCase() + shown.slice(1) : shown;
+          const info = infos.get(name);
+          const rarityColor = RARITY_COLORS[info.rarity];
+          if (rarityColor) label.style.color = rarityColor;
+          row.title = lootTooltip(info);
 
-            const amount = document.createElement('span');
-            amount.textContent = formatNumber(quantity);
+          const amount = document.createElement('span');
+          amount.textContent = formatNumber(quantity);
 
-            row.append(label, amount);
-            $('loot-list').appendChild(row);
+          row.append(label, amount);
+          $('loot-list').appendChild(row);
         }
 
         if (!entries.length) {
-            const empty = document.createElement('div');
-            empty.className = 'muted';
-            empty.style.padding = '15px';
-            empty.textContent = search
-                ? 'No matching loot found.'
-                : 'No loot recorded yet.';
+          const empty = document.createElement('div');
+          empty.className = 'muted';
+          empty.style.padding = '15px';
+          empty.textContent = search ? 'No matching loot found.' : 'No loot recorded yet.';
 
-            $('loot-list').appendChild(empty);
+          $('loot-list').appendChild(empty);
         }
-    }
+      }
 
-    // --------------------------------------------------
-    // ITEM PARSING
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Item parsing
+      // ------------------------------------------------------------
 
-    function parseQuantityLoot(message, markerRegex) {
+      function parseQuantityLoot(message, markerRegex) {
         const marker = message.match(markerRegex);
         if (!marker) return null;
 
         const content = message
-            .slice(marker.index + marker[0].length)
-            .replace(/\.\s*Sent to your bank\.?$/, '')
-            .trim();
+          .slice(marker.index + marker[0].length)
+          .replace(/\.\s*Sent to your bank\.?$/, '')
+          .trim();
         if (!content) return null;
 
-        // Split only at item boundaries; commas inside quantities (80,079)
-        // must remain part of the number.
+        // Splits between items, but not at the commas inside quantities (80,079).
         const items = content.split(/,\s+(?=[\d,]+\s*×)/);
         const parsed = [];
         for (const item of items) {
-            const match = item.match(/^([\d,]+)\s*×\s*(.+?)\s*$/);
-            if (!match) continue;
-            const quantity = Number(match[1].replace(/,/g, ''));
-            const name = match[2].trim();
-            if (Number.isFinite(quantity) && quantity > 0 && name) {
-                parsed.push({ name, quantity });
-            }
+          const match = item.match(/^([\d,]+)\s*×\s*(.+?)\s*$/);
+          if (!match) continue;
+          const quantity = Number(match[1].replace(/,/g, ''));
+          const name = match[2].trim();
+          if (Number.isFinite(quantity) && quantity > 0 && name) {
+            parsed.push({ name, quantity });
+          }
         }
         return parsed.length ? parsed : null;
-    }
+      }
 
-    function parseChestLoot(message) {
+      function parseChestLoot(message) {
         return parseQuantityLoot(message, /You loot the chest:/i);
-    }
+      }
 
-    function parseClueLoot(message) {
-        // Example: Casket opened (master clue 33): 166 × Chaos rune, ...
+      function parseClueLoot(message) {
         return parseQuantityLoot(message, /Casket opened\s*\([^)]*\):\s*/i);
-    }
+      }
 
-    function parseMonsterDrop(message) {
+      function parseMonsterDrop(message) {
         const marker = message.match(/\bdropped:\s*/i);
 
         if (!marker) return null;
 
         const content = message
-            .slice(marker.index + marker[0].length)
-            .replace(/\.\s*$/, '')
-            .trim();
+          .slice(marker.index + marker[0].length)
+          .replace(/\.\s*$/, '')
+          .trim();
 
         if (!content) return null;
 
-        // Chat uses comma + space between items.
-        // Thousands separators have no following space.
         const items = content.split(/,\s+/);
         const parsed = [];
 
         for (const item of items) {
-            const trimmed = item.trim();
-            if (!trimmed) continue;
+          const trimmed = item.trim();
+          if (!trimmed) continue;
 
-            // Examples:
-            // Big bones             = 1
-            // 350 coins             = 350
-            // 2 Spectral ectoplasm  = 2
-            // 1 × Rare item         = 1
-            // 3rd age longsword     = 1 (digits glued to letters are part of the name)
-            const match = trimmed.match(
-                /^([\d,]+)(?:\s*×\s*|\s+)(.+)$/
-            );
+          const match = trimmed.match(/^([\d,]+)(?:\s*×\s*|\s+)(.+)$/);
 
-            if (match) {
-                const quantity = Number(match[1].replace(/,/g, ''));
-                const name = match[2].trim();
+          if (match) {
+            const quantity = Number(match[1].replace(/,/g, ''));
+            const name = match[2].trim();
 
-                if (
-                    Number.isFinite(quantity) &&
-                    quantity > 0 &&
-                    name
-                ) {
-                    parsed.push({ name, quantity });
-                    continue;
-                }
+            if (Number.isFinite(quantity) && quantity > 0 && name) {
+              parsed.push({ name, quantity });
+              continue;
             }
+          }
 
-            // Items without a leading quantity count as one.
-            parsed.push({
-                name: trimmed,
-                quantity: 1
-            });
+          parsed.push({
+            name: trimmed,
+            quantity: 1,
+          });
         }
 
         return parsed.length ? parsed : null;
-    }
+      }
 
-    // --------------------------------------------------
-    // RECORD LOOT
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Record loot
+      // ------------------------------------------------------------
 
-    // Adds one item to the session totals. Keys are canonical, so a chat name,
-    // a Wiki name and a save id for the same item share a single row. `source`
-    // is where it dropped (a monster id from the save, or #chest / #casket) and
-    // decides which Wiki table its rarity is judged by.
-    // Kills, or clears of a raid, in the save that brought the drop. After time away it isn't
-    // known at which one it came.
-    function nthKill(source, key) {
-        const e = entryFor(source, key), s = newest;
+      // Adds one item to the session totals.
+      function nthKill(source, key) {
+        const e = entryFor(source, key),
+          s = newest;
         if (awayNow || !s || !e || e.typical || e.rarity === 'Always' || e.rarity === 'Common') return 0;
-        if (RAIDS[source]) return Math.max(s.raids && s.raids[source] ? s.raids[source].done : 0, tracker.raidClears[source] || 0);
+        if (RAIDS[source])
+          return Math.max(s.raids && s.raids[source] ? s.raids[source].done : 0, tracker.raidClears[source] || 0);
         return Number(s.monsters[source === 'fight_caves' ? CAVE_BOSS : source]) || 0;
-    }
-    const nthText = (source, n) => 'your first, on ' + (RAIDS[source] ? 'clear ' : source === 'fight_caves' ? 'completion ' : 'kill ') + formatNumber(n);
-    let newest = null;
-    function plainObject(o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
-    function addLoot(name, quantity, source, id, isFirst) {
+      }
+
+      const nthText = (source, n) =>
+        'your first, on ' +
+        (RAIDS[source] ? 'clear ' : source === 'fight_caves' ? 'completion ' : 'kill ') +
+        formatNumber(n);
+      let newest = null;
+      function plainObject(o) {
+        return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+      }
+
+      function addLoot(name, quantity, source, id, isFirst) {
         const key = aliasKey('', canonKey(name));
         if (!key || !(quantity > 0)) return;
 
@@ -4955,37 +5801,34 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         const nth = isFirst ? nthKill(source, key) : 0;
         if (nth) (tracker.firstKill[source] || (tracker.firstKill[source] = {}))[key] = nth;
         maybeAlert(source, key, quantity, nth);
-    }
+      }
 
-    // Remembers the monster's kill count at this drop, for the dry streaks.
-    // Only monsters with real odds for the item count (not chests or caskets).
-    function noteDrop(source, key) {
+      // Remembers the kill count at a drop, for dry streaks.
+      function noteDrop(source, key) {
         if (!source || source.charAt(0) === '#' || source === 'pets') return;
         const e = entryFor(source, key);
         if (!e || e.typical || e.rarity === 'Always' || e.rarity === 'Common') return;
         const kills = sourceKills(source);
         (tracker.lastDrop[source] || (tracker.lastDrop[source] = {}))[key] = kills;
         if (e.rarity === 'Rare' || e.rarity === 'Very rare' || e.rarity === 'Gold') {
-            tracker.lastRare[source] = { key, kills, t: Date.now() };
+          tracker.lastRare[source] = { key, kills, t: Date.now() };
         }
-    }
+      }
 
-    // Chance of at least one drop at 1/n odds in this many kills.
-    function chanceByNow(n, kills) {
+      // Chance of at least one drop at 1/n odds in this many kills.
+      function chanceByNow(n, kills) {
         if (!(n >= 2) || !(kills > 0)) return 0;
         return 1 - Math.pow(1 - 1 / n, kills);
-    }
-    function fmtChance(p) {
+      }
+
+      function fmtChance(p) {
         const pct = p * 100;
         if (pct < 1) return '<1%';
         if (pct > 99.5) return '>99%';
         return Math.round(pct) + '%';
-    }
+      }
 
-    // Rare and Very rare items in this monster's table that your character has never
-    // received, rarest first. Uses the game's own lifetime loot table and lifetime
-    // kill count (what the tracker saw is only the fallback if the save has none).
-    function missingRares(source) {
+      function missingRares(source) {
         const table = tableFor(source);
         if (!table) return null;
         const life = previous && previous.monsters ? Number(previous.monsters[source]) : NaN;
@@ -4994,99 +5837,118 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
 
         const have = new Set();
         const mark = k => {
-            have.add(k);
-            have.add(aliasKey(source, k));
-            have.add(canonKey(displayName(k)));
+          have.add(k);
+          have.add(aliasKey(source, k));
+          have.add(canonKey(displayName(k)));
         };
-        const saveLoot = previous && previous.loot && previous.loot[source] ? Object.assign({}, previous.loot.pets, previous.loot[source]) : null;
+        const saveLoot =
+          previous && previous.loot && previous.loot[source]
+            ? Object.assign({}, previous.loot.pets, previous.loot[source])
+            : null;
         if (saveLoot) {
-            for (const [id, qty] of Object.entries(saveLoot)) {
-                if (Number(qty) > 0) mark(aliasKey('', canonKey(idToName(id))));
-            }
+          for (const [id, qty] of Object.entries(saveLoot)) {
+            if (Number(qty) > 0) mark(aliasKey('', canonKey(idToName(id))));
+          }
         } else {
-            for (const [key, srcs] of Object.entries(tracker.lootSources)) {
-                if (srcs[source] > 0) mark(key);
-            }
+          for (const [key, srcs] of Object.entries(tracker.lootSources)) {
+            if (srcs[source] > 0) mark(key);
+          }
         }
 
         const list = [];
         for (const [key, e] of table.drops) {
-            if (!e || e.typical || !(e.rarity === 'Rare' || e.rarity === 'Very rare') || !(e.n >= 2)) continue;
-            const name = WIKI_NAMES.get(key) || idToName(key);
-            if (have.has(key) || have.has(canonKey(name))) continue;
-            list.push({ name, n: e.n, rarity: e.rarity, p: chanceByNow(e.n, kills) });
+          if (!e || e.typical || !(e.rarity === 'Rare' || e.rarity === 'Very rare') || !(e.n >= 2)) continue;
+          const name = WIKI_NAMES.get(key) || idToName(key);
+          if (have.has(key) || have.has(canonKey(name))) continue;
+          list.push({ name, n: e.n, rarity: e.rarity, p: chanceByNow(e.n, kills) });
         }
         if (!list.length) return null;
         list.sort((x, y) => y.n - x.n);
         return { kills, list };
-    }
+      }
 
-    function killsText(n) {
+      function killsText(n) {
         return n === 0 ? 'on the latest kill' : formatNumber(n) + (n === 1 ? ' kill ago' : ' kills ago');
-    }
+      }
 
-    // --------------------------------------------------
-    // RARE DROP ALERT
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Rare drop alert
+      // ------------------------------------------------------------
 
-    let alertsLive = false;          // switched on a few seconds after load
-    let flashUntil = 0;
-    let flashColor = '#f7c948';
-    let audioCtx = null;
+      let alertsLive = false; // Switched on a few seconds after load
+      let flashUntil = 0;
+      let flashColor = '#f7c948';
+      let audioCtx = null;
 
-    const flashStyle = document.createElement('style');
-    flashStyle.textContent =
+      const flashStyle = document.createElement('style');
+      flashStyle.textContent =
         '@keyframes ivt-pulse{0%,100%{box-shadow:0 0 0 0 transparent}' +
         '50%{box-shadow:0 0 0 3px var(--ivt-flash),0 0 18px 4px var(--ivt-flash)}}' +
         '.ivt-flash{animation:ivt-pulse 1s ease-in-out infinite!important}';
-    document.head.appendChild(flashStyle);
+      document.head.appendChild(flashStyle);
 
-    // Browsers only allow sound after you have interacted with the page once.
-    onDocument('pointerdown', () => {
-        try {
+      onDocument(
+        'pointerdown',
+        () => {
+          try {
             audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
-        } catch (e) {}
-    }, { capture: true, passive: true });
+          } catch (e) {}
+        },
+        { capture: true, passive: true },
+      );
 
-    function playChime(rank) {
+      function playChime(rank) {
         try {
-            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const notes = rank <= 0 ? [660, 880, 1320] : [660, 990];
-            notes.forEach((freq, i) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                const t = audioCtx.currentTime + i * 0.13;
-                osc.type = 'sine';
-                osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0.0001, t);
-                gain.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-                osc.connect(gain).connect(audioCtx.destination);
-                osc.start(t);
-                osc.stop(t + 0.26);
-            });
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = rank <= 0 ? [660, 880, 1320] : [660, 990];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const t = audioCtx.currentTime + i * 0.13;
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
         } catch (e) {}
-    }
+      }
 
-    function applyFlash() {
+      function applyFlash() {
         const on = Date.now() < flashUntil && tracker.panelHidden;
         win.flash('rare', on ? flashColor : null);
-    }
+      }
 
-    function maybeAlert(source, key, quantity, nth) {
+      function maybeAlert(source, key, quantity, nth) {
         if (!alertsLive) return;
         const entry = entryFor(source, key);
         if (!entry) return;
         const rank = RARITY_RANK[entry.rarity];
         if (rank !== undefined && rank <= 1) {
-            const day = today(tracker.days);
-            day.r = (day.r || 0) + 1;
-            tracker.rareLog.push({
-                t: Date.now(), source, key, qty: quantity, rarity: entry.rarity, n: entry.n, ...(nth ? { nth } : {})
-            });
-            while (tracker.rareLog.length > 100) tracker.rareLog.splice(Math.max(0, tracker.rareLog.findIndex(r => tracker.unlisted[r.key])), 1);
+          const day = today(tracker.days);
+          day.r = (day.r || 0) + 1;
+          tracker.rareLog.push({
+            t: Date.now(),
+            source,
+            key,
+            qty: quantity,
+            rarity: entry.rarity,
+            n: entry.n,
+            ...(nth ? { nth } : {}),
+          });
+          while (tracker.rareLog.length > 100)
+            tracker.rareLog.splice(
+              Math.max(
+                0,
+                tracker.rareLog.findIndex(r => tracker.unlisted[r.key]),
+              ),
+              1,
+            );
         }
 
         const limit = { Uncommon: 2, Rare: 1, 'Very rare': 0 }[tracker.alertTier];
@@ -5094,474 +5956,548 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
 
         if (tracker.muted[key]) return;
         if (tracker.alertSound) playChime(rank);
-        alarm('rare', capital(displayName(key)) + ' from ' + sourceName(source) + (nth ? ', ' + nthText(source, nth) : ''));
+        alarm(
+          'rare',
+          capital(displayName(key)) + ' from ' + sourceName(source) + (nth ? ', ' + nthText(source, nth) : ''),
+        );
         flashColor = RARITY_COLORS[entry.rarity] || '#f7c948';
         flashUntil = Date.now() + 60000;
         applyFlash();
         lootRev++;
-    }
+      }
 
-    // Counts how much the save's per-monster `loot` table grew since the last
-    // poll. The save records every drop, announced in chat or not.
-    function applySaveLoot(prevLoot, curLoot, prevRaids, curRaids) {
+      // Counts how much the save's per-monster `loot` table grew since the last poll.
+      function applySaveLoot(prevLoot, curLoot, prevRaids, curRaids) {
         let gained = false;
         const grew = new Set();
 
         for (const [source, table] of Object.entries(curLoot)) {
-            if (SAVE_LOOT_EXCLUDE.test(source)) continue;
-            if (!table || typeof table !== 'object') continue;
+          if (SAVE_LOOT_EXCLUDE.test(source)) continue;
+          if (!table || typeof table !== 'object') continue;
 
-            const old = prevLoot[source] || {};
+          const old = prevLoot[source] || {};
 
-            for (const [id, count] of Object.entries(table)) {
-                const difference = (Number(count) || 0) - (Number(old[id]) || 0);
+          for (const [id, count] of Object.entries(table)) {
+            const difference = (Number(count) || 0) - (Number(old[id]) || 0);
 
-                // Negative differences (a reset or a different save) are ignored.
-                if (difference > 0) {
-                    grew.add(id);
-                    addLoot(idToName(id), difference, source === 'raids' ? raidOwner(id, prevRaids, curRaids) : source, id, !(Number(old[id]) > 0));
-                    gained = true;
-                }
+            if (difference > 0) {
+              grew.add(id);
+              addLoot(
+                idToName(id),
+                difference,
+                source === 'raids' ? raidOwner(id, prevRaids, curRaids) : source,
+                id,
+                !(Number(old[id]) > 0),
+              );
+              gained = true;
             }
+          }
         }
 
-        // A pet that is in its monster's own list too has been counted above.
         const had = prevLoot.pets || {};
         for (const [id, count] of Object.entries(curLoot.pets || {})) {
-            const more = (Number(count) || 0) - (Number(had[id]) || 0);
-            if (!(more > 0) || grew.has(id)) continue;
-            addLoot(idToName(id), more, petHome(id, curLoot), id, !(Number(had[id]) > 0));
-            gained = true;
+          const more = (Number(count) || 0) - (Number(had[id]) || 0);
+          if (!(more > 0) || grew.has(id)) continue;
+          addLoot(idToName(id), more, petHome(id, curLoot), id, !(Number(had[id]) > 0));
+          gained = true;
         }
 
         return gained;
-    }
+      }
 
-    // Where a pet comes from: the raid or monster with it in its drop table. All others
-    // (skilling pets and the like) share the box "Pets".
-    function petHome(id, loot) {
+      // The raid or monster that drops a pet.
+      function petHome(id, loot) {
         const key = aliasKey('', canonKey(idToName(id)));
         const raid = raidOfItem(key);
         if (raid) return raid;
         for (const [source, t] of DROP_SOURCES) {
-            if (!t.drops.has(key)) continue;
-            // The save may know this monster by another id.
-            return loot[source] ? source : Object.keys(loot).find(s => !SAVE_LOOT_EXCLUDE.test(s) && (tableFor(s) || {}).drops === t.drops) || source;
+          if (!t.drops.has(key)) continue;
+          return loot[source]
+            ? source
+            : Object.keys(loot).find(s => !SAVE_LOOT_EXCLUDE.test(s) && (tableFor(s) || {}).drops === t.drops) ||
+                source;
         }
         return 'pets';
-    }
+      }
 
-    function recordLoot(message, type) {
-        // Ordinary monster and boss drops are counted from the save's loot
-        // table (see applySaveLoot), which is complete, whereas the chat only
-        // announces some of them. Counting these chat lines as well would
-        // double count.
+      function recordLoot(message, type) {
         if (type === 'monster') return;
 
         if (type === 'raidstart') {
-            const id = raidIdFor((message.match(/You\s+step\s+into\s+the\s+([^.]+)\./i) || [])[1]);
-            if (id) {
-                noteRaidStart(id, Date.now());
-                saveTracker();
-                if (previous) render(previous);
-            }
-            return;
+          const id = raidIdFor((message.match(/You\s+step\s+into\s+the\s+([^.]+)\./i) || [])[1]);
+          if (id) {
+            noteRaidStart(id, Date.now());
+            saveTracker();
+            if (previous) render(previous);
+          }
+          return;
         }
 
         if (type === 'raidrun') {
-            const m = message.match(/Run\s+time\s+(?:(\d+):)?(\d+):(\d{2})\./);
-            if (m) {
-                const total = m[1] ? (Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3]) : Number(m[2]) * 60 + Number(m[3]);
-                if (total > 0) {
-                    // "9:50 PM The Vaults are cleared! Run time ..." -> the raid's name.
-                    const before = message.slice(0, message.search(/Run\s+time/)).replace(/^\d{1,2}:\d{2}\s*[AP]M\s*/, '').trim();
-                    const named = before.match(/^The\s+(.+?)\s+(?:is|are|has been|have been)\s+cleared/i);
-                    const label = named ? named[1] : before.replace(/[!.:\s]+$/, '');
-                    const id = raidIdFor(label) || (canonKey(label) || 'raid');
-                    clearFromChat(id, total, Date.now());
-                    saveTracker();
-                    if (previous) { render(previous); renderLoot(); }
-                }
+          const m = message.match(/Run\s+time\s+(?:(\d+):)?(\d+):(\d{2})\./);
+          if (m) {
+            const total = m[1]
+              ? (Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3])
+              : Number(m[2]) * 60 + Number(m[3]);
+            if (total > 0) {
+              const before = message
+                .slice(0, message.search(/Run\s+time/))
+                .replace(/^\d{1,2}:\d{2}\s*[AP]M\s*/, '')
+                .trim();
+              const named = before.match(/^The\s+(.+?)\s+(?:is|are|has been|have been)\s+cleared/i);
+              const label = named ? named[1] : before.replace(/[!.:\s]+$/, '');
+              const id = raidIdFor(label) || canonKey(label) || 'raid';
+              clearFromChat(id, total, Date.now());
+              saveTracker();
+              if (previous) {
+                render(previous);
+                renderLoot();
+              }
             }
-            return;
+          }
+          return;
         }
 
         if (type === 'caverun') {
-            const m = message.match(/Run\s+time\s+(?:(\d+):)?(\d+):(\d{2})\./);
-            if (m) {
-                const secs = (Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3]);
-                // "11:39" is minutes:seconds; "1:11:39" is hours:minutes:seconds.
-                const total = m[1] ? secs : Number(m[2]) * 60 + Number(m[3]);
-                if (total > 0) {
-                    noteCaveRun(total, Date.now());
-                    saveTracker();
-                    if (previous) render(previous);
-                }
+          const m = message.match(/Run\s+time\s+(?:(\d+):)?(\d+):(\d{2})\./);
+          if (m) {
+            const secs = (Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3]);
+            const total = m[1] ? secs : Number(m[2]) * 60 + Number(m[3]);
+            if (total > 0) {
+              noteCaveRun(total, Date.now());
+              saveTracker();
+              if (previous) render(previous);
             }
-            return;
+          }
+          return;
         }
 
-        const items = type === 'chest'
+        const items =
+          type === 'chest'
             ? parseChestLoot(message)
             : type === 'clue'
-                ? parseClueLoot(message)
-                : parseMonsterDrop(message);
+              ? parseClueLoot(message)
+              : parseMonsterDrop(message);
 
         if (!items) {
-            return;
+          return;
         }
 
-        // "Casket opened (master clue 33): ..." -> its own box per tier.
         const tier = type === 'clue' ? /Casket opened\s*\(\s*([a-z]+)\s+clue/i.exec(message) : null;
         const casketSource = tier ? '#casket:' + tier[1].toLowerCase() : '#casket';
 
         if (type === 'chest') {
-            tracker.sessionChests++;
-            noteActive('#chests', 1, Date.now());
-            tracker.lootKills['#chest'] = (tracker.lootKills['#chest'] || 0) + 1;
-            tracker.lastChestTime = Date.now();
+          tracker.sessionChests++;
+          noteActive('#chests', 1, Date.now());
+          tracker.lootKills['#chest'] = (tracker.lootKills['#chest'] || 0) + 1;
+          tracker.lastChestTime = Date.now();
         } else if (type === 'clue') {
-            tracker.sessionClues++;
-            noteActive('#clues', 1, Date.now());
-            tracker.lootKills[casketSource] = (tracker.lootKills[casketSource] || 0) + 1;
-            tracker.lastClueTime = Date.now();
+          tracker.sessionClues++;
+          noteActive('#clues', 1, Date.now());
+          tracker.lootKills[casketSource] = (tracker.lootKills[casketSource] || 0) + 1;
+          tracker.lastClueTime = Date.now();
         }
 
-        // Chest and casket rewards share the same item totals as monster drops.
         for (const item of items) {
-            addLoot(item.name, item.quantity, type === 'chest' ? '#chest' : casketSource);
+          addLoot(item.name, item.quantity, type === 'chest' ? '#chest' : casketSource);
         }
 
         saveTracker();
         render(previous);
         renderLoot();
+      }
 
-    }
-
-    // The core reads the chat and hands over each new line of your own, once and without
-    // its time. Lines of other players, and old lines that are only drawn again, never
-    // get here.
-    function chatLine(message) {
+      // Handles one of the player's own chat lines.
+      function chatLine(message) {
         let type = '';
-        // Nothing before "Run time" is the Cinderkin Cave; "The Vaults are cleared!" is a raid.
-        if (/Run\s+time\s+(?:\d+:)?\d+:\d{2}\./.test(message)) type = /^Run\s+time/.test(message) ? 'caverun' : 'raidrun';
+        if (/Run\s+time\s+(?:\d+:)?\d+:\d{2}\./.test(message))
+          type = /^Run\s+time/.test(message) ? 'caverun' : 'raidrun';
         else if (/You\s+step\s+into\s+the\s+[^.]+\./i.test(message)) type = 'raidstart';
         else if (/Casket opened\s*\([^)]*\):/i.test(message)) type = 'clue';
         else if (message.includes('You loot the chest:')) type = 'chest';
         if (type) recordLoot(message, type);
-    }
+      }
 
-    // --------------------------------------------------
-    // KILL TRACKING
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Kill tracking
+      // ------------------------------------------------------------
 
-    // Life runes (alching) and Path runes (teleports) aren't here: no fight uses them.
-    const SUPPLIES = Object.fromEntries(`
+      // Runes used in combat.
+      const SUPPLIES = Object.fromEntries(
+        `
         anchovies anglerfish bread cake cooked_beef cooked_chicken dark_crab karambwan lobster monkfish salmon
         saradomin_brew shark shrimp swordfish trout anti_venom antidote_pp antifire_potion combat_potion
         elder_overload greater_combat_potion greater_prayer_potion lesser_combat_potion magic_potion overload
         prayer_potion ranging_potion super_restore air_rune water_rune earth_rune fire_rune mind_rune chaos_rune
         death_rune zulrahs_scales bronze_arrow iron_arrow steel_arrow mithril_arrow adamant_arrow rune_arrow
         dragon_arrow starmetal_arrow broad_arrow bone_bolts bronze_bolts iron_rivets steel_bolts mithril_bolts
-        adamant_bolts rune_bolts dragon_bolts starmetal_bolts broad_bolts`.trim().split(/\s+/).map(id => [id, 1]));
-    const WATCHED = Object.assign({ nature_rune: 1, law_rune: 1 }, SUPPLIES);
-    const AMMO = /_rune$|_scales$|_arrow$|_bolts$|_rivets$/;
-    const FIGHT_SKILLS = new Set(['attack', 'strength', 'defence', 'ranged', 'hitpoints', 'slayer']);
-    const FIGHT_MS = 45 * 1000;                   // eating this long after the last hit is still part of the fight
-    let foughtAt = 0, stock = null;
+        adamant_bolts rune_bolts dragon_bolts starmetal_bolts broad_bolts`
+          .trim()
+          .split(/\s+/)
+          .map(id => [id, 1]),
+      );
+      const WATCHED = Object.assign({ nature_rune: 1, law_rune: 1 }, SUPPLIES);
+      const AMMO = /_rune$|_scales$|_arrow$|_bolts$|_rivets$/;
+      const FIGHT_SKILLS = new Set(['attack', 'strength', 'defence', 'ranged', 'hitpoints', 'slayer']);
+      const FIGHT_MS = 45 * 1000;
+      let foughtAt = 0,
+        stock = null;
 
-    function noteSupplies(before, current, now) {
-        const a = before.data, b = current.data;
+      function noteSupplies(before, current, now) {
+        const a = before.data,
+          b = current.data;
         if (a === b) return false;
-        const had = stock && stock.data === a ? stock.held : countItems(a, WATCHED), held = countItems(b, WATCHED);
+        const had = stock && stock.data === a ? stock.held : countItems(a, WATCHED),
+          held = countItems(b, WATCHED);
         stock = { data: b, held };
 
-        const up = [], more = id => (held[id] || 0) - (had[id] || 0);
+        const up = [],
+          more = id => (held[id] || 0) - (had[id] || 0);
         for (const k in b.xp || {}) {
-            const d = b.xp[k] - ((a.xp || {})[k] || 0);
-            if (d < 0) { foughtAt = 0; for (const s in cleared) delete cleared[s]; return false; }   // another character's save
-            if (d > 0) up.push(k);
+          const d = b.xp[k] - ((a.xp || {})[k] || 0);
+          if (d < 0) {
+            foughtAt = 0;
+            for (const s in cleared) delete cleared[s];
+            return false;
+          }
+          if (d > 0) up.push(k);
         }
         const killed = Object.keys(current.monsters).filter(m => current.monsters[m] > (before.monsters[m] || 0));
-        // The save in which a raid ends still belongs to it.
         const inside = (read, id) => !!(read.raids && read.raids[id] && read.raids[id].inRun);
-        const raid = Object.keys(RAIDS).find(id => inside(current, id)) || Object.keys(RAIDS).find(id => inside(before, id) || raidInRaid(tracker.activity[RAID_PREFIX + id]));
-        // Magic alone is a fight too, unless it was alching, a teleport or an enchantment.
-        const made = () => ['bank', 'bag'].some(p => Object.keys(b[p] || {}).some(id => /_e$/.test(id) && b[p][id] > ((a[p] || {})[id] || 0)));
-        const fight = !!raid || killed.length > 0 || up.some(k => FIGHT_SKILLS.has(k)) || (up.length === 1 && up[0] === 'magic' && more('nature_rune') > -10 && more('law_rune') >= 0 && !made());
-        if (fight) foughtAt = now; else if (up.length) foughtAt = 0;
+        const raid =
+          Object.keys(RAIDS).find(id => inside(current, id)) ||
+          Object.keys(RAIDS).find(id => inside(before, id) || raidInRaid(tracker.activity[RAID_PREFIX + id]));
+        const made = () =>
+          ['bank', 'bag'].some(p =>
+            Object.keys(b[p] || {}).some(id => /_e$/.test(id) && b[p][id] > ((a[p] || {})[id] || 0)),
+          );
+        const fight =
+          !!raid ||
+          killed.length > 0 ||
+          up.some(k => FIGHT_SKILLS.has(k)) ||
+          (up.length === 1 && up[0] === 'magic' && more('nature_rune') > -10 && more('law_rune') >= 0 && !made());
+        if (fight) foughtAt = now;
+        else if (up.length) foughtAt = 0;
 
         let found = false;
         const open = tracker.suppliesOpen;
         const coins = ((b.bank || {}).coins || 0) - ((a.bank || {}).coins || 0);
-        // Between fights only food and potions count, and not when coins come in: those were sold.
-        if (now - foughtAt < FIGHT_MS && (fight || coins <= 0)) for (const id in SUPPLIES) {
+        if (now - foughtAt < FIGHT_MS && (fight || coins <= 0))
+          for (const id in SUPPLIES) {
             if (!had[id] || (!fight && AMMO.test(id))) continue;
-            // Runes that dropped in the meantime would hide the ones used. Nothing changed at
-            // all: then the drop didn't get to you.
             let got = 0;
-            if (a.loot && b.loot) for (const from in b.loot) got += Math.max(0, ((b.loot[from] || {})[id] || 0) - ((a.loot[from] || {})[id] || 0));
+            if (a.loot && b.loot)
+              for (const from in b.loot)
+                got += Math.max(0, ((b.loot[from] || {})[id] || 0) - ((a.loot[from] || {})[id] || 0));
             const n = more(id) ? got - more(id) : 0;
-            if (n > 0) { open[id] = (open[id] || 0) + n; usedAt[id] = now; found = true; }
-        }
+            if (n > 0) {
+              open[id] = (open[id] || 0) + n;
+              usedAt[id] = now;
+              found = true;
+            }
+          }
         const target = raid || (killed.some(m => CAVE_IDS.has(m)) ? 'fight_caves' : killed[0]);
-        const clocks = tracker.suppliesClock, had2 = Object.assign({}, target && tracker.supplies[target]);
+        const clocks = tracker.suppliesClock,
+          had2 = Object.assign({}, target && tracker.supplies[target]);
         const start = () => ({ ms: 0, n: 0, base: Object.assign({}, had2), used: Object.assign({}, had2) });
         const some = !!target && Object.keys(open).length > 0;
         if (some) {
-            tracker.supplies[target] = addUp(had2, open);
-            tracker.suppliesOpen = {};
+          tracker.supplies[target] = addUp(had2, open);
+          tracker.suppliesOpen = {};
         }
         if (raid || target === 'fight_caves') {
-            // The time of a run is known when it ends. What was used in a run that began
-            // before the list did, or in one that failed, has none.
-            const began = raid ? !inside(before, raid) && inside(current, raid) : !Object.keys(had2).length;
-            if (!clocks[target] && began) clocks[target] = start();
-            const c = clocks[target], all = tracker.supplies[target] || {};
-            if (c && !cleared[target] && raid && inside(before, raid) && !inside(current, raid)) {
-                for (const id in all) c.base[id] = (c.base[id] || 0) + all[id] - (c.used[id] || 0);
-                c.used = Object.assign({}, all);
-            }
-        } else for (const m of killed) {
+          const began = raid ? !inside(before, raid) && inside(current, raid) : !Object.keys(had2).length;
+          if (!clocks[target] && began) clocks[target] = start();
+          const c = clocks[target],
+            all = tracker.supplies[target] || {};
+          if (c && !cleared[target] && raid && inside(before, raid) && !inside(current, raid)) {
+            for (const id in all) c.base[id] = (c.base[id] || 0) + all[id] - (c.used[id] || 0);
+            c.used = Object.assign({}, all);
+          }
+        } else
+          for (const m of killed) {
             const t = timed[m] && timed[m].at === now ? timed[m].ms : 0;
-            const c = clocks[m] || (clocks[m] = m === target ? start() : { ms: 0, n: 0, base: Object.assign({}, tracker.supplies[m]), used: {} });
-            if (t > 0) c.ms += t; else if (m === target) c.base = addUp(c.base, open);
+            const c =
+              clocks[m] ||
+              (clocks[m] =
+                m === target ? start() : { ms: 0, n: 0, base: Object.assign({}, tracker.supplies[m]), used: {} });
+            if (t > 0) c.ms += t;
+            else if (m === target) c.base = addUp(c.base, open);
             c.used = Object.assign({}, tracker.supplies[m]);
-        }
+          }
         for (const s in cleared) {
-            if (RAIDS[s] && inside(current, s)) continue;
-            const all = tracker.supplies[s] || {}, c = clocks[s];
-            if (!c || c.late) clocks[s] = { ms: 0, n: 0, base: Object.assign({}, all), used: Object.assign({}, all) };
-            else { c.ms += cleared[s].ms; c.n += cleared[s].n; c.used = Object.assign({}, all); }
-            delete cleared[s];
-            found = true;
+          if (RAIDS[s] && inside(current, s)) continue;
+          const all = tracker.supplies[s] || {},
+            c = clocks[s];
+          if (!c || c.late) clocks[s] = { ms: 0, n: 0, base: Object.assign({}, all), used: Object.assign({}, all) };
+          else {
+            c.ms += cleared[s].ms;
+            c.n += cleared[s].n;
+            c.used = Object.assign({}, all);
+          }
+          delete cleared[s];
+          found = true;
         }
         return found || some;
-    }
+      }
 
-    // What one item costs an hour, or a clear. Nothing until there is enough to go by.
-    function supplyPace(source, id) {
-        const c = tracker.suppliesClock[source], run = source === 'fight_caves' || !!RAIDS[source];
+      // Supplies used per hour or per clear.
+      function supplyPace(source, id) {
+        const c = tracker.suppliesClock[source],
+          run = source === 'fight_caves' || !!RAIDS[source];
         if (!c || !(run ? c.n > 0 && c.ms > 0 : c.ms >= 3 * 60000)) return null;
         const n = (c.used[id] || 0) - (c.base[id] || 0);
         return n > 0 ? { n, hour: n / (c.ms / 3600000), run: run ? n / c.n : 0 } : null;
-    }
-    const runWord = source => (RAIDS[source] ? 'clear' : 'completion');
-    function supplyRate(source, id) {
-        const p = supplyPace(source, id), short = x => (x >= 10 ? formatNumber(Math.round(x)) : String(+x.toFixed(1)));
-        return p ? (p.run ? '~' + short(p.run) + ' a ' + runWord(source) + ' · ' : '') + '~' + short(p.hour) + '/h' : '';
-    }
-    // "1,180 left, lasts about 3 h": in fighting time at the pace so far. For raids and the
-    // cave in runs as well, because that is how they are used up.
-    function leftText(source, id, left) {
-        if (!(left > 0)) return 'None left';
-        const p = supplyPace(source, id), text = formatNumber(left) + ' left';
-        if (!p) return text;
-        const m = left / p.hour * 60, h = Math.floor(m / 60), rest = Math.round((m - h * 60) / 10) * 10;
-        const n = p.run ? Math.floor(left / p.run + 1e-9) : 0, word = runWord(source);
-        if (p.run && n < 1) return text + ', not enough for another ' + word;
-        return text + (p.run ? ', enough for about ' + formatNumber(n) + ' ' + word + (n === 1 ? '' : 's') + ' or ' : ', lasts about ') + (m < 1 ? 'a minute' : m < 60 ? Math.floor(m) + ' min' : m < 600 ? (rest === 60 ? h + 1 : h) + ' h' + (rest % 60 ? ' ' + rest + ' min' : '') : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' days');
-    }
+      }
 
-    function checkKills() {
-        if (watchFight()) { renderNow(); if (tracker.activeView === 'monsters' && !tracker.panelHidden) renderMonsters(previous); }
+      const runWord = source => (RAIDS[source] ? 'clear' : 'completion');
+
+      function supplyRate(source, id) {
+        const p = supplyPace(source, id),
+          short = x => (x >= 10 ? formatNumber(Math.round(x)) : String(+x.toFixed(1)));
+        return p
+          ? (p.run ? '~' + short(p.run) + ' a ' + runWord(source) + ' · ' : '') + '~' + short(p.hour) + '/h'
+          : '';
+      }
+
+      // How many are left and how long they last.
+      function leftText(source, id, left) {
+        if (!(left > 0)) return 'None left';
+        const p = supplyPace(source, id),
+          text = formatNumber(left) + ' left';
+        if (!p) return text;
+        const m = (left / p.hour) * 60,
+          h = Math.floor(m / 60),
+          rest = Math.round((m - h * 60) / 10) * 10;
+        const n = p.run ? Math.floor(left / p.run + 1e-9) : 0,
+          word = runWord(source);
+        if (p.run && n < 1) return text + ', not enough for another ' + word;
+        return (
+          text +
+          (p.run
+            ? ', enough for about ' + formatNumber(n) + ' ' + word + (n === 1 ? '' : 's') + ' or '
+            : ', lasts about ') +
+          (m < 1
+            ? 'a minute'
+            : m < 60
+              ? Math.floor(m) + ' min'
+              : m < 600
+                ? (rest === 60 ? h + 1 : h) + ' h' + (rest % 60 ? ' ' + rest + ' min' : '')
+                : m < 2880
+                  ? Math.round(m / 60) + ' h'
+                  : Math.round(m / 1440) + ' days')
+        );
+      }
+
+      function checkKills() {
+        if (watchFight()) {
+          renderNow();
+          if (tracker.activeView === 'monsters' && !tracker.panelHidden) renderMonsters(previous);
+        }
         const current = readGameData();
 
         if (!current) return;
 
         if (!previous || saveNo(previous.data) !== saveNo(current.data)) {
-            previous = current;
-            run = ended = null;
-            carry = {};
-            first = true;
-            foughtAt = 0;
-            syncRaids(current, Date.now());
-            render(current);
-            return;
+          previous = current;
+          run = ended = null;
+          carry = {};
+          first = true;
+          foughtAt = 0;
+          syncRaids(current, Date.now());
+          render(current);
+          return;
         }
 
         let changed = false;
-        const now = Date.now();   // one time for everything found in this read
+        const now = Date.now();
         awayNow = current.data !== previous.data && awayGains(current.data);
-        if (awayNow) { run = ended = null; carry = {}; first = true; }
+        if (awayNow) {
+          run = ended = null;
+          carry = {};
+          first = true;
+        }
 
         {
-            const before = JSON.stringify(Object.values(tracker.activity).filter(a => a && a.start !== undefined).map(a => a.start));
-            syncRaids(current, now);
-            if (before !== JSON.stringify(Object.values(tracker.activity).filter(a => a && a.start !== undefined).map(a => a.start))) changed = true;
+          const before = JSON.stringify(
+            Object.values(tracker.activity)
+              .filter(a => a && a.start !== undefined)
+              .map(a => a.start),
+          );
+          syncRaids(current, now);
+          if (
+            before !==
+            JSON.stringify(
+              Object.values(tracker.activity)
+                .filter(a => a && a.start !== undefined)
+                .map(a => a.start),
+            )
+          )
+            changed = true;
         }
 
         const totalDifference = current.total - previous.total;
         newest = current;
 
         if (totalDifference > 0) {
-            tracker.sessionKills += totalDifference;
-            const day = today(tracker.days);
-            day.k = (day.k || 0) + totalDifference;
-            noteActive('#all', totalDifference, now);
-            changed = true;
+          tracker.sessionKills += totalDifference;
+          const day = today(tracker.days);
+          day.k = (day.k || 0) + totalDifference;
+          noteActive('#all', totalDifference, now);
+          changed = true;
         }
 
         for (const [monster, count] of Object.entries(current.monsters)) {
-            const oldCount = Number(previous.monsters[monster]) || 0;
-            const difference = count - oldCount;
+          const oldCount = Number(previous.monsters[monster]) || 0;
+          const difference = count - oldCount;
 
-            if (difference > 0) {
-                tracker.monsterKills[monster] =
-                    (tracker.monsterKills[monster] || 0) + difference;
-                tracker.lootKills[monster] =
-                    (tracker.lootKills[monster] || 0) + difference;
-                noteActive(monster, difference, now);
-                if (awayNow) awayKills[monster] = (awayKills[monster] || 0) + difference;
-                if (CAVE_IDS.has(monster)) noteCave(now);
-                // Cave loot is filed under 'fight_caves'; a completion is an Ignarok kill.
-                if (monster === CAVE_BOSS) tracker.lootKills.fight_caves = (tracker.lootKills.fight_caves || 0) + difference;
-                lootRev++;
+          if (difference > 0) {
+            tracker.monsterKills[monster] = (tracker.monsterKills[monster] || 0) + difference;
+            tracker.lootKills[monster] = (tracker.lootKills[monster] || 0) + difference;
+            noteActive(monster, difference, now);
+            if (awayNow) awayKills[monster] = (awayKills[monster] || 0) + difference;
+            if (CAVE_IDS.has(monster)) noteCave(now);
+            if (monster === CAVE_BOSS)
+              tracker.lootKills.fight_caves = (tracker.lootKills.fight_caves || 0) + difference;
+            lootRev++;
 
-                changed = true;
-            }
+            changed = true;
+          }
         }
 
         if (clearFromSave(previous, current, now)) changed = true;
 
-        // Monster loot comes from the save, so it is complete. If the save
-        // momentarily lacks the loot table, carry the previous one forward so
-        // the whole table is not counted as new drops when it returns; the
-        // first table seen only sets the baseline.
         if (!current.loot) current.loot = previous.loot;
-        const lootGained = previous.loot && current.loot
+        const lootGained =
+          previous.loot && current.loot
             ? applySaveLoot(previous.loot, current.loot, previous.raids, current.raids)
             : false;
 
-        for (const id in RAIDS) if (current.raids && current.raids[id] && current.raids[id].inRun && !(previous.raids && previous.raids[id] && previous.raids[id].inRun)) tracker.raidStart[id] = Object.assign({}, tracker.supplies[id]);
+        for (const id in RAIDS)
+          if (
+            current.raids &&
+            current.raids[id] &&
+            current.raids[id].inRun &&
+            !(previous.raids && previous.raids[id] && previous.raids[id].inRun)
+          )
+            tracker.raidStart[id] = Object.assign({}, tracker.supplies[id]);
         if (noteSupplies(previous, current, now)) changed = true;
         if (logRaids(current, now)) changed = true;
-        if (current.data !== previous.data) { if (settle(previous.monsters, current.monsters)) changed = true; if (awayNow) steady = false; else learnFight(Object.keys(current.monsters).filter(m => current.monsters[m] > (previous.monsters[m] || 0))); }
+        if (current.data !== previous.data) {
+          if (settle(previous.monsters, current.monsters)) changed = true;
+          if (awayNow) steady = false;
+          else learnFight(Object.keys(current.monsters).filter(m => current.monsters[m] > (previous.monsters[m] || 0)));
+        }
 
         if (changed || lootGained) {
-            saveTracker();
-            previous = current;
-            render(current);
+          saveTracker();
+          previous = current;
+          render(current);
         }
 
         previous = current;
-    }
+      }
 
-    // --------------------------------------------------
-    // GAME BAR BUTTON
-    // --------------------------------------------------
-    //
-    // The core makes the button, places the window and keeps one window open at a
-    // time. This part only draws the icon and says what happens on opening.
+      // ------------------------------------------------------------
+      // Game bar button
+      // ------------------------------------------------------------
 
-    // Skull and coin, drawn flat in the same style as the game's bar icons.
-    const DOCK_ICON =
+      // Icon for the game's bar.
+      const DOCK_ICON =
         '<svg class="dock-e" viewBox="10 8 80 80" width="96" height="96" aria-hidden="true" focusable="false" ' +
-            'xmlns="http://www.w3.org/2000/svg">' +
-            '<defs><clipPath id="ivt-shade"><rect x="55" y="0" width="40" height="96"/></clipPath>' +
-            '<path id="ivt-skull" d="M42 12c-16 0-28 11-28 26 0 9 4 16 11 21v9c0 3 2 5 5 5h24c3 0 5-2 5-5v-9c7-5 11-12 11-21 0-15-12-26-28-26z"/></defs>' +
-            '<use href="#ivt-skull" fill="#ebe4d2" stroke="#6b604a" stroke-width="2.6" stroke-linejoin="round"/>' +
-            '<use href="#ivt-skull" fill="#c9bea4" clip-path="url(#ivt-shade)"/>' +
-            '<ellipse cx="31" cy="40" rx="7" ry="8.5" fill="#262c37"/>' +
-            '<ellipse cx="53" cy="40" rx="7" ry="8.5" fill="#262c37"/>' +
-            '<path d="M42 50l-4.5 8h9z" fill="#262c37"/>' +
-            '<rect x="32" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
-            '<rect x="40.5" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
-            '<rect x="49" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
-            '<circle cx="69" cy="68" r="19" fill="#e0a526"/>' +
-            '<circle cx="69" cy="66" r="19" fill="#f7c948"/>' +
-            '<circle cx="69" cy="66" r="12.5" fill="none" stroke="#e0a526" stroke-width="3.5"/>' +
-            '<path d="M60 58a12 12 0 0 1 12-4" fill="none" stroke="#fff3b8" stroke-width="3" stroke-linecap="round"/>' +
+        'xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><clipPath id="ivt-shade"><rect x="55" y="0" width="40" height="96"/></clipPath>' +
+        '<path id="ivt-skull" d="M42 12c-16 0-28 11-28 26 0 9 4 16 11 21v9c0 3 2 5 5 5h24c3 0 5-2 5-5v-9c7-5 11-12 11-21 0-15-12-26-28-26z"/></defs>' +
+        '<use href="#ivt-skull" fill="#ebe4d2" stroke="#6b604a" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<use href="#ivt-skull" fill="#c9bea4" clip-path="url(#ivt-shade)"/>' +
+        '<ellipse cx="31" cy="40" rx="7" ry="8.5" fill="#262c37"/>' +
+        '<ellipse cx="53" cy="40" rx="7" ry="8.5" fill="#262c37"/>' +
+        '<path d="M42 50l-4.5 8h9z" fill="#262c37"/>' +
+        '<rect x="32" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
+        '<rect x="40.5" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
+        '<rect x="49" y="66" width="3" height="9" rx="1.5" fill="#b9ad92"/>' +
+        '<circle cx="69" cy="68" r="19" fill="#e0a526"/>' +
+        '<circle cx="69" cy="66" r="19" fill="#f7c948"/>' +
+        '<circle cx="69" cy="66" r="12.5" fill="none" stroke="#e0a526" stroke-width="3.5"/>' +
+        '<path d="M60 58a12 12 0 0 1 12-4" fill="none" stroke="#fff3b8" stroke-width="3" stroke-linecap="round"/>' +
         '</svg>';
 
-    const win = addWindow({
-        label: 'Loot Tracker', name: 'Loot', mark: 'data-ivt', el: host, typing: true,
+      const win = addWindow({
+        label: 'Loot Tracker',
+        name: 'Loot',
+        mark: 'data-ivt',
+        el: host,
+        typing: true,
         icon(old) {
-            const holder = document.createElement('span');
-            holder.innerHTML = DOCK_ICON;
-            const svg = holder.firstChild;
-            // Carry over any extra classes the game puts on its icons.
-            if (old && old.className && typeof old.className === 'string') svg.setAttribute('class', old.className);
-            return svg;
+          const holder = document.createElement('span');
+          holder.innerHTML = DOCK_ICON;
+          const svg = holder.firstChild;
+          if (old && old.className && typeof old.className === 'string') svg.setAttribute('class', old.className);
+          return svg;
         },
         onButton(button) {
-            // Use the game's own UI font for the sheet.
-            const label = button.querySelector('.dock-n');
-            if (label) host.style.setProperty('--ivt-font', getComputedStyle(label).fontFamily);
-            applyFlash();
+          // Use the game's own font.
+          const label = button.querySelector('.dock-n');
+          if (label) host.style.setProperty('--ivt-font', getComputedStyle(label).fontFamily);
+          applyFlash();
         },
         show(on) {
-            tracker.panelHidden = !on;
-            host.style.display = on ? '' : 'none';
-            if (on) {
-                flashUntil = 0;
-                if (previous) render(previous);
-            }
-            saveTracker();
-            applyFlash();
-        }
-    });
-    const setPanelHidden = hidden => win.set(!hidden);
-
-    // Console helper: window.idlevaleTracker.unmatched() lists the items that
-    // could not be rated from their monster's Wiki table (the game's item id
-    // does not match any Wiki entry). Plain items such as coins, bones, runes,
-    // herbs and seeds are expected to be on the list; they have no rarity.
-    PAGE.idlevaleTracker = {
-        setRarity(name, rarity, n) {
-            const ok = addOverride(name, rarity, n);
-            if (ok) { renderData(); renderLoot(); }
-            return ok;
+          tracker.panelHidden = !on;
+          host.style.display = on ? '' : 'none';
+          if (on) {
+            flashUntil = 0;
+            if (previous) render(previous);
+          }
+          saveTracker();
+          applyFlash();
         },
-        unmatched() {
-            const out = [];
-            for (const [key, sources] of Object.entries(tracker.lootSources)) {
-                for (const [source, qty] of Object.entries(sources)) {
-                    if (!tableFor(source) || BARROWS_GOLD_KEYS.has(key)) continue;
-                    if (!sourceEntry(source, key)) {
-                        out.push({ monster: source, id: tracker.lootIds[key] || null, name: displayName(key), qty });
-                    }
-                }
-            }
-            console.table(out);
-            return out;
-        }
-    };
+      });
+      const setPanelHidden = hidden => win.set(!hidden);
 
-    // --------------------------------------------------
-    // INITIALIZE
-    // --------------------------------------------------
+      // ------------------------------------------------------------
+      // Initialize
+      // ------------------------------------------------------------
 
-    previous = readGameData();
+      previous = readGameData();
 
-    updateView();
+      updateView();
 
-    if (previous) {
+      if (previous) {
         render(previous);
-    }
+      }
 
-    onChat(chatLine);
-    setTimeout(() => updateBackupNag(true), 3000);
+      onChat(chatLine);
+      setTimeout(() => updateBackupNag(true), 3000);
 
-    saveTracker();                                // with the mark
-    onLast(checkKills);
-    for (const id of ['ancestral_hat', 'ancestral_top', 'ancestral_bottom', 'veyl_hat', 'veyl_top', 'veyl_bottom', 'hunters_cloak', 'ring_of_fortune']) {
+      saveTracker();
+      onLast(checkKills);
+      for (const id of [
+        'ancestral_hat',
+        'ancestral_top',
+        'ancestral_bottom',
+        'veyl_hat',
+        'veyl_top',
+        'veyl_bottom',
+        'hunters_cloak',
+        'ring_of_fortune',
+      ]) {
         const key = aliasKey('', canonKey(id));
         for (const [source, qty] of Object.entries(tracker.lootSources[key] || {})) {
-            const e = entryFor(source, key), t = tracker.lootTimes[source] || Date.now();
-            if (!(qty > 0) || !e || e.typical || (tracker.lastDrop[source] || {})[key] !== undefined) continue;
-            noteDrop(source, key);
-            if (tracker.lastRare[source] && tracker.lastRare[source].key === key) tracker.lastRare[source].t = t;
-            tracker.rareLog.push({ t, source, key, qty, rarity: e.rarity, n: e.n });
-            tracker.rareLog.sort((x, y) => x.t - y.t);
-            lootRev++;
-            saveTracker();
+          const e = entryFor(source, key),
+            t = tracker.lootTimes[source] || Date.now();
+          if (!(qty > 0) || !e || e.typical || (tracker.lastDrop[source] || {})[key] !== undefined) continue;
+          noteDrop(source, key);
+          if (tracker.lastRare[source] && tracker.lastRare[source].key === key) tracker.lastRare[source].t = t;
+          tracker.rareLog.push({ t, source, key, qty, rarity: e.rarity, n: e.n });
+          tracker.rareLog.sort((x, y) => x.t - y.t);
+          lootRev++;
+          saveTracker();
         }
-    }
+      }
 
-    setInterval(checkKills, POLL_INTERVAL);
+      setInterval(checkKills, POLL_INTERVAL);
 
-    setInterval(() => {
+      setInterval(() => {
         renderNow();
         $('cph').textContent = formatRate(getCPH());
         $('clues').textContent = formatNumber(tracker.sessionClues);
@@ -5581,170 +6517,216 @@ PARTS.push({ ...{"id":"loot","name":"Loot Tracker","old":"IdleVale Loot Tracker"
         raidEnds();
         applyFlash();
         readPetPics();
-    }, 1000);
+      }, 1000);
 
-    setTimeout(() => { alertsLive = true; }, 5000);
+      setTimeout(() => {
+        alertsLive = true;
+      }, 5000);
 
-    saveTracker();
+      saveTracker();
+    },
+  });
 
-    console.log('[IdleVale Loot Tracker] v7.47 started successfully.');
-})();
-} });
+  // ------------------------------------------------------------
+  // XP Tracker
+  // ------------------------------------------------------------
+  PARTS.push({
+    id: 'skilling',
+    name: 'XP Tracker',
+    old: 'IdleVale Skilling Tracker',
+    host: 'idlevale-skilling-tracker',
+    keys: ['idlevale-skilling-tracker-v1'],
+    solo: ['idlevale-skilling-tracker-v1'],
+    marks: '',
+    run({
+      gameSave,
+      saveNo,
+      awayGains,
+      countItems,
+      onLast,
+      onChat,
+      newCount,
+      saveCopy,
+      backups,
+      addWindow,
+      alerts,
+      alarm,
+      canCall,
+      localStorage,
+      console,
+      setInterval,
+      setTimeout,
+      clearTimeout,
+      requestAnimationFrame,
+      MutationObserver,
+      ResizeObserver,
+      onWindow,
+      onDocument,
+    }) {
+      const TRACKER_KEY = 'idlevale-skilling-tracker-v1';
+      const POLL_MS = 250; // The game saves about every 15 s
+      const GAP_MS = 5 * 60 * 1000; // A longer pause stops a skill's clock
+      const FARM_GAP_MS = 2 * 60 * 60 * 1000; // Crops take 40-80 minutes
+      const SWITCH_MS = 60 * 1000;
+      const RECENT_MS = 10 * 60 * 1000; // Headline rates cover this much active time
+      const UNDO_MS = 8000;
 
-// ===========================================================================
-// IDLEVALE SKILLING TRACKER, from v0.1.11. The core gives it the save, the chat, its button, its window, storage and timers.
-// ===========================================================================
-PARTS.push({ ...{"id":"skilling","name":"Skilling Tracker","old":"IdleVale Skilling Tracker","host":"idlevale-skilling-tracker","keys":["idlevale-skilling-tracker-v1"],"solo":["idlevale-skilling-tracker-v1"],"marks":""}, run({ gameSave, saveNo, awayGains, countItems, onLast, onChat, newCount, saveCopy, addWindow, alerts, alarm, canCall, localStorage, console, setInterval, setTimeout, clearTimeout, requestAnimationFrame, MutationObserver, ResizeObserver, onWindow, onDocument }) {
-// Works with the IdleVale UI & Chat plugin, which finds these by name. Changing
-// any of them breaks that plugin or its saved layouts:
-//   the host id "idlevale-skilling-tracker", its open shadow root, and #panel in it
-//   the bar button: a .dock-b directly in the bar, aria-label "Skilling Tracker",
-//   no data-v, .on and aria-pressed while open, one click opens or closes
-//   the .dock-n label and .dock-e icon in that button
+      // ------------------------------------------------------------
+      // Prices
+      // ------------------------------------------------------------
 
-(() => {
-    'use strict';
-
-    const VERSION = '0.1.11';
-    const GAME_KEY = 'hollowbrook-proto-v2';      // read only, never written
-    const TRACKER_KEY = 'idlevale-skilling-tracker-v1';
-    const POLL_MS = 250;                          // the game itself saves about every 15 s
-    const GAP_MS = 5 * 60 * 1000;                 // a longer pause stops a skill's clock
-    const FARM_GAP_MS = 2 * 60 * 60 * 1000;       // crops take 40-80 minutes
-    const SWITCH_MS = 60 * 1000;                  // training something else stops the old clock
-    const RECENT_MS = 10 * 60 * 1000;             // headline rates cover this much active time
-    const UNDO_MS = 8000;
-
-    // ---------------------------------------------------------------- prices
-    // Item values from the official wiki, 2026-12-22. "id:value" or
-    // "id:value:Name" when the game's name differs from the id. Items the wiki
-    // gives no value for (tokens, outfits, pets) are left out.
-
-    const VALUES = Object.create(null);
-    for (const part of VALUES_RAW.split(/[;\n]+/)) {
+      const VALUES = Object.create(null);
+      for (const part of VALUES_RAW.split(/[;\n]+/)) {
         const [id, value] = part.trim().split(':');
         if (!id) continue;
         VALUES[id] = Number(value);
-    }
+      }
 
-    const known = id => typeof id === 'string' && id in VALUES;
+      const known = id => typeof id === 'string' && id in VALUES;
 
-    const BASES = {
+      const BASES = {
         sell: { label: 'Sell to Herbert (40% of value)', rate: 0.4 },
         pet: { label: 'Sell with Gutrot Jr. (44% of value)', rate: 0.44, shop: 0.9 },
         pet5: { label: 'Sell with Gutrot Jr., bond 5 (48% of value)', rate: 0.48, shop: 0.8 },
         alch: { label: 'Alch (70% of value, less 400 for runes)', rate: 0.7 },
-        full: { label: 'Full item value', rate: 1 }
-    };
+        full: { label: 'Full item value', rate: 1 },
+      };
 
-    // What an item costs to replace when that isn't its selling price.
-    // Life runes: 40 coins each, reported by the user.
-    const COST = { nature_rune: 40 };
-    const FOOD = ['anchovies', 'anglerfish', 'bread', 'saradomin_brew', 'cake', 'cooked_beef', 'cooked_chicken', 'karambwan', 'dark_crab', 'lobster', 'monkfish', 'salmon', 'shark', 'shrimp', 'swordfish', 'trout'];
-    const ALCH_RUNES = 10;                        // life runes per alch; a staff covers the fire runes
-    const shopRune = () => COST.nature_rune * (BASES[tracker.basis].shop || 1);
-    // Of a life rune that is used: what you typed, else your own price for the item, else Herbert's.
-    const runeCost = () => tracker.runeCost ?? tracker.prices.nature_rune ?? shopRune();
-    const alchCoins = id => Math.floor((VALUES[id] || 0) * 0.7);
+      // Replacement cost, where it differs from the selling price.
+      const COST = { nature_rune: 40 };
+      const FOOD = [
+        'anchovies',
+        'anglerfish',
+        'bread',
+        'saradomin_brew',
+        'cake',
+        'cooked_beef',
+        'cooked_chicken',
+        'karambwan',
+        'dark_crab',
+        'lobster',
+        'monkfish',
+        'salmon',
+        'shark',
+        'shrimp',
+        'swordfish',
+        'trout',
+      ];
+      const ALCH_RUNES = 10;
+      const shopRune = () => COST.nature_rune * (BASES[tracker.basis].shop || 1);
+      // Cost of a used life rune: the player's price, or Herbert's.
+      const runeCost = () => tracker.runeCost ?? tracker.prices.nature_rune ?? shopRune();
+      const alchCoins = id => Math.floor((VALUES[id] || 0) * 0.7);
 
-    // n is the quantity gained (or used, if negative).
-    function priceOf(id, n) {
+      // Price of one item. A negative quantity means it was used.
+      function priceOf(id, n) {
         if (id === 'coins') return 1;
         if (n < 0 && id === 'nature_rune') return runeCost();
         const own = tracker.prices[id];
         if (own !== undefined) return own;
-        const value = VALUES[id] || 0, sell = value * (BASES[tracker.basis].shop ? BASES[tracker.basis] : BASES.sell).rate;
+        const value = VALUES[id] || 0,
+          sell = value * (BASES[tracker.basis].shop ? BASES[tracker.basis] : BASES.sell).rate;
         if (tracker.basis === 'full') return value;
         if (tracker.basis === 'alch') return Math.max(sell, alchCoins(id) - ALCH_RUNES * runeCost());
         return sell;
-    }
+      }
 
-    function worth(items) {
+      function worth(items) {
         let sum = 0;
         for (const id in items) sum += items[id] * priceOf(id, items[id]);
         return sum;
-    }
+      }
 
-    // Alchs between two saves: items gone, matched with coins gained at the
-    // alch price. Selling pays far less, so it can't be mistaken for alching.
-    // Alched items are taken out of the list: the user counts them as free, so
-    // an alch's profit is its coins less the runes.
-    function takeAlched(items) {
+      // Finds alched items by matching lost items with the coins gained.
+      function takeAlched(items) {
         let coins = items.coins || 0;
         const alched = {};
-        const gone = Object.keys(items).filter(id => items[id] < 0 && !id.endsWith('_rune') && alchCoins(id) > 0)
-            .sort((a, b) => VALUES[b] - VALUES[a]);
+        const gone = Object.keys(items)
+          .filter(id => items[id] < 0 && !id.endsWith('_rune') && alchCoins(id) > 0)
+          .sort((a, b) => VALUES[b] - VALUES[a]);
         for (const id of gone) {
-            const n = Math.min(-items[id], Math.floor(coins / alchCoins(id)));
-            if (n <= 0) continue;
-            alched[id] = n;
-            coins -= n * alchCoins(id);
-            items[id] += n;
-            if (!items[id]) delete items[id];
+          const n = Math.min(-items[id], Math.floor(coins / alchCoins(id)));
+          if (n <= 0) continue;
+          alched[id] = n;
+          coins -= n * alchCoins(id);
+          items[id] += n;
+          if (!items[id]) delete items[id];
         }
         return alched;
-    }
+      }
 
-    // ---------------------------------------------------------------- levels
-    const XP_FOR = [0, 0];
-    for (let l = 1, p = 0; l < 99; l++) {
+      // ------------------------------------------------------------
+      // Levels
+      // ------------------------------------------------------------
+      const XP_FOR = [0, 0];
+      for (let l = 1, p = 0; l < 99; l++) {
         p += Math.floor(l + 300 * Math.pow(2, l / 7));
         XP_FOR[l + 1] = Math.floor(p / 4);
-    }
-    function levelFor(xp) {
+      }
+
+      function levelFor(xp) {
         let l = 1;
         while (l < 99 && xp >= XP_FOR[l + 1]) l++;
         return l;
-    }
+      }
 
-    // "85" is a level; "15m", "2.5m", "500k" and "13,034,431" are XP.
-    function parseGoal(text) {
-        const t = String(text || '').trim().toLowerCase().replace(/[,\s]/g, '');
+      // Reads a goal: "85" is a level; "15m", "500k" and "13,034,431" are XP.
+      function parseGoal(text) {
+        const t = String(text || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[,\s]/g, '');
         const m = t.match(/^(\d+(?:\.\d+)?)([km]?)$/);
         if (!m) return null;
         const n = Number(m[1]);
         if (m[2]) return { xp: n * (m[2] === 'k' ? 1e3 : 1e6) };
         if (Number.isInteger(n) && n >= 2 && n <= 99) return { xp: XP_FOR[n], level: n };
         return n >= 1000 ? { xp: n } : null;
-    }
+      }
 
-    // -------------------------------------------------------------- the save
-    // Items can sit in several places, and moving them between those places
-    // must not look like profit, so everything held is added together.
-    const ID_KEYS = ['id', 'item', 'i', 'k', 'key'];
-    const QTY_KEYS = ['n', 'q', 'qty', 'count', 'amount', 'c', 'num'];
+      // ------------------------------------------------------------
+      // Reading the save
+      // ------------------------------------------------------------
+      const ID_KEYS = ['id', 'item', 'i', 'k', 'key'];
+      const QTY_KEYS = ['n', 'q', 'qty', 'count', 'amount', 'c', 'num'];
 
-    function quantityIn(obj) {
+      function quantityIn(obj) {
         for (const k of QTY_KEYS) if (typeof obj[k] === 'number') return obj[k];
         return null;
-    }
+      }
 
-    function collect(v, add) {
+      function collect(v, add) {
         if (!v) return;
-        if (typeof v === 'string') { if (known(v)) add(v, 1); return; }
+        if (typeof v === 'string') {
+          if (known(v)) add(v, 1);
+          return;
+        }
         if (typeof v !== 'object') return;
         if (Array.isArray(v)) {
-            if (v.length === 2 && known(v[0]) && typeof v[1] === 'number') add(v[0], v[1]);
-            else for (const e of v) collect(e, add);
-            return;
+          if (v.length === 2 && known(v[0]) && typeof v[1] === 'number') add(v[0], v[1]);
+          else for (const e of v) collect(e, add);
+          return;
         }
         const idKey = ID_KEYS.find(k => known(v[k]));
         if (idKey) {
-            const n = quantityIn(v);
-            add(v[idKey], n === null ? 1 : n);
-            return;
+          const n = quantityIn(v);
+          add(v[idKey], n === null ? 1 : n);
+          return;
         }
         for (const k in v) {
-            const e = v[k];
-            if (typeof e === 'number') { if (known(k)) add(k, e); }
-            else if (known(k) && e && typeof e === 'object' && quantityIn(e) !== null) add(k, quantityIn(e));
-            else collect(e, add);
+          const e = v[k];
+          if (typeof e === 'number') {
+            if (known(k)) add(k, e);
+          } else if (known(k) && e && typeof e === 'object' && quantityIn(e) !== null) add(k, quantityIn(e));
+          else collect(e, add);
         }
-    }
+      }
 
-    function holdings(data) {
+      function holdings(data) {
         const held = {};
-        const add = (id, n) => { if (Number.isFinite(n)) held[id] = (held[id] || 0) + n; };
+        const add = (id, n) => {
+          if (Number.isFinite(n)) held[id] = (held[id] || 0) + n;
+        };
         collect(data.bank, add);
         collect(data.bag, add);
         collect(data.pack, add);
@@ -5752,353 +6734,496 @@ PARTS.push({ ...{"id":"skilling","name":"Skilling Tracker","old":"IdleVale Skill
         collect(data.eq, add);
         if (!(data.eq && data.eq.ammo)) collect(data.ammo, add);
         if (typeof data.coalBag === 'number') add('coal', data.coalBag);
-        if (typeof data.pouch === 'number') add('rune_essence', data.pouch); else collect(data.pouch, add);
-        if (typeof data.ammo === 'number' && data.eq && known(data.eq.ammo)) add(data.eq.ammo, data.ammo - 1);     // eq counted one already
+        if (typeof data.pouch === 'number') add('rune_essence', data.pouch);
+        else collect(data.pouch, add);
+        if (typeof data.ammo === 'number' && data.eq && known(data.eq.ammo)) add(data.eq.ammo, data.ammo - 1); // One is already counted in eq
         return held;
-    }
+      }
 
-    let lastRaw = null;
-    const addItemsOf = (...tables) => { const out = {}; for (const t of tables) for (const id in t || {}) out[id] = (out[id] || 0) + (Number(t[id]) || 0); return out; };
-    function readGame() {
+      let lastRaw = null;
+      const addItemsOf = (...tables) => {
+        const out = {};
+        for (const t of tables) for (const id in t || {}) out[id] = (out[id] || 0) + (Number(t[id]) || 0);
+        return out;
+      };
+
+      function readGame() {
         try {
-            const raw = gameSave();
-            if (!raw || raw === lastRaw) return null;   // unchanged: nothing to parse
-            const data = raw;
-            lastRaw = raw;
-            if (!data || !data.xp || typeof data.xp !== 'object') return null;
-            const xp = {};
-            for (const k in data.xp) if (typeof data.xp[k] === 'number') xp[k] = data.xp[k];
-            const banked = {};
-            collect(data.bank, (id, n) => { banked[id] = (banked[id] || 0) + n; });
-            return { no: saveNo(raw), away: awayGains(raw), xp, held: holdings(data), banked, hasBank: !!data.bank, kills: data.stats && Number(data.stats.kills) || 0,
-                spoils: data.loot ? addItemsOf(data.loot.raids, data.loot.fight_caves) : {} };
+          const raw = gameSave();
+          if (!raw || raw === lastRaw) return null; // Unchanged: nothing to parse
+          const data = raw;
+          lastRaw = raw;
+          if (!data || !data.xp || typeof data.xp !== 'object') return null;
+          const xp = {};
+          for (const k in data.xp) if (typeof data.xp[k] === 'number') xp[k] = data.xp[k];
+          const banked = {};
+          collect(data.bank, (id, n) => {
+            banked[id] = (banked[id] || 0) + n;
+          });
+          return {
+            no: saveNo(raw),
+            away: awayGains(raw),
+            xp,
+            held: holdings(data),
+            banked,
+            hasBank: !!data.bank,
+            kills: (data.stats && Number(data.stats.kills)) || 0,
+            spoils: data.loot ? addItemsOf(data.loot.raids, data.loot.fight_caves) : {},
+          };
         } catch (e) {
-            return null;
+          return null;
         }
-    }
+      }
 
-    // --------------------------------------------------------------- tracker
-    const newTotal = () => ({ ms: 0, last: 0, items: {}, alched: {}, timedItems: {}, timedAlched: {}, gained: {}, used: {} });
-    const OUTFITS = {
-        mining: 'prospector_helmet prospector_jacket prospector_legs prospector_boots', woodcutting: 'lumberjack_hat lumberjack_top lumberjack_legs lumberjack_boots',
-        thieving: 'rogue_mask rogue_top rogue_trousers rogue_boots', fishing: 'angler_hat angler_top angler_waders angler_boots',
-        smithing: 'smith_tunic smith_trousers smith_gloves smith_boots', herblore: 'herbalist_wreath herbalist_top herbalist_robe herbalist_sandals',
-        runecraft: 'riftwalker_hood riftwalker_top riftwalker_robe riftwalker_boots', cooking: 'chef_hat chef_jacket chef_trousers chef_clogs',
-        prayer: 'lightbearer_hood lightbearer_top lightbearer_robe lightbearer_sandals', crafting: 'artisan_loupe artisan_apron artisan_trousers artisan_boots',
-        fletching: 'artisan_loupe artisan_apron artisan_trousers artisan_boots', farming: 'farmer_strawhat farmer_shirt farmer_trousers farmer_boots',
-        agility: 'graceful_hood graceful_top graceful_legs graceful_gloves graceful_boots graceful_cape'
-    };
-    const EXTRA_GEAR = {
-        mining: { ruby_necklace_e: 'Miner’s charm (+3% success)' }, woodcutting: { emerald_necklace_e: 'Woodsman’s charm (+3% success)' },
-        fishing: { sapphire_necklace_e: 'Angler’s charm (+3% success)' }, smithing: { forgeheart_ring: 'Forgeheart ring (10% chance to save a bar)' },
-        thieving: { dodgy_necklace: 'Dodgy necklace (25% chance to escape)' }
-    };
-    const HELPERS = {
-        mining: 'canary', woodcutting: 'stumpy', fishing: 'heron', cooking: 'sous_chef_rat', smithing: 'anvil_pup', herblore: 'herb_bee', crafting: 'gem_beetle',
-        fletching: 'woodpecker', runecraft: 'riftling', farming: 'tangleroot', thieving: 'rocky', agility: 'giant_squirrel', prayer: 'halo_moth'
-    };
-    // What to say for a skill, or null. The save has what you wear in `eq`, your pets in
-    // `pets` and the one that follows you in `pet`.
-    function unused(k, data) {
-        const outfit = (OUTFITS[k] || '').split(' ').filter(Boolean), extra = EXTRA_GEAR[k] || {}, ids = [...outfit, ...Object.keys(extra)];
-        const worn = new Set(Object.values(data.eq || {}).filter(v => typeof v === 'string')), own = countItems(data, Object.fromEntries(ids.map(id => [id, 1])));
-        const left = outfit.filter(id => own[id] > 0 && !worn.has(id)), more = Object.keys(extra).filter(id => own[id] > 0 && !worn.has(id));
-        const pet = HELPERS[k], pets = Array.isArray(data.pets) ? data.pets : Object.keys(data.pets || {}), out = [];
+      // ------------------------------------------------------------
+      // Tracker data
+      // ------------------------------------------------------------
+      const newTotal = () => ({
+        ms: 0,
+        last: 0,
+        items: {},
+        alched: {},
+        timedItems: {},
+        timedAlched: {},
+        gained: {},
+        used: {},
+      });
+      const OUTFITS = {
+        mining: 'prospector_helmet prospector_jacket prospector_legs prospector_boots',
+        woodcutting: 'lumberjack_hat lumberjack_top lumberjack_legs lumberjack_boots',
+        thieving: 'rogue_mask rogue_top rogue_trousers rogue_boots',
+        fishing: 'angler_hat angler_top angler_waders angler_boots',
+        smithing: 'smith_tunic smith_trousers smith_gloves smith_boots',
+        herblore: 'herbalist_wreath herbalist_top herbalist_robe herbalist_sandals',
+        runecraft: 'riftwalker_hood riftwalker_top riftwalker_robe riftwalker_boots',
+        cooking: 'chef_hat chef_jacket chef_trousers chef_clogs',
+        prayer: 'lightbearer_hood lightbearer_top lightbearer_robe lightbearer_sandals',
+        crafting: 'artisan_loupe artisan_apron artisan_trousers artisan_boots',
+        fletching: 'artisan_loupe artisan_apron artisan_trousers artisan_boots',
+        farming: 'farmer_strawhat farmer_shirt farmer_trousers farmer_boots',
+        agility: 'graceful_hood graceful_top graceful_legs graceful_gloves graceful_boots graceful_cape',
+      };
+      const EXTRA_GEAR = {
+        mining: { ruby_necklace_e: 'Miner’s charm (+3% success)' },
+        woodcutting: { emerald_necklace_e: 'Woodsman’s charm (+3% success)' },
+        fishing: { sapphire_necklace_e: 'Angler’s charm (+3% success)' },
+        smithing: { forgeheart_ring: 'Forgeheart ring (10% chance to save a bar)' },
+        thieving: { dodgy_necklace: 'Dodgy necklace (25% chance to escape)' },
+      };
+      const HELPERS = {
+        mining: 'canary',
+        woodcutting: 'stumpy',
+        fishing: 'heron',
+        cooking: 'sous_chef_rat',
+        smithing: 'anvil_pup',
+        herblore: 'herb_bee',
+        crafting: 'gem_beetle',
+        fletching: 'woodpecker',
+        runecraft: 'riftling',
+        farming: 'tangleroot',
+        thieving: 'rocky',
+        agility: 'giant_squirrel',
+        prayer: 'halo_moth',
+      };
+
+      // Owned outfits, tools and pets that are not in use for a skill.
+      function unused(k, data) {
+        const outfit = (OUTFITS[k] || '').split(' ').filter(Boolean),
+          extra = EXTRA_GEAR[k] || {},
+          ids = [...outfit, ...Object.keys(extra)];
+        const worn = new Set(Object.values(data.eq || {}).filter(v => typeof v === 'string')),
+          own = countItems(data, Object.fromEntries(ids.map(id => [id, 1])));
+        const left = outfit.filter(id => own[id] > 0 && !worn.has(id)),
+          more = Object.keys(extra).filter(id => own[id] > 0 && !worn.has(id));
+        const pet = HELPERS[k],
+          pets = Array.isArray(data.pets) ? data.pets : Object.keys(data.pets || {}),
+          out = [];
         const set = left.length && outfit.every(id => worn.has(id) || own[id] > 0);
         if (left.length) out.push(left.map(itemName).join(', ') + (set ? ' (full set: +2.5% XP)' : ' (+0.5% XP each)'));
         for (const id of more) out.push(extra[id]);
-        if (pet && pets.includes(pet) && data.pet !== pet) out.push('Your pet ' + (pet === 'tangleroot' ? 'Knotroot' : itemName(pet)));
+        if (pet && pets.includes(pet) && data.pet !== pet)
+          out.push('Your pet ' + (pet === 'tangleroot' ? 'Knotroot' : itemName(pet)));
         return out.length ? out : null;
-    }
-    const fresh = () => ({ combat: {}, days: {}, itemGoals: {}, goalsMet: {}, noGear: {}, skills: {}, all: newTotal(), goals: {}, prices: {}, runeCost: null, basis: 'sell', view: '', open: true });
-    let tracker = fresh();
-    try {
+      }
+
+      const fresh = () => ({
+        combat: {},
+        days: {},
+        itemGoals: {},
+        goalsMet: {},
+        noGear: {},
+        skills: {},
+        all: newTotal(),
+        goals: {},
+        prices: {},
+        runeCost: null,
+        basis: 'sell',
+        view: '',
+        open: true,
+      });
+      let tracker = fresh();
+      try {
         const saved = JSON.parse(localStorage.getItem(TRACKER_KEY));
         if (saved && typeof saved === 'object') {
-            for (const k in tracker) if (saved[k] !== undefined && saved[k] !== null) tracker[k] = saved[k];
-            if (!BASES[tracker.basis]) tracker.basis = 'sell';
-            if (!(tracker.runeCost >= 0)) tracker.runeCost = null;
+          for (const k in tracker) if (saved[k] !== undefined && saved[k] !== null) tracker[k] = saved[k];
+          if (!BASES[tracker.basis]) tracker.basis = 'sell';
+          if (!(tracker.runeCost >= 0)) tracker.runeCost = null;
         }
-    } catch (e) { /* start clean */ }
+      } catch (e) {}
 
-    // Totals kept by an older version: worked out from what each skill recorded.
-    if (!tracker.all.gained) {
+      if (!tracker.all.gained) {
         tracker.all.gained = {};
         tracker.all.used = {};
         for (const s of Object.values(tracker.skills)) split(tracker.all, s.items || {}, {});
         split(tracker.all, {}, tracker.all.alched || {});
-    }
+      }
 
-    // Everything that came in and everything that went out, side by side. Their
-    // difference would hide a log that was cut and then fletched.
-    function split(to, items, alched) {
-        for (const id in items) if (items[id]) {
+      // Adds items to the gained and used totals.
+      function split(to, items, alched) {
+        for (const id in items)
+          if (items[id]) {
             const side = items[id] > 0 ? to.gained : to.used;
             side[id] = (side[id] || 0) + Math.abs(items[id]);
-        }
+          }
         for (const id in alched) if (alched[id]) to.used[id] = (to.used[id] || 0) + alched[id];
-    }
+      }
 
-    function save() {
-        try { localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker)); } catch (e) { /* storage full */ }
-    }
+      function save() {
+        try {
+          localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker));
+        } catch (e) {}
+      }
 
-    // A clock never carries over a page load: time while closed isn't measured.
-    for (const s of Object.values(tracker.skills)) s.last = 0;
-    tracker.all.last = 0;
-    const stopCombat = () => { for (const s of Object.values(tracker.combat)) s.last = 0; };
-    stopCombat();
+      for (const s of Object.values(tracker.skills)) s.last = 0;
+      tracker.all.last = 0;
+      const stopCombat = () => {
+        for (const s of Object.values(tracker.combat)) s.last = 0;
+      };
+      stopCombat();
 
-    const newSkill = () => ({
-        xp: 0, items: {},                    // everything since the last reset
-        ms: 0, timedXp: 0, timedItems: {},   // only what has a measured time
-        recent: [], stale: false, last: 0, seen: 0
-    });
+      const newSkill = () => ({
+        xp: 0,
+        items: {}, // Everything since the last reset
+        ms: 0,
+        timedXp: 0,
+        timedItems: {}, // Only what has a measured time
+        recent: [],
+        stale: false,
+        last: 0,
+        seen: 0,
+      });
 
-    function addItems(target, delta) {
+      function addItems(target, delta) {
         for (const id in delta) {
-            const n = (target[id] || 0) + delta[id];
-            if (n) target[id] = n; else delete target[id];
+          const n = (target[id] || 0) + delta[id];
+          if (n) target[id] = n;
+          else delete target[id];
         }
-    }
+      }
 
-    // Trained only by fighting. Prayer comes from bones, and Magic also from alching.
-    const FIGHT = new Set(['attack', 'strength', 'defence', 'ranged', 'hitpoints', 'slayer']);
-    // v0.29.0 to v0.31.0 had Slayer as a skill of its own.
-    if (tracker.skills.slayer && !tracker.combat.slayer) tracker.combat.slayer = tracker.skills.slayer;
-    for (const k of FIGHT) delete tracker.skills[k];
-    if (FIGHT.has(tracker.view)) tracker.view = 'combat';
-    // v0.32.0 to v0.32.2 kept only the sum for the day. What was trained since then fits it, unless
-    // it was reset or a day went by. Slayer may hold older XP, so it gets what the others leave.
-    {
-        const day = tracker.days[dayKey()], c = tracker.combat;
+      // Combat skills
+      const FIGHT = new Set(['attack', 'strength', 'defence', 'ranged', 'hitpoints', 'slayer']);
+      if (tracker.skills.slayer && !tracker.combat.slayer) tracker.combat.slayer = tracker.skills.slayer;
+      for (const k of FIGHT) delete tracker.skills[k];
+      if (FIGHT.has(tracker.view)) tracker.view = 'combat';
+      {
+        const day = tracker.days[dayKey()],
+          c = tracker.combat;
         if (day && day.by && day.by.combat && !day.fight && c.all && Math.abs(c.all.xp - day.by.combat) <= 5) {
-            const others = Object.keys(c).filter(k => k !== 'all' && k !== 'slayer'), left = Math.round(c.all.xp - others.reduce((a, k) => a + c[k].xp, 0));
-            if (left >= 0) day.fight = { ...Object.fromEntries(others.map(k => [k, Math.round(c[k].xp)])), ...(left > 0 ? { slayer: left } : {}) };
+          const others = Object.keys(c).filter(k => k !== 'all' && k !== 'slayer'),
+            left = Math.round(c.all.xp - others.reduce((a, k) => a + c[k].xp, 0));
+          if (left >= 0)
+            day.fight = {
+              ...Object.fromEntries(others.map(k => [k, Math.round(c[k].xp)])),
+              ...(left > 0 ? { slayer: left } : {}),
+            };
         }
-    }
-    const COMBAT = new Set(['attack', 'strength', 'defence', 'ranged', 'magic', 'hitpoints', 'prayer', 'slayer']);
+      }
+      const COMBAT = new Set(['attack', 'strength', 'defence', 'ranged', 'magic', 'hitpoints', 'prayer', 'slayer']);
 
-    function record(skill, xp, items, now, into = tracker.skills) {
+      function record(skill, xp, items, now, into = tracker.skills) {
         const s = into[skill] || (into[skill] = newSkill());
         const d = s.last ? now - s.last : 0;
         s.xp += xp;
-        const day = today(tracker.days), name = into === tracker.skills ? skill : 'combat';
+        const day = today(tracker.days),
+          name = into === tracker.skills ? skill : 'combat';
         if (skill !== 'all') {
-            day.x = Math.round((day.x || 0) + xp);
-            (day.by = day.by || {})[name] = Math.round((day.by[name] || 0) + xp);
-            if (name === 'combat') (day.fight = day.fight || {})[skill] = Math.round((day.fight[skill] || 0) + xp);
+          day.x = Math.round((day.x || 0) + xp);
+          (day.by = day.by || {})[name] = Math.round((day.by[name] || 0) + xp);
+          if (name === 'combat') (day.fight = day.fight || {})[skill] = Math.round((day.fight[skill] || 0) + xp);
         }
         addItems(s.items, items);
         if (d > 0 && d <= (skill === 'farming' ? FARM_GAP_MS : GAP_MS)) {
-            s.ms += d;
-            s.timedXp += xp;
-            addItems(s.timedItems, items);
-            if (s.stale) { s.recent = []; s.stale = false; }
-            s.recent.push({ ms: d, xp, items });
-            let total = s.recent.reduce((a, r) => a + r.ms, 0);
-            while (s.recent.length > 1 && total - s.recent[0].ms >= RECENT_MS) total -= s.recent.shift().ms;
+          s.ms += d;
+          s.timedXp += xp;
+          addItems(s.timedItems, items);
+          if (s.stale) {
+            s.recent = [];
+            s.stale = false;
+          }
+          s.recent.push({ ms: d, xp, items });
+          let total = s.recent.reduce((a, r) => a + r.ms, 0);
+          while (s.recent.length > 1 && total - s.recent[0].ms >= RECENT_MS) total -= s.recent.shift().ms;
         } else {
-            // First gain of a run (or offline progress arriving in one lump):
-            // it counts in the totals, but has no known duration, so no rate.
-            s.stale = true;
+          s.stale = true;
         }
         s.last = s.seen = now;
-    }
+      }
 
-    // The XP of a save in which you fought.
-    function recordFight(gains, killed, now, away) {
-        const c = tracker.combat, got = gains.filter(g => COMBAT.has(g[0])), sum = got.reduce((a, g) => a + g[1], 0);
-        if (away) { stopCombat(); if (sum) awayXp.combat = (awayXp.combat || 0) + sum; }
+      // Records combat XP.
+      function recordFight(gains, killed, now, away) {
+        const c = tracker.combat,
+          got = gains.filter(g => COMBAT.has(g[0])),
+          sum = got.reduce((a, g) => a + g[1], 0);
+        if (away) {
+          stopCombat();
+          if (sum) awayXp.combat = (awayXp.combat || 0) + sum;
+        }
         for (const [k, d] of got) record(k, d, {}, now, c);
         if (sum) record('all', sum, {}, now, c);
-        // Slayer XP comes with a kill, so a kill without it is one off task. The others come with every hit.
-        for (const [k, s] of Object.entries(c)) if (!got.some(g => g[0] === k) && k !== 'all' && (k === 'slayer' ? killed : now - s.last > SWITCH_MS)) s.last = 0;
+        for (const [k, s] of Object.entries(c))
+          if (!got.some(g => g[0] === k) && k !== 'all' && (k === 'slayer' ? killed : now - s.last > SWITCH_MS))
+            s.last = 0;
         if (!justTold()) latest = 'combat';
         if (sum) save();
-    }
+      }
 
-    // Every skill together, on one clock, so time in two skills at once isn't
-    // counted twice and switching skills isn't lost.
-    function recordAll(items, alched, now) {
-        const a = tracker.all, d = a.last ? now - a.last : 0;
+      function recordAll(items, alched, now) {
+        const a = tracker.all,
+          d = a.last ? now - a.last : 0;
         addItems(a.items, items);
         addItems(a.alched, alched);
         split(a, items, alched);
         if (d > 0 && d <= GAP_MS) {
-            a.ms += d;
-            addItems(a.timedItems, items);
-            addItems(a.timedAlched, alched);
+          a.ms += d;
+          addItems(a.timedItems, items);
+          addItems(a.timedAlched, alched);
         }
         a.last = now;
-    }
+      }
 
-    // Something made here and then alched must count once: its alch replaces the
-    // value it had when made. Items owned beforehand stay free to alch.
-    function combined(items, alched) {
+      // Profit, counting items that were made and then alched only once.
+      function combined(items, alched) {
         const net = Object.assign({}, items);
         for (const id in alched) if (net[id] > 0) net[id] = Math.max(0, net[id] - alched[id]);
         return worth(net);
-    }
+      }
 
-    // ------------------------------------------------- live, between saves
-    // The game's status box shows how many actions are left, or how full the
-    // backpack is. Counting those changes and multiplying by what an action
-    // gave in earlier saves fills the wait. Every save replaces the estimate,
-    // and nothing estimated is ever stored.
-    let live = null;
+      // ------------------------------------------------------------
+      // Live progress
+      // ------------------------------------------------------------
+      let live = null;
 
-    function readStatus() {
+      function readStatus() {
         const box = document.getElementById('status');
         const row = box && box.querySelector('.st-row');
         if (!row) return null;
         const num = t => Number(t.replace(/,/g, ''));
         const left = row.textContent.match(/^(.*?\D)([\d,]+) left/);
         if (left) {
-            const casts = row.textContent.match(/Runes for ([\d,]+) cast/);
-            return { key: left[1], left: num(left[2]), stored: null, casts: casts ? num(casts[1]) : Infinity };
+          const casts = row.textContent.match(/Runes for ([\d,]+) cast/);
+          return { key: left[1], left: num(left[2]), stored: null, casts: casts ? num(casts[1]) : Infinity };
         }
         const m = box.textContent.match(/Backpack ([\d,]+)\/[\d,]+(?:\D*Notes ([\d,]+))?/);
-        return m && { key: row.textContent.replace(/[\d,.%]+/g, '#'), left: null, stored: num(m[1]) + (m[2] ? num(m[2]) : 0) };
-    }
+        return (
+          m && {
+            key: row.textContent.replace(/[\d,.%]+/g, '#'),
+            left: null,
+            stored: num(m[1]) + (m[2] ? num(m[2]) : 0),
+          }
+        );
+      }
 
-    function stepLive() {
+      function stepLive() {
         const now = readStatus();
-        if (!now) { const was = !!live; live = null; return was; }
+        if (!now) {
+          const was = !!live;
+          live = null;
+          return was;
+        }
         if (!live || live.key !== now.key) {
-            // The save in progress may hold part of the previous activity.
-            live = { ...now, skip: true, done: 0, acts: 0, xp: 0, items: {}, alched: {}, skill: '', at: 0, pace: [] };
-            return true;
+          live = { ...now, skip: true, done: 0, acts: 0, xp: 0, items: {}, alched: {}, skill: '', at: 0, pace: [] };
+          return true;
         }
         const d = now.left !== null ? live.left - now.left : now.stored - live.stored;
         live.left = now.left;
         live.stored = now.stored;
         live.casts = now.casts;
-        if (d <= 0 || d > 60) return false;       // a new batch, or a trip to the bank
+        if (d <= 0 || d > 60) return false;
         live.done += d;
-        // Time per action, over the last 40. A break isn't part of the pace.
+        // Average time of the last 40 actions.
         const t = Date.now();
         if (live.at && t - live.at <= 30000) {
-            live.pace.push([d, t - live.at]);
-            if (live.pace.length > 40) live.pace.shift();
+          live.pace.push([d, t - live.at]);
+          if (live.pace.length > 40) live.pace.shift();
         }
         live.at = t;
         return true;
-    }
+      }
 
-    function learnLive(skill, xp, items = {}, alched = {}) {
+      function learnLive(skill, xp, items = {}, alched = {}) {
         if (!live) return;
         const acts = Object.values(alched).reduce((a, n) => a + n, 0) || live.done;
         live.done = 0;
-        if (live.skip) { live.skip = false; return; }
+        if (live.skip) {
+          live.skip = false;
+          return;
+        }
         if (!skill || !acts) return;
         if (live.skill !== skill) Object.assign(live, { skill, acts: 0, xp: 0, items: {}, alched: {} });
         live.acts += acts;
         live.xp += xp;
         addItems(live.items, items);
         addItems(live.alched, alched);
-    }
+      }
 
-    function pending() {
+      function pending() {
         if (!live || !live.acts || !live.done) return null;
         const scale = from => {
-            const out = {};
-            for (const id in from) {
-                const each = from[id] / live.acts;
-                if (Math.abs(each) >= 0.5) out[id] = Math.round(each * live.done);   // no guessing at rare finds
-            }
-            return out;
+          const out = {};
+          for (const id in from) {
+            const each = from[id] / live.acts;
+            if (Math.abs(each) >= 0.5) out[id] = Math.round(each * live.done);
+          }
+          return out;
         };
-        return { skill: live.skill, xp: live.xp / live.acts * live.done, items: scale(live.items), alched: scale(live.alched) };
-    }
+        return {
+          skill: live.skill,
+          xp: (live.xp / live.acts) * live.done,
+          items: scale(live.items),
+          alched: scale(live.alched),
+        };
+      }
 
-    // How long until something runs out. Alching: the game's own count of items
-    // and runes. Everything else: what's held, at the pace it has been used.
-    function supplies(p) {
+      // Estimates when a material runs out.
+      function supplies(p) {
         if (live && live.left !== null && /^alch/i.test(live.key)) {
-            const acts = live.pace.reduce((a, q) => a + q[0], 0), ms = live.pace.reduce((a, q) => a + q[1], 0);
-            const runesFirst = live.casts < live.left;
-            return { title: live.key.trim(), verb: runesFirst ? 'Runes run out' : 'Runs out',
-                ms: acts ? Math.min(live.left, live.casts) * ms / acts : null,
-                note: whole(live.left) + ' left' + (runesFirst ? ', runes for ' + whole(live.casts) : '') };
+          const acts = live.pace.reduce((a, q) => a + q[0], 0),
+            ms = live.pace.reduce((a, q) => a + q[1], 0);
+          const runesFirst = live.casts < live.left;
+          return {
+            title: live.key.trim(),
+            verb: runesFirst ? 'Runes run out' : 'Runs out',
+            ms: acts ? (Math.min(live.left, live.casts) * ms) / acts : null,
+            note: whole(live.left) + ' left' + (runesFirst ? ', runes for ' + whole(live.casts) : ''),
+          };
         }
-        const box = document.getElementById('status'), d = doing(), said = box && !d.fight && box.textContent.match(/Supplies for ([\d,]+) more\D{0,20}?((?:\d+ ?(?:d|h|min|m|s) ?)+)/);
+        const box = document.getElementById('status'),
+          d = doing(),
+          said =
+            box &&
+            !d.fight &&
+            box.textContent.match(/Supplies for ([\d,]+) more\D{0,20}?((?:\d+ ?(?:d|h|min|m|s) ?)+)/);
         if (said) {
-            const UNIT = { d: 864e5, h: 36e5, min: 6e4, m: 6e4, s: 1e3 };
-            const ms = [...said[2].matchAll(/(\d+) ?(min|d|h|m|s)/g)].reduce((a, q) => a + q[1] * UNIT[q[2]], 0);
-            return { title: d.what, verb: 'Runs out', ms, note: 'Supplies for ' + said[1] + ' more' };
+          const UNIT = { d: 864e5, h: 36e5, min: 6e4, m: 6e4, s: 1e3 };
+          const ms = [...said[2].matchAll(/(\d+) ?(min|d|h|m|s)/g)].reduce((a, q) => a + q[1] * UNIT[q[2]], 0);
+          return { title: d.what, verb: 'Runs out', ms, note: 'Supplies for ' + said[1] + ' more' };
         }
-        const k = latest, s = tracker.skills[k];
+        const k = latest,
+          s = tracker.skills[k];
         if (!s || !s.last || s.stale || !s.recent.length || Date.now() - s.last > SWITCH_MS) return null;
         if (k === 'farming' || (COMBAT.has(k) && k !== 'magic')) return null;
         let first = null;
         for (const id in s.recent[s.recent.length - 1].items) {
-            if (id === 'coins' || (k === 'magic' && !id.endsWith('_rune'))) continue;
-            // Back through the saves for as long as this item was being used.
-            let used = 0, ms = 0, idle = 0, none = 0;
-            for (let i = s.recent.length - 1; i >= 0 && !(s.recent[i].items[id] > 0); i--) {
-                if (!s.recent[i].items[id]) {
-                    if (++none > 4) break;
-                    idle += s.recent[i].ms;
-                    continue;
-                }
-                ms += idle;
-                idle = none = 0;
-                if (used && s.recent[i].ms > SWITCH_MS) break;   // a break isn't part of the pace
-                used -= s.recent[i].items[id];
-                ms += s.recent[i].ms;
+          if (id === 'coins' || (k === 'magic' && !id.endsWith('_rune'))) continue;
+          let used = 0,
+            ms = 0,
+            idle = 0,
+            none = 0;
+          for (let i = s.recent.length - 1; i >= 0 && !(s.recent[i].items[id] > 0); i--) {
+            if (!s.recent[i].items[id]) {
+              if (++none > 4) break;
+              idle += s.recent[i].ms;
+              continue;
             }
-            if (!used) continue;
-            const held = previous.held[id] || 0;
-            const end = s.last + held * ms / used;
-            if (!first || end < first.end) first = { id, end, held };
+            ms += idle;
+            idle = none = 0;
+            if (used && s.recent[i].ms > SWITCH_MS) break;
+            used -= s.recent[i].items[id];
+            ms += s.recent[i].ms;
+          }
+          if (!used) continue;
+          const held = previous.held[id] || 0;
+          const end = s.last + (held * ms) / used;
+          if (!first || end < first.end) first = { id, end, held };
         }
         if (!first) return null;
-        const left = Math.max(0, first.held + (p && p.skill === k && p.items[first.id] || 0));
+        const left = Math.max(0, first.held + ((p && p.skill === k && p.items[first.id]) || 0));
         const bank = Math.min(left, previous.banked[first.id] || 0);
-        return { title: title(k) + ': ' + itemName(first.id), verb: 'Runs out', ms: Math.max(0, first.end - Date.now()),
-            note: whole(left) + ' left' + (bank ? ' (' + whole(bank) + ' in the bank)' : '') };
-    }
+        return {
+          title: title(k) + ': ' + itemName(first.id),
+          verb: 'Runs out',
+          ms: Math.max(0, first.end - Date.now()),
+          note: whole(left) + ' left' + (bank ? ' (' + whole(bank) + ' in the bank)' : ''),
+        };
+      }
 
-    function plus(a, b) {
+      function plus(a, b) {
         const out = Object.assign({}, a);
         addItems(out, b);
         return out;
-    }
+      }
 
-    let previous = null;
-    let latest = '';
-    const HERBS = ['guam', 'tarromin', 'toadflax', 'ranarr', 'kwuarm', 'snapdragon', 'torstol'].map(h => ['grimy_' + h, h === 'guam' ? 'guam_leaf' : h === 'ranarr' ? 'ranarr_weed' : h]);
-    let cleaned = {}, brewAt = 0;                 // cleaned on the way out of the bank, not used yet
-    const awayXp = {};                            // gained while away, since the page was loaded
-    let told = null, toldAt = 0;                  // the skill in the status box, and since when
-    function followStatus() {
-        const d = doing(), xp = previous ? Object.keys(previous.xp) : [];
-        let k = d.skill && (xp.find(x => x === d.skill) || xp.find(x => x.startsWith(d.skill) || d.skill.startsWith(x))) || '';
-        if (d.fight) { const news = Date.now() - lastFight > 30000 || told !== 'fight' || latest !== 'combat'; latest = 'combat'; lastFight = Date.now(); told = 'fight'; toldAt = lastFight; return news; }
-        if (/^idle\b/i.test(d.what)) { const was = told; told = 'idle'; lastFight = 0; return was === 'fight'; }
-        if (k === 'prayer' || (k === 'magic' && !/^(?:super\S*\s+)?(?:high\S*\s+)?(?:alch|enchant)/i.test(d.what))) k = '';
+      let previous = null;
+      let latest = '';
+      const HERBS = ['guam', 'tarromin', 'toadflax', 'ranarr', 'kwuarm', 'snapdragon', 'torstol'].map(h => [
+        'grimy_' + h,
+        h === 'guam' ? 'guam_leaf' : h === 'ranarr' ? 'ranarr_weed' : h,
+      ]);
+      let cleaned = {},
+        brewAt = 0;
+      const awayXp = {};
+      let told = null,
+        toldAt = 0; // Skill in the status box
+
+      function followStatus() {
+        const d = doing(),
+          xp = previous ? Object.keys(previous.xp) : [];
+        let k =
+          (d.skill && (xp.find(x => x === d.skill) || xp.find(x => x.startsWith(d.skill) || d.skill.startsWith(x)))) ||
+          '';
+        if (d.fight) {
+          const news = Date.now() - lastFight > 30000 || told !== 'fight' || latest !== 'combat';
+          latest = 'combat';
+          lastFight = Date.now();
+          told = 'fight';
+          toldAt = lastFight;
+          return news;
+        }
+        if (/^idle\b/i.test(d.what)) {
+          const was = told;
+          told = 'idle';
+          lastFight = 0;
+          return was === 'fight';
+        }
+        if (k === 'prayer' || (k === 'magic' && !/^(?:super\S*\s+)?(?:high\S*\s+)?(?:alch|enchant)/i.test(d.what)))
+          k = '';
         if (k === told || !xp.length) return false;
         toldAt = told === null ? 0 : Date.now();
         told = k;
-        if (FIGHT.has(k)) { lastFight = Date.now(); return true; }
+        if (FIGHT.has(k)) {
+          lastFight = Date.now();
+          return true;
+        }
         if (!k) return false;
         latest = k;
         lastFight = 0;
         return true;
-    }
-    // The first save after a change still tells of what you did before it.
-    const justTold = () => told && told !== 'fight' && told !== 'idle' && !FIGHT.has(told) && Date.now() - toldAt < 20000;
-    let lastFight = 0;
+      }
 
-    function skipFight(now) {
-        for (const [k, s] of Object.entries(tracker.skills)) if (k !== 'farming' && now - s.last > SWITCH_MS) s.last = 0;
+      const justTold = () =>
+        told && told !== 'fight' && told !== 'idle' && !FIGHT.has(told) && Date.now() - toldAt < 20000;
+      let lastFight = 0;
+
+      function skipFight(now) {
+        for (const [k, s] of Object.entries(tracker.skills))
+          if (k !== 'farming' && now - s.last > SWITCH_MS) s.last = 0;
         if (now - tracker.all.last > SWITCH_MS) tracker.all.last = 0;
         learnLive('');
         paint();
-    }
+      }
 
-    function poll() {
+      function poll() {
         const current = readGame();
         if (!current) return;
         const now = Date.now();
@@ -6106,78 +7231,106 @@ PARTS.push({ ...{"id":"skilling","name":"Skilling Tracker","old":"IdleVale Skill
         previous = current;
         checkGoals();
         if (!before || before.no !== current.no) {
-            for (const s of Object.values(tracker.skills)) s.last = 0;
-            tracker.all.last = 0;
-            stopCombat();
-            told = null;
-            learnLive('');
-            paint();
-            return;
+          for (const s of Object.values(tracker.skills)) s.last = 0;
+          tracker.all.last = 0;
+          stopCombat();
+          told = null;
+          learnLive('');
+          paint();
+          return;
         }
 
         const gains = [];
         for (const k in current.xp) {
-            const d = current.xp[k] - (before.xp[k] || 0);
-            if (d < 0) { stopCombat(); for (const s of Object.values(tracker.skills)) s.last = 0; tracker.all.last = 0; learnLive(''); paint(); return; } // another save
-            if (d > 0 && before.xp[k] !== undefined) gains.push([k, d]);
-        }
-        if (current.kills > before.kills || gains.some(g => FIGHT.has(g[0]))) { recordFight(gains, current.kills > before.kills, now, current.away); if (!justTold() && told !== 'idle') lastFight = now; skipFight(now); return; }
-        if (!gains.length) { learnLive(''); paint(); return; }
-        gains.sort((a, b) => b[1] - a[1]);
-        if (current.away) {
+          const d = current.xp[k] - (before.xp[k] || 0);
+          if (d < 0) {
+            stopCombat();
             for (const s of Object.values(tracker.skills)) s.last = 0;
             tracker.all.last = 0;
-            for (const [k, d] of gains) awayXp[k] = (awayXp[k] || 0) + d;
+            learnLive('');
+            paint();
+            return;
+          }
+          if (d > 0 && before.xp[k] !== undefined) gains.push([k, d]);
+        }
+        if (current.kills > before.kills || gains.some(g => FIGHT.has(g[0]))) {
+          recordFight(gains, current.kills > before.kills, now, current.away);
+          if (!justTold() && told !== 'idle') lastFight = now;
+          skipFight(now);
+          return;
+        }
+        if (!gains.length) {
+          learnLive('');
+          paint();
+          return;
+        }
+        gains.sort((a, b) => b[1] - a[1]);
+        if (current.away) {
+          for (const s of Object.values(tracker.skills)) s.last = 0;
+          tracker.all.last = 0;
+          for (const [k, d] of gains) awayXp[k] = (awayXp[k] || 0) + d;
         }
 
-        // Item changes belong to the skill that gained the most XP.
         const items = {};
         if (before.hasBank && current.hasBank) {
-            for (const id of new Set([...Object.keys(before.held), ...Object.keys(current.held)])) {
-                const n = (current.held[id] || 0) - (before.held[id] || 0) - Math.max(0, (current.spoils[id] || 0) - (before.spoils[id] || 0));
-                if (n) items[id] = n;
-            }
+          for (const id of new Set([...Object.keys(before.held), ...Object.keys(current.held)])) {
+            const n =
+              (current.held[id] || 0) -
+              (before.held[id] || 0) -
+              Math.max(0, (current.spoils[id] || 0) - (before.spoils[id] || 0));
+            if (n) items[id] = n;
+          }
         }
-        if (items.law_rune < 0 && !gains.some(g => g[0] === 'magic' || g[0] === 'runecraft')) for (const id in items) if (id.endsWith('_rune') && items[id] < 0) delete items[id];
-        // Alching always uses life runes, even if they're kept somewhere the
-        // tracker can't read.
+        if (items.law_rune < 0 && !gains.some(g => g[0] === 'magic' || g[0] === 'runecraft'))
+          for (const id in items) if (id.endsWith('_rune') && items[id] < 0) delete items[id];
         if (gains.some(g => g[0] === 'herblore')) {
-            const herb = id => HERBS.some(h => h.includes(id));
-            if (Object.keys(items).some(id => items[id] > 0 && id !== 'coins' && !herb(id))) brewAt = now;
-            if (now - brewAt >= SWITCH_MS) cleaned = {};           // only cleaning: that is the work itself
-            else for (const [grimy, clean] of HERBS) {
-                const out = -(items[grimy] || 0), used = out - (items[clean] || 0), open = (cleaned[grimy] || 0) + out;
-                if (out < 0 || used < 0 || !open) continue;
-                const own = Math.min(used, open), put = (id, n) => { if (n) items[id] = -n; else delete items[id]; };
-                cleaned[grimy] = open - own;                       // still in the backpack
-                put(grimy, own);
-                put(clean, used - own);
+          const herb = id => HERBS.some(h => h.includes(id));
+          if (Object.keys(items).some(id => items[id] > 0 && id !== 'coins' && !herb(id))) brewAt = now;
+          if (now - brewAt >= SWITCH_MS) cleaned = {};
+          else
+            for (const [grimy, clean] of HERBS) {
+              const out = -(items[grimy] || 0),
+                used = out - (items[clean] || 0),
+                open = (cleaned[grimy] || 0) + out;
+              if (out < 0 || used < 0 || !open) continue;
+              const own = Math.min(used, open),
+                put = (id, n) => {
+                  if (n) items[id] = -n;
+                  else delete items[id];
+                };
+              cleaned[grimy] = open - own;
+              put(grimy, own);
+              put(clean, used - own);
             }
         } else cleaned = {};
         let alched = {};
-        // Food that is gone was eaten, unless it was alched, or sold: outside a fight, with
-        // at least its price in coins coming in. What was eaten is listed as used on the
-        // Session tab, but stays out of the profit.
-        const eaten = {}, alching = items.nature_rune <= -ALCH_RUNES || (!!live && /^alch/i.test(live.key));
+        const eaten = {},
+          alching = items.nature_rune <= -ALCH_RUNES || (!!live && /^alch/i.test(live.key));
         const eat = () => {
-            const gone = FOOD.filter(id => items[id] < 0), price = gone.reduce((a, id) => a - items[id] * VALUES[id] * BASES.sell.rate, 0);
-            if ((alching || !COMBAT.has(gains[0][0])) && (items.coins || 0) >= Math.floor(price)) return;
-            for (const id of gone) { eaten[id] = items[id]; delete items[id]; }
+          const gone = FOOD.filter(id => items[id] < 0),
+            price = gone.reduce((a, id) => a - items[id] * VALUES[id] * BASES.sell.rate, 0);
+          if ((alching || !COMBAT.has(gains[0][0])) && (items.coins || 0) >= Math.floor(price)) return;
+          for (const id of gone) {
+            eaten[id] = items[id];
+            delete items[id];
+          }
         };
         if (!alching) eat();
         if (gains.some(g => g[0] === 'magic')) {
-            alched = takeAlched(items);
-            const casts = Object.values(alched).reduce((a, n) => a + n, 0);
-            if (casts && !(items.nature_rune < 0)) items.nature_rune = -ALCH_RUNES * casts;
+          alched = takeAlched(items);
+          const casts = Object.values(alched).reduce((a, n) => a + n, 0);
+          if (casts && !(items.nature_rune < 0)) items.nature_rune = -ALCH_RUNES * casts;
         }
-        // Magic alone, without alching or making anything: casting at something, or a teleport.
         if (gains.length === 1 && gains[0][0] === 'magic' && !alching && !Object.keys(alched).length) {
-            const thing = way => Object.keys(items).some(id => id !== 'coins' && !id.endsWith('_rune') && items[id] * way > 0);
-            if (told === 'fight' || now - lastFight < SWITCH_MS && !(items.law_rune < 0)) recordFight(gains, false, now, current.away);
-            if (now - lastFight < SWITCH_MS || !thing(1) || !thing(-1)) { skipFight(now); return; }
+          const thing = way =>
+            Object.keys(items).some(id => id !== 'coins' && !id.endsWith('_rune') && items[id] * way > 0);
+          if (told === 'fight' || (now - lastFight < SWITCH_MS && !(items.law_rune < 0)))
+            recordFight(gains, false, now, current.away);
+          if (now - lastFight < SWITCH_MS || !thing(1) || !thing(-1)) {
+            skipFight(now);
+            return;
+          }
         }
-        // Coins only go down when something was bought (supplies, a perk), which
-        // isn't a result of the training itself, so that save is left out.
         const bought = (items.coins || 0) < 0;
         eat();
         if (!bought) split(tracker.all, eaten, {});
@@ -6188,56 +7341,73 @@ PARTS.push({ ...{"id":"skilling","name":"Skilling Tracker","old":"IdleVale Skill
 
         const names = gains.map(g => g[0]);
         for (const [k, s] of Object.entries(tracker.skills)) {
-            if (!s.last || names.includes(k) || k === 'farming' || now - s.last <= SWITCH_MS) continue;
-            if (!COMBAT.has(k) || names.some(n => !COMBAT.has(n))) s.last = 0;
+          if (!s.last || names.includes(k) || k === 'farming' || now - s.last <= SWITCH_MS) continue;
+          if (!COMBAT.has(k) || names.some(n => !COMBAT.has(n))) s.last = 0;
         }
         for (const s of Object.values(tracker.combat)) if (now - s.last > SWITCH_MS) s.last = 0;
         save();
         paint();
-    }
+      }
 
-    function rates(s) {
+      function rates(s) {
         if (!s) return null;
         const per = (ms, xp, profit) => ({ xp: xp / (ms / 3.6e6), profit: profit / (ms / 3.6e6) });
         const ms = s.recent.reduce((a, r) => a + r.ms, 0);
         const avg = s.ms > 0 ? per(s.ms, s.timedXp, worth(s.timedItems)) : null;
-        const now = ms > 0
-            ? per(ms, s.recent.reduce((a, r) => a + r.xp, 0), s.recent.reduce((a, r) => a + worth(r.items), 0))
+        const now =
+          ms > 0
+            ? per(
+                ms,
+                s.recent.reduce((a, r) => a + r.xp, 0),
+                s.recent.reduce((a, r) => a + worth(r.items), 0),
+              )
             : avg;
         return now && { now, avg };
-    }
+      }
 
-    // ------------------------------------------------------------ formatting
-    // As recent as the XP per hour when the item came or went at least 5 times in that time.
-    // Anything rarer would jump up and down, so that is the average of all time measured.
-    function itemRate(s, id) {
-        const some = s.recent.filter(r => r.items[id]).length > 4, ms = some ? s.recent.reduce((a, r) => a + r.ms, 0) : s.ms;
-        const n = ms > 0 ? (some ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) : s.timedItems[id] || 0) / (ms / 3.6e6) : 0;
+      // ------------------------------------------------------------
+      // Formatting
+      // ------------------------------------------------------------
+      function itemRate(s, id) {
+        const some = s.recent.filter(r => r.items[id]).length > 4,
+          ms = some ? s.recent.reduce((a, r) => a + r.ms, 0) : s.ms;
+        const n =
+          ms > 0
+            ? (some ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) : s.timedItems[id] || 0) / (ms / 3.6e6)
+            : 0;
         return !n ? '' : (Math.abs(n) < 10 ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(1) : short(n)) + '/h';
-    }
-    const whole = n => Math.round(n).toLocaleString('en-US');
-    function short(n) {
-        const a = Math.abs(n), sign = n < 0 ? '−' : '';
+      }
+
+      const whole = n => Math.round(n).toLocaleString('en-US');
+
+      function short(n) {
+        const a = Math.abs(n),
+          sign = n < 0 ? '−' : '';
         if (a >= 1e6) return sign + (a / 1e6).toFixed(2) + 'M';
         if (a >= 1e4) return sign + (a / 1e3).toFixed(1) + 'k';
         return sign + Math.round(a).toLocaleString('en-US');
-    }
-    const signed = n => (Math.round(n) > 0 ? '+' : '') + short(n);
-    function duration(hours) {
+      }
+
+      const signed = n => (Math.round(n) > 0 ? '+' : '') + short(n);
+
+      function duration(hours) {
         if (!Number.isFinite(hours)) return '–';
         const min = Math.max(1, Math.ceil(hours * 60));
         if (min < 60) return min + 'm';
         const h = Math.floor(min / 60);
         if (h < 48) return h + 'h ' + (min % 60) + 'm';
         return Math.floor(h / 24).toLocaleString('en-US') + 'd ' + (h % 24) + 'h';
-    }
-    const title = k => k.charAt(0).toUpperCase() + k.slice(1);
+      }
 
-    // ----------------------------------------------------------------- panel
-    const host = document.createElement('div');
-    host.id = 'idlevale-skilling-tracker';
-    const shadow = host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `
+      const title = k => k.charAt(0).toUpperCase() + k.slice(1);
+
+      // ------------------------------------------------------------
+      // Panel
+      // ------------------------------------------------------------
+      const host = document.createElement('div');
+      host.id = 'idlevale-skilling-tracker';
+      const shadow = host.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `
 <style>
 :host { all: initial; }
 * { box-sizing: border-box; }
@@ -6321,8 +7491,8 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
 .msg button { min-height: 34px; padding: 0 16px; background: #14181f; border: 2px solid #ff6b6b; color: #ff8585; font-size: 15px; font-weight: 800; }
 .msg button:hover { background: #ff6b6b; color: #14181f; }
 </style>
-<section class="ui panel hidden" id="panel" aria-label="Skilling tracker">
-  <div class="head"><b>Skilling Tracker</b><button class="x" id="close" aria-label="Close" title="Close">✕</button></div>
+<section class="ui panel hidden" id="panel" aria-label="XP Tracker">
+  <div class="head"><b>XP Tracker</b><button class="x" id="close" aria-label="Close" title="Close">✕</button></div>
   <div class="tabs"><button class="tab on" id="tabTrack">Track</button><button class="tab" id="tabSession">Session</button><button class="tab" id="tabPrices">Prices</button></div>
   <div class="body" id="track">
     <select id="skill" aria-label="Skill"></select>
@@ -6385,19 +7555,18 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
   </div>
   <div class="msg hidden" id="msg" role="status"><span>Reset done.</span><button id="undo">Undo</button></div>
 </section>`;
-    document.body.appendChild(host);
-    const $ = id => shadow.getElementById(id);
+      document.body.appendChild(host);
+      const $ = id => shadow.getElementById(id);
 
-    // Typing in the panel must not trigger the game's hotkeys.
-    for (const type of ['keydown', 'keyup', 'keypress']) {
+      for (const type of ['keydown', 'keyup', 'keypress']) {
         host.addEventListener(type, e => {
-            const el = e.composedPath()[0];
-            if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) e.stopPropagation();
+          const el = e.composedPath()[0];
+          if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) e.stopPropagation();
         });
-    }
+      }
 
-    // Every text field gets an ✕ that shows only while something is typed.
-    function makeClearable(input) {
+      // Adds a clear button to every text field.
+      function makeClearable(input) {
         const wrap = document.createElement('span');
         wrap.className = 'clr-wrap';
         input.parentNode.insertBefore(wrap, input);
@@ -6412,130 +7581,219 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         input.syncClear = () => btn.classList.toggle('hidden', !input.value);
         input.addEventListener('input', input.syncClear);
         btn.addEventListener('click', e => {
-            e.preventDefault();
-            input.value = '';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.focus();
+          e.preventDefault();
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
         });
         input.syncClear();
-    }
-    shadow.querySelectorAll('input').forEach(makeClearable);
+      }
 
-    const put = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
-    const tone = (id, n) => { $(id).className = 'v' + (n > 0 ? ' up' : n < 0 ? ' down' : ''); };
+      shadow.querySelectorAll('input').forEach(makeClearable);
 
-    function span(text, cls) {
+      const put = (id, text) => {
+        const el = $(id);
+        if (el.textContent !== text) el.textContent = text;
+      };
+      const tone = (id, n) => {
+        $(id).className = 'v' + (n > 0 ? ' up' : n < 0 ? ' down' : '');
+      };
+
+      function span(text, cls) {
         const el = document.createElement('span');
         el.textContent = text;
         if (cls) el.className = cls;
         return el;
-    }
+      }
 
-    const signatures = {};
-    function list(id, rows, build) {
+      const signatures = {};
+
+      function list(id, rows, build) {
         const sig = JSON.stringify(rows);
         if (signatures[id] === sig) return;
         signatures[id] = sig;
         $(id).replaceChildren(...rows.map(build));
-    }
+      }
 
-    function shown() {
+      function shown() {
         if (tracker.view) return tracker.view;
         if (latest) return latest;
-        const seen = Object.entries({ ...tracker.skills, ...(tracker.combat.all ? { combat: tracker.combat.all } : {}) }).sort((a, b) => b[1].seen - a[1].seen)[0];
+        const seen = Object.entries({
+          ...tracker.skills,
+          ...(tracker.combat.all ? { combat: tracker.combat.all } : {}),
+        }).sort((a, b) => b[1].seen - a[1].seen)[0];
         return seen ? seen[0] : previous ? Object.keys(previous.xp).find(k => !FIGHT.has(k)) || '' : '';
-    }
+      }
 
-    let goalFor = null;
-    // How many you have of it, wherever it is, against how many you want, and the time at the
-    // pace of the skill that brings it.
-    const haveOf = (id, p) => (previous ? previous.held[id] || 0 : 0) + (p && p.items[id] || 0);
-    function itemGoals(p) {
+      let goalFor = null;
+      const haveOf = (id, p) => (previous ? previous.held[id] || 0 : 0) + ((p && p.items[id]) || 0);
+
+      function itemGoals(p) {
         return Object.entries(tracker.itemGoals).map(([id, n]) => {
-            const have = haveOf(id, p), s = tracker.skills[latest];
-            const rate = s && s.last && !s.stale && s.items[id] > 0 ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) / (s.recent.reduce((a, r) => a + r.ms, 0) / 3.6e6) : 0;
-            return [id, itemName(id), have >= n ? whole(have) + ' · done' : whole(have) + ' of ' + whole(n) + (rate > 0 ? ' · ' + duration((n - have) / rate) : ''), Math.min(100, Math.round(100 * have / n))];
+          const have = haveOf(id, p),
+            s = tracker.skills[latest];
+          const rate =
+            s && s.last && !s.stale && s.items[id] > 0
+              ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) / (s.recent.reduce((a, r) => a + r.ms, 0) / 3.6e6)
+              : 0;
+          return [
+            id,
+            itemName(id),
+            have >= n
+              ? whole(have) + ' · done'
+              : whole(have) + ' of ' + whole(n) + (rate > 0 ? ' · ' + duration((n - have) / rate) : ''),
+            Math.min(100, Math.round((100 * have) / n)),
+          ];
         });
-    }
-    function checkGoals() {
+      }
+
+      function checkGoals() {
         if (!previous) return;
         for (const [id, n] of Object.entries(tracker.itemGoals)) {
-            const met = haveOf(id) >= n;
-            if (!met || tracker.goalsMet[id]) continue;          // told once, also if you use some after that
-            tracker.goalsMet[id] = true;
-            save();
-            const text = 'Goal reached: ' + whole(n) + ' × ' + itemName(id);
-            win.flash('goal', '#55c878', text);
-            alarm('goal', text, [659, 784, 1047]);
+          const met = haveOf(id) >= n;
+          if (!met || tracker.goalsMet[id]) continue;
+          tracker.goalsMet[id] = true;
+          save();
+          const text = 'Goal reached: ' + whole(n) + ' × ' + itemName(id);
+          win.flash('goal', '#55c878', text);
+          alarm('goal', text, [659, 784, 1047]);
         }
-    }
-    function addItemGoal() {
-        const name = canon($('giName').value), m = $('giNum').value.trim().toLowerCase().replace(/[,\s]/g, '').match(/^(\d+(?:\.\d+)?)([km]?)$/);
-        const id = Object.keys(VALUES).find(i => canon(itemName(i)) === name || canon(i) === name), n = m ? Math.round(Number(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1)) : 0;
-        const bad = !id ? 'Pick an item from the list.' : !(n >= 1) ? 'Enter how many you want to have, such as 500 or 10k.' : '';
+      }
+
+      function addItemGoal() {
+        const name = canon($('giName').value),
+          m = $('giNum')
+            .value.trim()
+            .toLowerCase()
+            .replace(/[,\s]/g, '')
+            .match(/^(\d+(?:\.\d+)?)([km]?)$/);
+        const id = Object.keys(VALUES).find(i => canon(itemName(i)) === name || canon(i) === name),
+          n = m ? Math.round(Number(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1)) : 0;
+        const bad = !id
+          ? 'Pick an item from the list.'
+          : !(n >= 1)
+            ? 'Enter how many you want to have, such as 500 or 10k.'
+            : '';
         $('giErr').textContent = bad;
         $('giErr').classList.toggle('hidden', !bad);
         if (bad) return;
         tracker.itemGoals[id] = n;
-        if (haveOf(id) >= n) tracker.goalsMet[id] = true; else delete tracker.goalsMet[id];
-        for (const f of ['giName', 'giNum']) { $(f).value = ''; $(f).syncClear(); }
+        if (haveOf(id) >= n) tracker.goalsMet[id] = true;
+        else delete tracker.goalsMet[id];
+        for (const f of ['giName', 'giNum']) {
+          $(f).value = '';
+          $(f).syncClear();
+        }
         save();
         paint();
-    }
-    let picked = '', combatGoal = null;
-    function paintCombat() {
-        const c = tracker.combat, all = c.all, ra = rates(all), order = [...COMBAT].filter(s => c[s]);
+      }
+
+      let picked = '',
+        combatGoal = null;
+
+      function paintCombat() {
+        const c = tracker.combat,
+          all = c.all,
+          ra = rates(all),
+          order = [...COMBAT].filter(s => c[s]);
         const busy = s => s.last && Date.now() - s.last < SWITCH_MS;
         if (!order.includes(picked)) picked = order.find(s => busy(c[s]) && s !== 'hitpoints') || order[0] || '';
         put('cXph', ra ? short(ra.now.xp) : '–');
-        put('cXphS', ra ? 'Average ' + short(ra.avg.xp) : all && all.last || told === 'fight' ? 'Measuring…' : 'Start fighting');
+        put(
+          'cXphS',
+          ra ? 'Average ' + short(ra.avg.xp) : (all && all.last) || told === 'fight' ? 'Measuring…' : 'Start fighting',
+        );
         put('cXp', all ? '+' + short(all.xp) : '–');
-        put('cXpS', (all && all.ms >= 60000 ? 'In ' + duration(all.ms / 3.6e6) + ' of fighting' : '') + (awayXp.combat ? (all.ms >= 60000 ? ' · ' : '') + '+' + short(awayXp.combat) + ' while away' : ''));
+        put(
+          'cXpS',
+          (all && all.ms >= 60000 ? 'In ' + duration(all.ms / 3.6e6) + ' of fighting' : '') +
+            (awayXp.combat ? (all.ms >= 60000 ? ' · ' : '') + '+' + short(awayXp.combat) + ' while away' : ''),
+        );
         $('cNone').classList.toggle('hidden', order.length > 0);
-        list('cList', order.map(s => {
-            const o = c[s], xp = previous.xp[s] || 0, level = levelFor(xp), r = rates(o), on = busy(o), goal = parseGoal(tracker.goals[s]);
+        list(
+          'cList',
+          order.map(s => {
+            const o = c[s],
+              xp = previous.xp[s] || 0,
+              level = levelFor(xp),
+              r = rates(o),
+              on = busy(o),
+              goal = parseGoal(tracker.goals[s]);
             const eta = left => (r && r.now.xp > 0 ? duration(left / r.now.xp) : '–');
-            return [s, title(s) + ' ' + level, r ? short(on ? r.now.xp : r.avg.xp) + '/h' : on ? 'Measuring…' : '–', '+' + short(o.xp) + ' XP',
-                level < 99 ? 'Level ' + (level + 1) + ' in ' + eta(XP_FOR[level + 1] - xp) : 'Maxed',
-                goal ? 'Goal, ' + (goal.level ? 'level ' + goal.level : short(goal.xp) + ' XP') + ': ' + (goal.xp <= xp ? 'done' : eta(goal.xp - xp)) : '',
-                level < 99 ? Math.round(1000 * (xp - XP_FOR[level]) / (XP_FOR[level + 1] - XP_FOR[level])) / 10 : 100, on, s === picked];
-        }), ([s, name, rate, gained, next, goal, part, on, sel]) => {
-            const row = document.createElement('button'), bar = document.createElement('i'), fill = document.createElement('b');
+            return [
+              s,
+              title(s) + ' ' + level,
+              r ? short(on ? r.now.xp : r.avg.xp) + '/h' : on ? 'Measuring…' : '–',
+              '+' + short(o.xp) + ' XP',
+              level < 99 ? 'Level ' + (level + 1) + ' in ' + eta(XP_FOR[level + 1] - xp) : 'Maxed',
+              goal
+                ? 'Goal, ' +
+                  (goal.level ? 'level ' + goal.level : short(goal.xp) + ' XP') +
+                  ': ' +
+                  (goal.xp <= xp ? 'done' : eta(goal.xp - xp))
+                : '',
+              level < 99 ? Math.round((1000 * (xp - XP_FOR[level])) / (XP_FOR[level + 1] - XP_FOR[level])) / 10 : 100,
+              on,
+              s === picked,
+            ];
+          }),
+          ([s, name, rate, gained, next, goal, part, on, sel]) => {
+            const row = document.createElement('button'),
+              bar = document.createElement('i'),
+              fill = document.createElement('b');
             row.className = 'cr' + (sel ? ' sel' : '');
             row.setAttribute('aria-pressed', String(sel));
             row.title = 'Click to set a goal for ' + title(s);
             fill.style.width = part + '%';
             bar.append(fill);
-            row.append(span(name, 'cn'), span(rate, 'cv' + (on ? '' : ' muted')), bar, span(gained, 'muted'), span(next, 'muted'));
+            row.append(
+              span(name, 'cn'),
+              span(rate, 'cv' + (on ? '' : ' muted')),
+              bar,
+              span(gained, 'muted'),
+              span(next, 'muted'),
+            );
             if (goal) row.append(span(goal, 'cg'));
-            row.addEventListener('click', () => { picked = s; paint(); });
+            row.addEventListener('click', () => {
+              picked = s;
+              paint();
+            });
             return row;
-        });
+          },
+        );
         $('cField').classList.toggle('hidden', !picked);
         put('cGoalL', 'Goal for ' + title(picked) + ' (a level, or XP such as 10m)');
         const text = tracker.goals[picked] || '';
         $('cErr').classList.toggle('hidden', !text || !!parseGoal(text));
-        if (combatGoal !== picked) { combatGoal = picked; $('cGoal').value = text; $('cGoal').syncClear(); }
-    }
-    function paint() {
+        if (combatGoal !== picked) {
+          combatGoal = picked;
+          $('cGoal').value = text;
+          $('cGoal').syncClear();
+        }
+      }
+
+      function paint() {
         if (!tracker.open) return;
         const all = previous ? Object.keys(previous.xp).filter(k => !FIGHT.has(k)) : [];
         const options = ['', 'combat', ...all];
         if ($('skill').options.length !== options.length) {
-            $('skill').replaceChildren(...options.map(k => new Option(k ? title(k) : 'Follow what I’m training', k)));
+          $('skill').replaceChildren(...options.map(k => new Option(k ? title(k) : 'Follow what I’m training', k)));
         }
         if ($('skill').value !== tracker.view) $('skill').value = tracker.view;
 
         const k = shown();
-        if (!k || !previous) { put('lvl', 'Waiting for the game…'); return; }
+        if (!k || !previous) {
+          put('lvl', 'Waiting for the game…');
+          return;
+        }
 
         $('track').classList.toggle('fight', k === 'combat');
         $('fight').classList.toggle('hidden', k !== 'combat');
         if (k === 'combat') paintCombat();
         const p = pending();
         const withLive = key => {
-            const o = tracker.skills[key];
-            return o && p && p.skill === key ? { ...o, xp: o.xp + p.xp, items: plus(o.items, p.items) } : o;
+          const o = tracker.skills[key];
+          return o && p && p.skill === key ? { ...o, xp: o.xp + p.xp, items: plus(o.items, p.items) } : o;
         };
         const xp = (previous.xp[k] || 0) + (p && p.skill === k ? p.xp : 0);
         const s = withLive(k);
@@ -6545,11 +7803,21 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
 
         put('lvl', title(k) + ' ' + level);
         put('xp', whole(Math.floor(xp)) + ' XP' + (awayXp[k] ? ' · +' + whole(Math.round(awayXp[k])) + ' away' : ''));
-        const from = XP_FOR[level], to = XP_FOR[level + 1];
-        $('fill').style.width = (level < 99 ? 100 * (xp - from) / (to - from) : 100).toFixed(1) + '%';
+        const from = XP_FOR[level],
+          to = XP_FOR[level + 1];
+        $('fill').style.width = (level < 99 ? (100 * (xp - from)) / (to - from) : 100).toFixed(1) + '%';
 
         put('xph', r ? short(r.now.xp) : '–');
-        put('xphS', Date.now() - lastFight < 30000 ? 'Paused while you fight' : r ? 'Average ' + short(r.avg.xp) : s && s.last || told === k ? 'Measuring…' : 'Start training');
+        put(
+          'xphS',
+          Date.now() - lastFight < 30000
+            ? 'Paused while you fight'
+            : r
+              ? 'Average ' + short(r.avg.xp)
+              : (s && s.last) || told === k
+                ? 'Measuring…'
+                : 'Start training',
+        );
         put('pph', r ? signed(r.now.profit) : '–');
         put('pphS', s ? 'Total ' + signed(worth(s.items)) : '');
         tone('pph', r ? Math.round(r.now.profit) : 0);
@@ -6565,347 +7833,599 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         put('goal', !goal ? '–' : left <= 0 ? 'Done' : eta(left));
         put('goalS', !goal ? 'Set one below' : left <= 0 ? '' : whole(Math.ceil(left)) + ' XP left');
         $('goalErr').classList.toggle('hidden', !text || !!goal);
-        if (goalFor !== k) { goalFor = k; $('goalIn').value = text; $('goalIn').syncClear(); }
+        if (goalFor !== k) {
+          goalFor = k;
+          $('goalIn').value = text;
+          $('goalIn').syncClear();
+        }
 
         const b = supplies(p);
         $('batch').classList.toggle('hidden', !b);
         if (b) {
-            put('batchL', b.title);
-            put('batchV', b.ms === null ? 'Timing…' : b.verb + ' in ' + duration(b.ms / 3.6e6));
-            put('batchS', b.note + (b.ms === null ? '' : ' · around ' +
-                new Date(Date.now() + b.ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+          put('batchL', b.title);
+          put('batchV', b.ms === null ? 'Timing…' : b.verb + ' in ' + duration(b.ms / 3.6e6));
+          put(
+            'batchS',
+            b.note +
+              (b.ms === null
+                ? ''
+                : ' · around ' +
+                  new Date(Date.now() + b.ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })),
+          );
         }
 
-        const items = s ? Object.entries(s.items).map(([id, n]) => [id, n, n * priceOf(id, n)])
-            .filter(i => i[2]).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])) : [];
-        const rows = items.slice(0, 12).map(([id, n, v]) => [itemName(id), signed(n), signed(v), v < 0 ? 'down' : 'up', itemRate(s, id)]);
+        const items = s
+          ? Object.entries(s.items)
+              .map(([id, n]) => [id, n, n * priceOf(id, n)])
+              .filter(i => i[2])
+              .sort((a, b) => Math.abs(b[2]) - Math.abs(a[2]))
+          : [];
+        const rows = items
+          .slice(0, 12)
+          .map(([id, n, v]) => [itemName(id), signed(n), signed(v), v < 0 ? 'down' : 'up', itemRate(s, id)]);
         $('itemsBox').classList.toggle('hidden', !rows.length);
         list('items', rows, ([name, n, v, cls, rate]) => {
-            const row = document.createElement('div');
-            row.className = 'row';
-            row.append(span(name), span(rate), span(n, 'muted'), span(v, cls));
-            return row;
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.append(span(name), span(rate), span(n, 'muted'), span(v, cls));
+          return row;
         });
 
         put('itemsL', title(k) + ' items');
-        const tip = lastRaw ? unused(k, lastRaw) : null, away = !!tracker.noGear[k];
+        const tip = lastRaw ? unused(k, lastRaw) : null,
+          away = !!tracker.noGear[k];
         $('gear').classList.toggle('hidden', !tip || away);
         $('gearBack').classList.toggle('hidden', !tip || !away);
         if (tip) put('gearV', tip.join('\n'));
         list('goalsList', itemGoals(p), ([id, name, text, part]) => {
-            const row = document.createElement('div'), x = document.createElement('button'), bar = document.createElement('i'), fill = document.createElement('b');
-            row.className = 'goal';
-            fill.style.width = part + '%';
-            bar.append(fill);
-            x.textContent = '✕';
-            x.title = 'Remove this goal';
-            x.setAttribute('aria-label', 'Remove the goal for ' + name);
-            x.addEventListener('click', () => { delete tracker.itemGoals[id]; delete tracker.goalsMet[id]; save(); paint(); });
-            row.append(span(name), span(text, 'muted'), x, bar);
-            return row;
+          const row = document.createElement('div'),
+            x = document.createElement('button'),
+            bar = document.createElement('i'),
+            fill = document.createElement('b');
+          row.className = 'goal';
+          fill.style.width = part + '%';
+          bar.append(fill);
+          x.textContent = '✕';
+          x.title = 'Remove this goal';
+          x.setAttribute('aria-label', 'Remove the goal for ' + name);
+          x.addEventListener('click', () => {
+            delete tracker.itemGoals[id];
+            delete tracker.goalsMet[id];
+            save();
+            paint();
+          });
+          row.append(span(name), span(text, 'muted'), x, bar);
+          return row;
         });
 
-        weekBars($('week'), tracker.days, 'x', d => whole(d.x || 0) + ' XP' + Object.entries(d.by || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => '\n' + title(k) + ': ' + whole(n) +
-            (k === 'combat' ? Object.entries(d.fight || {}).sort((a, b) => b[1] - a[1]).map(([f, m]) => '\n    ' + title(f) + ': ' + whole(m)).join('') : '')).join(''));
+        weekBars(
+          $('week'),
+          tracker.days,
+          'x',
+          d =>
+            whole(d.x || 0) +
+            ' XP' +
+            Object.entries(d.by || {})
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 6)
+              .map(
+                ([k, n]) =>
+                  '\n' +
+                  title(k) +
+                  ': ' +
+                  whole(n) +
+                  (k === 'combat'
+                    ? Object.entries(d.fight || {})
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([f, m]) => '\n    ' + title(f) + ': ' + whole(m))
+                        .join('')
+                    : ''),
+              )
+              .join(''),
+        );
         const beforeXp = weekSum(tracker.days, 'x', 7);
-        put('weekSum', short(weekSum(tracker.days, 'x', 0)) + ' XP.' + (beforeXp ? ' The 7 days before: ' + short(beforeXp) + ' XP.' : ''));
-        const others = Object.entries({ ...tracker.skills, ...(tracker.combat.all ? { combat: tracker.combat.all } : {}) }).sort((a, b) => b[1].xp - a[1].xp).map(([key]) => {
+        put(
+          'weekSum',
+          short(weekSum(tracker.days, 'x', 0)) +
+            ' XP.' +
+            (beforeXp ? ' The 7 days before: ' + short(beforeXp) + ' XP.' : ''),
+        );
+        const others = Object.entries({
+          ...tracker.skills,
+          ...(tracker.combat.all ? { combat: tracker.combat.all } : {}),
+        })
+          .sort((a, b) => b[1].xp - a[1].xp)
+          .map(([key]) => {
             const o = key === 'combat' ? tracker.combat.all : withLive(key);
             const q = rates(o);
             return [key, '+' + short(o.xp) + ' XP', q ? short(q.avg.xp) + '/h' : '–'];
-        }).flatMap(row => (row[0] !== 'combat' ? [row] : [row, ...[...COMBAT].filter(s => tracker.combat[s]).sort((a, b) => tracker.combat[b].xp - tracker.combat[a].xp).map(s => {
-            const o = tracker.combat[s], q = rates(o);
-            return [s, '+' + short(o.xp) + ' XP', q ? short(q.avg.xp) + '/h' : '–', true];
-        })]));
+          })
+          .flatMap(row =>
+            row[0] !== 'combat'
+              ? [row]
+              : [
+                  row,
+                  ...[...COMBAT]
+                    .filter(s => tracker.combat[s])
+                    .sort((a, b) => tracker.combat[b].xp - tracker.combat[a].xp)
+                    .map(s => {
+                      const o = tracker.combat[s],
+                        q = rates(o);
+                      return [s, '+' + short(o.xp) + ' XP', q ? short(q.avg.xp) + '/h' : '–', true];
+                    }),
+                ],
+          );
         $('othersBox').classList.toggle('hidden', !others.length);
         list('others', others, ([key, gained, rate, part]) => {
-            const row = document.createElement('button');
-            row.className = 'row';
-            row.append(span(title(key)), span(gained, 'muted'), span(rate));
-            if (part) row.classList.add('part');
-            row.addEventListener('click', () => { if (part) picked = key; tracker.view = part ? 'combat' : key; save(); tab('track'); paint(); });
-            return row;
+          const row = document.createElement('button');
+          row.className = 'row';
+          row.append(span(title(key)), span(gained, 'muted'), span(rate));
+          if (part) row.classList.add('part');
+          row.addEventListener('click', () => {
+            if (part) picked = key;
+            tracker.view = part ? 'combat' : key;
+            save();
+            tab('track');
+            paint();
+          });
+          return row;
         });
 
         const a = tracker.all;
         $('allBox').classList.toggle('hidden', !a.ms);
         const perHour = a.ms ? combined(a.timedItems, a.timedAlched) / (a.ms / 3.6e6) : 0;
         const total = p ? combined(plus(a.items, p.items), plus(a.alched, p.alched)) : combined(a.items, a.alched);
-        list('all', [['Total profit', signed(total), total], ['Profit per hour', signed(perHour), perHour],
-            ['Time trained', duration(a.ms / 3.6e6), 0]], ([name, v, n]) => {
+        list(
+          'all',
+          [
+            ['Total profit', signed(total), total],
+            ['Profit per hour', signed(perHour), perHour],
+            ['Time trained', duration(a.ms / 3.6e6), 0],
+          ],
+          ([name, v, n]) => {
             const row = document.createElement('div');
             row.className = 'row';
             row.append(span(name), span(v, n > 0 ? 'up' : n < 0 ? 'down' : ''));
             return row;
-        });
+          },
+        );
 
         const sums = { gained: { ...a.gained }, used: { ...a.used } };
         if (p) split(sums, p.items, p.alched);
         const size = n => (n ? (n < 1e6 ? whole(n) : short(n)) : '–');
         const every = [...new Set([...Object.keys(sums.gained), ...Object.keys(sums.used)])]
-            .map(id => [id, sums.gained[id] || 0, sums.used[id] || 0])
-            .sort((x, y) => (VALUES[y[0]] || 0) * Math.max(y[1], y[2]) - (VALUES[x[0]] || 0) * Math.max(x[1], x[2]));
+          .map(id => [id, sums.gained[id] || 0, sums.used[id] || 0])
+          .sort((x, y) => (VALUES[y[0]] || 0) * Math.max(y[1], y[2]) - (VALUES[x[0]] || 0) * Math.max(x[1], x[2]));
         $('sumBox').classList.toggle('hidden', !every.length);
-        list('sum', every.map(([id, x, y]) => [itemName(id), size(x), size(y)]), ([name, x, y]) => {
+        list(
+          'sum',
+          every.map(([id, x, y]) => [itemName(id), size(x), size(y)]),
+          ([name, x, y]) => {
             const row = document.createElement('div');
             row.className = 'sum';
             row.append(span(name), span(x, x === '–' ? 'muted' : 'up'), span(y, y === '–' ? 'muted' : 'down'));
             return row;
-        });
+          },
+        );
         $('none').classList.toggle('hidden', !!(others.length || every.length));
         $('resetAll').disabled = !others.length && !every.length;
 
         put('resetOne', 'Reset ' + title(k));
         $('resetOne').disabled = k === 'combat' ? !tracker.combat.all : !s;
-    }
+      }
 
-    // -------------------------------------------------------------- controls
-    $('skill').addEventListener('change', () => { tracker.view = $('skill').value; save(); paint(); });
-    $('cGoal').addEventListener('input', () => {
+      // ------------------------------------------------------------
+      // Controls
+      // ------------------------------------------------------------
+      $('skill').addEventListener('change', () => {
+        tracker.view = $('skill').value;
+        save();
+        paint();
+      });
+      $('cGoal').addEventListener('input', () => {
         const text = $('cGoal').value.trim();
         if (!picked) return;
-        if (text) tracker.goals[picked] = text; else delete tracker.goals[picked];
+        if (text) tracker.goals[picked] = text;
+        else delete tracker.goals[picked];
         save();
         paint();
-    });
-    $('goalIn').addEventListener('input', () => {
-        const k = shown(), text = $('goalIn').value.trim();
+      });
+      $('goalIn').addEventListener('input', () => {
+        const k = shown(),
+          text = $('goalIn').value.trim();
         if (!k) return;
-        if (text) tracker.goals[k] = text; else delete tracker.goals[k];
+        if (text) tracker.goals[k] = text;
+        else delete tracker.goals[k];
         save();
         paint();
-    });
+      });
 
-    let undoState = null, undoTimer = 0;
-    function reset(change) {
+      let undoState = null,
+        undoTimer = 0;
+
+      function reset(change) {
         undoState = JSON.stringify([tracker.skills, tracker.all, tracker.combat]);
         change();
         save();
         paint();
         $('msg').classList.remove('hidden');
         clearTimeout(undoTimer);
-        undoTimer = setTimeout(() => { undoState = null; $('msg').classList.add('hidden'); }, UNDO_MS);
-    }
-    $('resetOne').addEventListener('click', () => { const k = shown(); reset(() => { if (k === 'combat') { tracker.combat = {}; delete awayXp.combat; } else delete tracker.skills[k]; }); });
-    $('resetAll').addEventListener('click', () => reset(() => { tracker.skills = {}; tracker.all = newTotal(); tracker.combat = {}; delete awayXp.combat; }));
-    $('undo').addEventListener('click', () => {
+        undoTimer = setTimeout(() => {
+          undoState = null;
+          $('msg').classList.add('hidden');
+        }, UNDO_MS);
+      }
+
+      $('resetOne').addEventListener('click', () => {
+        const k = shown();
+        reset(() => {
+          if (k === 'combat') {
+            tracker.combat = {};
+            delete awayXp.combat;
+          } else delete tracker.skills[k];
+        });
+      });
+      $('resetAll').addEventListener('click', () =>
+        reset(() => {
+          tracker.skills = {};
+          tracker.all = newTotal();
+          tracker.combat = {};
+          delete awayXp.combat;
+        }),
+      );
+      $('undo').addEventListener('click', () => {
         if (undoState) [tracker.skills, tracker.all, tracker.combat] = JSON.parse(undoState);
         undoState = null;
         clearTimeout(undoTimer);
         $('msg').classList.add('hidden');
         save();
         paint();
-    });
+      });
 
-    const fillNames = () => { if (!$('names').childElementCount) $('names').replaceChildren(...Object.keys(VALUES).map(id => new Option(itemName(id))).sort((a, b) => a.value.localeCompare(b.value))); };
-    $('giName').addEventListener('focus', fillNames);
-    $('giAdd').addEventListener('click', addItemGoal);
-    for (const f of ['giName', 'giNum']) $(f).addEventListener('keydown', e => { if (e.key === 'Enter') addItemGoal(); });
-    $('gearX').addEventListener('click', () => { tracker.noGear[shown()] = true; save(); paint(); });
-    $('gearBack').addEventListener('click', () => { delete tracker.noGear[shown()]; save(); paint(); });
-    function tab(to) {
-        for (const [id, button] of [['track', 'tabTrack'], ['session', 'tabSession'], ['prices', 'tabPrices']]) {
-            $(id).classList.toggle('hidden', id !== to);
-            $(button).classList.toggle('on', id === to);
+      const fillNames = () => {
+        if (!$('names').childElementCount)
+          $('names').replaceChildren(
+            ...Object.keys(VALUES)
+              .map(id => new Option(itemName(id)))
+              .sort((a, b) => a.value.localeCompare(b.value)),
+          );
+      };
+      $('giName').addEventListener('focus', fillNames);
+      $('giAdd').addEventListener('click', addItemGoal);
+      for (const f of ['giName', 'giNum'])
+        $(f).addEventListener('keydown', e => {
+          if (e.key === 'Enter') addItemGoal();
+        });
+      $('gearX').addEventListener('click', () => {
+        tracker.noGear[shown()] = true;
+        save();
+        paint();
+      });
+      $('gearBack').addEventListener('click', () => {
+        delete tracker.noGear[shown()];
+        save();
+        paint();
+      });
+
+      function tab(to) {
+        for (const [id, button] of [
+          ['track', 'tabTrack'],
+          ['session', 'tabSession'],
+          ['prices', 'tabPrices'],
+        ]) {
+          $(id).classList.toggle('hidden', id !== to);
+          $(button).classList.toggle('on', id === to);
         }
         if (to === 'prices' && !$('names').childElementCount) {
-            $('names').replaceChildren(...Object.keys(VALUES).filter(id => id !== 'coins')
-                .map(id => new Option(itemName(id))).sort((a, b) => a.value.localeCompare(b.value)));
+          $('names').replaceChildren(
+            ...Object.keys(VALUES)
+              .filter(id => id !== 'coins')
+              .map(id => new Option(itemName(id)))
+              .sort((a, b) => a.value.localeCompare(b.value)),
+          );
         }
-    }
-    $('tabTrack').addEventListener('click', () => tab('track'));
-    $('tabSession').addEventListener('click', () => tab('session'));
-    $('tabPrices').addEventListener('click', () => tab('prices'));
+      }
 
-    $('basis').replaceChildren(...Object.entries(BASES).map(([k, b]) => new Option(b.label, k)));
-    $('basis').value = tracker.basis;
-    // The choices and the field name the rune price that counts now.
-    function paintRune() {
+      $('tabTrack').addEventListener('click', () => tab('track'));
+      $('tabSession').addEventListener('click', () => tab('session'));
+      $('tabPrices').addEventListener('click', () => tab('prices'));
+
+      $('basis').replaceChildren(...Object.entries(BASES).map(([k, b]) => new Option(b.label, k)));
+      $('basis').value = tracker.basis;
+
+      // Shows the current rune price in the options.
+      function paintRune() {
         const runes = Math.round(ALCH_RUNES * runeCost());
-        $('basis').querySelector('[value=alch]').textContent = 'Alch (70% of value, ' + (runes ? 'less ' + whole(runes) + ' for runes)' : 'runes are free)');
+        $('basis').querySelector('[value=alch]').textContent =
+          'Alch (70% of value, ' + (runes ? 'less ' + whole(runes) + ' for runes)' : 'runes are free)');
         const usual = tracker.prices.nature_rune ?? shopRune();
         $('runeIn').placeholder = String(usual);
-        put('runeHint', 'For every life rune you use, and 10 for each alch. Empty means ' + usual + (tracker.prices.nature_rune === undefined ? ', Herbert’s price.' : ', your own price for it below.') + ' Enter 0 if you make your own.');
-    }
-    $('basis').addEventListener('change', () => { tracker.basis = $('basis').value; save(); paintRune(); paint(); });
-    $('runeIn').value = tracker.runeCost ?? '';
-    $('runeIn').syncClear();
-    $('runeIn').addEventListener('input', () => {
-        const text = $('runeIn').value.replace(/[,\s]/g, ''), good = !text || /^\d*\.?\d+$|^\d+\.$/.test(text);
+        put(
+          'runeHint',
+          'For every life rune you use, and 10 for each alch. Empty means ' +
+            usual +
+            (tracker.prices.nature_rune === undefined ? ', Herbert’s price.' : ', your own price for it below.') +
+            ' Enter 0 if you make your own.',
+        );
+      }
+
+      $('basis').addEventListener('change', () => {
+        tracker.basis = $('basis').value;
+        save();
+        paintRune();
+        paint();
+      });
+      $('runeIn').value = tracker.runeCost ?? '';
+      $('runeIn').syncClear();
+      $('runeIn').addEventListener('input', () => {
+        const text = $('runeIn').value.replace(/[,\s]/g, ''),
+          good = !text || /^\d*\.?\d+$|^\d+\.$/.test(text);
         $('runeErr').classList.toggle('hidden', good);
         if (!good) return;
         tracker.runeCost = text ? Number(text) : null;
         save();
         paintRune();
         paint();
-    });
+      });
 
-    const canon = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-    function paintPrices() {
+      const canon = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      function paintPrices() {
         paintRune();
         const rows = Object.entries(tracker.prices).map(([id, p]) => [id, itemName(id), whole(p)]);
         list('pList', rows, ([id, name, p]) => {
-            const row = document.createElement('div');
-            row.className = 'row';
-            const del = document.createElement('button');
-            del.textContent = 'Remove';
-            del.setAttribute('aria-label', 'Remove price for ' + name);
-            del.addEventListener('click', () => { delete tracker.prices[id]; save(); paintPrices(); paint(); });
-            row.append(span(name), span(p), del);
-            return row;
+          const row = document.createElement('div');
+          row.className = 'row';
+          const del = document.createElement('button');
+          del.textContent = 'Remove';
+          del.setAttribute('aria-label', 'Remove price for ' + name);
+          del.addEventListener('click', () => {
+            delete tracker.prices[id];
+            save();
+            paintPrices();
+            paint();
+          });
+          row.append(span(name), span(p), del);
+          return row;
         });
-    }
-    function addPrice() {
+      }
+
+      function addPrice() {
         const name = canon($('pName').value);
         const id = Object.keys(VALUES).find(i => i !== 'coins' && (canon(itemName(i)) === name || canon(i) === name));
         const text = $('pVal').value.replace(/[,\s]/g, '');
-        const bad = !id ? 'Pick an item from the list.' : !/^\d+(\.\d+)?$/.test(text) ? 'Enter a price of 0 or more.' : '';
+        const bad = !id
+          ? 'Pick an item from the list.'
+          : !/^\d+(\.\d+)?$/.test(text)
+            ? 'Enter a price of 0 or more.'
+            : '';
         $('pErr').textContent = bad;
         $('pErr').classList.toggle('hidden', !bad);
         if (bad) return;
         tracker.prices[id] = Number(text);
-        for (const f of ['pName', 'pVal']) { $(f).value = ''; $(f).syncClear(); }
+        for (const f of ['pName', 'pVal']) {
+          $(f).value = '';
+          $(f).syncClear();
+        }
         save();
         paintPrices();
         paint();
-    }
-    $('pAdd').addEventListener('click', addPrice);
-    for (const f of ['pName', 'pVal']) $(f).addEventListener('keydown', e => { if (e.key === 'Enter') addPrice(); });
-    paintPrices();
+      }
 
-    // Shows only where items are kept: no names, chat or account details.
-    $('diag').addEventListener('click', () => {
-        const lines = ['IdleVale Skilling Tracker ' + VERSION];
+      $('pAdd').addEventListener('click', addPrice);
+      for (const f of ['pName', 'pVal'])
+        $(f).addEventListener('keydown', e => {
+          if (e.key === 'Enter') addPrice();
+        });
+      paintPrices();
+
+      $('diag').addEventListener('click', () => {
+        const lines = ['XP Tracker, item storage'];
         try {
-            const data = gameSave() || {};
-            for (const k of ['bag', 'pack', 'belt', 'eq', 'ammo', 'pouch', 'coalBag', 'farm', 'bank']) {
-                lines.push(k + ': ' + String(JSON.stringify(data[k])).slice(0, k === 'bank' ? 200 : 500));
-            }
-            lines.push('c: ' + Object.keys(data.c || {}).join(', '));
+          const data = gameSave() || {};
+          for (const k of ['bag', 'pack', 'belt', 'eq', 'ammo', 'pouch', 'coalBag', 'farm', 'bank']) {
+            lines.push(k + ': ' + String(JSON.stringify(data[k])).slice(0, k === 'bank' ? 200 : 500));
+          }
+          lines.push('c: ' + Object.keys(data.c || {}).join(', '));
         } catch (e) {
-            lines.push('Could not read the save.');
+          lines.push('Could not read the save.');
         }
         $('diagOut').value = lines.join('\n');
         $('diagOut').classList.remove('hidden');
         $('diagOut').focus();
         $('diagOut').select();
-    });
+      });
 
-    // --------------------------------------- attached to the bottom bar
-    // The core makes the button, places the window and keeps one window open at a time.
+      // ------------------------------------------------------------
+      // Game bar button
+      // ------------------------------------------------------------
 
-    // The game's own Skills icon with a coin on its corner. If that icon can't
-    // be found, plain bars take its place.
-    const COIN = '<svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-12%;bottom:-8%;width:58%;height:58%;margin:0;overflow:visible">' +
-        '<circle cx="24" cy="26" r="21" fill="#8a5a12"/><circle cx="24" cy="23" r="21" fill="#e2a428"/>' +
-        '<path d="M24 2a21 21 0 0 0 0 42z" fill="#f9cf52"/>' +
-        '<circle cx="24" cy="23" r="13.5" fill="#d3921f"/><circle cx="24" cy="24.5" r="12" fill="#f3bd3c"/>' +
-        '<path d="M24 16.2l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="#fff0b0"/></svg>';
-    const BARS = '<svg viewBox="0 0 96 96" width="36" height="36" aria-hidden="true">' +
-        [[6, 62, '#f0708a', '#c94f6b'], [28, 46, '#f59a4c', '#cf7630'], [50, 28, '#f7cf4d', '#d3a52c'], [72, 8, '#5fc46b', '#3f9b4d']]
-            .map(([x, y, light, dark]) => '<rect x="' + x + '" y="' + y + '" width="18" height="' + (88 - y) + '" rx="3" fill="' + dark + '"/>' +
-                '<rect x="' + x + '" y="' + y + '" width="12" height="' + (88 - y) + '" rx="3" fill="' + light + '"/>').join('') + '</svg>';
-
-    function makeIcon(bar, like) {
-        const own = [...bar.querySelectorAll('.dock-b[data-v]')]
-            .find(b => b.dataset.v === 'skills' || /^\s*skills\s*$/i.test((b.querySelector('.dock-n') || b).textContent));
-        const from = own && own.querySelector('img, svg');
-        const box = document.createElement('span');
-        box.style.cssText = 'position:relative;display:inline-block;line-height:0';
-        box.innerHTML = (from ? '' : BARS) + COIN;
-        if (from) box.prepend(from.cloneNode(true));
-        else if (like && like.getAttribute('class')) box.firstChild.setAttribute('class', like.getAttribute('class'));
-        return box;
-    }
-    const win = addWindow({
-        label: 'Skilling Tracker', name: 'Tracker', mark: 'data-ivs', el: $('panel'),
-        icon: (old, bar) => makeIcon(bar, old),
+      // Rune stone with a clock on it, drawn flat in the same style as the game's bar icons.
+      const DOCK_ICON =
+        '<svg class="dock-e" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+        '<linearGradient id="ivs-rune-stone" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#e2dac7"/>' +
+        '<stop offset="1" stop-color="#c4b89f"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="ivs-rune-sign" gradientUnits="userSpaceOnUse" x1="24" y1="22" x2="66" y2="70">' +
+        '<stop offset="0" stop-color="#6d76e8"/>' +
+        '<stop offset=".55" stop-color="#2a35c4"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<path d="M48 4C81.9 4 92 14.1 92 48S81.9 92 48 92S4 81.9 4 48S14.1 4 48 4z" fill="#84785f"/>' +
+        '<path d="M47 4.0C79.0 4.0 88.6 13.6 88.6 45.6S79.0 87.2 47 87.2S5.399999999999999 77.6 5.399999999999999 45.6S15.0 4.0 47 4.0z" fill="#e9e2d0"/>' +
+        '<path d="M47.6 5.600000000000001C79.0 5.600000000000001 88.4 15.0 88.4 46.4S79.0 87.19999999999999 47.6 87.19999999999999S6.800000000000004 77.8 6.800000000000004 46.4S16.2 5.600000000000001 47.6 5.600000000000001z" fill="url(#ivs-rune-stone)"/>' +
+        '<g transform="translate(-3.4 -4.6) scale(1.06)">' +
+        '<path d="M76.9 41.9A29.5 29.5 0 1 1 60.9 21.5L56.8 30.0A20 20 0 1 0 67.6 43.8z" fill="url(#ivs-rune-sign)"/>' +
+        '<path d="M54.3 34.4L69.6 34.5L62.8 16.3z" fill="url(#ivs-rune-sign)"/>' +
+        '<path transform="rotate(0 48 48)" d="M44.25 49.5L45.0 32H51.0L51.75 49.5z" fill="url(#ivs-rune-sign)"/>' +
+        '<path transform="rotate(118 48 48)" d="M44.25 49.5L45.0 35H51.0L51.75 49.5z" fill="url(#ivs-rune-sign)"/>' +
+        '<circle cx="48" cy="48" r="5" fill="url(#ivs-rune-sign)"/>' +
+        '</g>' +
+        '</svg>';
+      const win = addWindow({
+        label: 'Skilling Tracker',
+        name: 'XP Tracker',
+        title: 'XP Tracker',
+        mark: 'data-ivs',
+        el: $('panel'),
+        icon(old) {
+          const holder = document.createElement('span');
+          holder.innerHTML = DOCK_ICON;
+          const svg = holder.firstChild;
+          if (old && old.className && typeof old.className === 'string') svg.setAttribute('class', old.className);
+          return svg;
+        },
         show(on) {
-            tracker.open = on;
-            $('panel').classList.toggle('hidden', !on);
-            save();
-            paint();
-        }
-    });
-    $('close').addEventListener('click', () => win.set(false));
+          tracker.open = on;
+          $('panel').classList.toggle('hidden', !on);
+          save();
+          paint();
+        },
+      });
+      $('close').addEventListener('click', () => win.set(false));
 
-    // ----------------------------------------------------------------- start
-    tracker.open = false;                         // always starts closed, like the game's own windows
-    stepLive();
-    poll();
-    setInterval(() => { const a = stepLive(), b = followStatus(); if (a || b) paint(); poll(); }, POLL_MS);
-    onLast(poll);
-    setInterval(paint, 1000);
-    console.log('[IdleVale Skilling Tracker] v' + VERSION + ' started successfully.');
-})();
-} });
+      // ------------------------------------------------------------
+      // Start
+      // ------------------------------------------------------------
+      tracker.open = false;
+      stepLive();
+      poll();
+      setInterval(() => {
+        const a = stepLive(),
+          b = followStatus();
+        if (a || b) paint();
+        poll();
+      }, POLL_MS);
+      onLast(poll);
+      setInterval(paint, 1000);
+    },
+  });
 
-// ===========================================================================
-// IDLEVALE UI & CHAT, from v0.7.1. The core gives it the save, the chat, its button, its window, storage and timers.
-// ===========================================================================
-PARTS.push({ ...{"id":"ui","name":"Style","old":"IdleVale UI & Chat","host":"idlevale-ui-chat","keys":["idlevale-ui-chat-v1","idlevale-ui-chat-log-v1"],"solo":["idlevale-ui-chat-log-v1"],"marks":"[data-ivu-tab], .ivu-log"}, run({ gameSave, saveNo, awayGains, countItems, onLast, onChat, newCount, saveCopy, addWindow, alerts, alarm, canCall, localStorage, console, setInterval, setTimeout, clearTimeout, requestAnimationFrame, MutationObserver, ResizeObserver, onWindow, onDocument }) {
-(() => {
-    'use strict';
+  // ------------------------------------------------------------
+  // Style
+  // ------------------------------------------------------------
+  PARTS.push({
+    id: 'ui',
+    name: 'Style',
+    old: 'IdleVale UI & Chat',
+    host: 'idlevale-ui-chat',
+    keys: ['idlevale-ui-chat-v1', 'idlevale-ui-chat-log-v1'],
+    solo: ['idlevale-ui-chat-log-v1'],
+    marks: '[data-ivu-tab], .ivu-log',
+    run({
+      gameSave,
+      saveNo,
+      awayGains,
+      countItems,
+      onLast,
+      onChat,
+      newCount,
+      saveCopy,
+      backups,
+      addWindow,
+      alerts,
+      alarm,
+      canCall,
+      localStorage,
+      console,
+      setInterval,
+      setTimeout,
+      clearTimeout,
+      requestAnimationFrame,
+      MutationObserver,
+      ResizeObserver,
+      onWindow,
+      onDocument,
+    }) {
+      const STORE_KEY = 'idlevale-ui-chat-v1'; // Settings
+      const LOG_KEY = 'idlevale-ui-chat-log-v1'; // Lines of the added chat tabs
+      const LOG_MAX = 50; // Lines kept per tab
+      const HOST_ID = 'idlevale-ui-chat';
+      const UNDO_MS = 8000;
+      const EDGE = 10; // Margin around panels
+      const PHONE = '(max-width: 700px)';
 
-    const VERSION = '0.7.1';
-    const STORE_KEY = 'idlevale-ui-chat-v1';      // settings; this and the next are all it writes
-    const LOG_KEY = 'idlevale-ui-chat-log-v1';    // the added chat tabs' last lines
-    const LOG_MAX = 50;                           // per tab, the same as the game's chat
-    const HOST_ID = 'idlevale-ui-chat';
-    const UNDO_MS = 8000;
-    const EDGE = 10;                              // the game's own margin around its panels
-    const PHONE = '(max-width: 700px)';           // the game has its own layout there
-
-    // Every part of the screen that can be hidden or moved. The "hud" parts share
-    // one block in the game, so moving one means holding the others in place. The
-    // next-chunk box is only there while a character has chunks left to unlock.
-    const PARTS = {
+      // Every part of the screen that can be hidden or moved.
+      const PARTS = {
         status: { name: 'Status box', sel: '#status', hud: true, fixed: true },
         top: { name: 'Top bar', sel: '#top-c', hud: true },
         map: { name: 'Minimap', sel: '#mini', hud: true },
         chunk: { name: 'Next chunk', sel: '#chip', hud: true },
         chat: { name: 'Chat', sel: '#chat' },
-        bar: { name: 'Bottom bar', sel: '#dock' }
-    };
-    const LINES = {
+        bar: { name: 'Bottom bar', sel: '#dock' },
+      };
+      const LINES = {
         left: ['Items left and warnings', '#status > .st-row > div > :not(b)'],
         hp: ['Health', '#status > .st-hp'],
         lvl: ['Level bar', '#status > .st-xp'],
         rate: ['XP per hour', '#status > .st-xp2'],
         luck: ['Luck and players online', '#status > .pot-chip'],
         boost: ['Boosts and timers', '#status > .tiny:not(.st-xp2):not(.pot-chip)'],
-        pack: ['Backpack and notes', '#status > .small.dim']
-    };
-    // Boxes that clicks can pass through, and what in them still takes a click.
-    // The bottom bar and the minimap aren't here on purpose: they must always take
-    // clicks. Hidden parts never do, whatever is chosen here.
-    const THRU = {
+        pack: ['Backpack and notes', '#status > .small.dim'],
+      };
+      // Boxes that let clicks through, and what stays clickable in them.
+      const THRU = {
         status: ['#status', 'button, a, input, [data-act]', 'Its buttons still work.'],
         top: ['#top-c, #top-r', '#top-r button, #top-r a, #top-r input, #top-r [data-act]', 'Its buttons still work.'],
         chunk: ['#chip, #chip *', '', 'This whole box is one button, so it won’t open the map while this is on.'],
-        chat: ['#chat', 'button, a, input, .chat-b [data-act], .chat-ov, .chat-ov *, #notice *, #cmd-pop, #cmd-pop *', 'Tabs, names, buttons and scrolling still work.']
-    };
-    const HUD = Object.keys(PARTS).filter(k => PARTS[k].hud);
-    const el = key => document.querySelector(PARTS[key].sel);
-    const present = key => key !== 'chunk' || !!(el(key) && el(key).getBoundingClientRect().width);
+        chat: [
+          '#chat',
+          'button, a, input, .chat-b [data-act], .chat-ov, .chat-ov *, #notice *, #cmd-pop, #cmd-pop *',
+          'Tabs, names, buttons and scrolling still work.',
+        ],
+      };
+      const HUD = Object.keys(PARTS).filter(k => PARTS[k].hud);
+      const el = key => document.querySelector(PARTS[key].sel);
+      const present = key => key !== 'chunk' || !!(el(key) && el(key).getBoundingClientRect().width);
 
-    // --------------------------------------------------------------- layouts
-    // Chat lettering: f font, s size, w boldness, o outline, c colors. Empty or 0 is the game's own.
-    const plainFont = () => ({ f: '', s: 0, w: 0, o: true, c: {} });
-    const fontName = t => String(t).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/ +/g, ' ').trim().slice(0, 50);
-    const INKS = {
-        pub: ['Player messages', '#7fb8ff'], who: ['Player names', '#ffffff'], pm: ['Private messages', '#44e5e7'], help: ['Help', '#c9b6ff'],
-        drop: ['Your drops', '#f4d6a0'], others: ['Other players’ drops', '#f2c14e'], lvl: ['Level-ups', '#b9db7e'],
-        big: ['Raids and big moments', '#f2c14e'], own: ['Your other activity', '#f4ead5'], ts: ['Timestamps', '#a8977a']
-    };
-    const blank = name => ({ font: plainFont(), name, pos: {}, hide: [], off: [], order: [], vertical: false, size: 0, names: true, chat: null, lines: [], look: {}, thru: [], win: {} });
-    const copy = o => JSON.parse(JSON.stringify(o));
-    const num = (n, min, max, or) => (Number.isFinite(Number(n)) && n !== null ? Math.min(max, Math.max(min, Math.round(Number(n)))) : or);
-    const words = a => (Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && s.length < 60))] : []);
+      // ------------------------------------------------------------
+      // Layouts
+      // ------------------------------------------------------------
+      const plainFont = () => ({ f: '', s: 0, w: 0, o: true, c: {} });
+      const fontName = t =>
+        String(t)
+          .replace(/[^\p{L}\p{N} ._-]/gu, '')
+          .replace(/ +/g, ' ')
+          .trim()
+          .slice(0, 50);
+      const INKS = {
+        pub: ['Player messages', '#7fb8ff'],
+        who: ['Player names', '#ffffff'],
+        pm: ['Private messages', '#44e5e7'],
+        help: ['Help', '#c9b6ff'],
+        drop: ['Your drops', '#f4d6a0'],
+        others: ['Other players’ drops', '#f2c14e'],
+        lvl: ['Level-ups', '#b9db7e'],
+        big: ['Raids and big moments', '#f2c14e'],
+        own: ['Your other activity', '#f4ead5'],
+        ts: ['Timestamps', '#a8977a'],
+      };
+      const blank = name => ({
+        font: plainFont(),
+        name,
+        pos: {},
+        hide: [],
+        off: [],
+        order: [],
+        vertical: false,
+        size: 0,
+        names: true,
+        chat: null,
+        lines: [],
+        look: {},
+        thru: [],
+        win: {},
+      });
+      const copy = o => JSON.parse(JSON.stringify(o));
+      const num = (n, min, max, or) =>
+        Number.isFinite(Number(n)) && n !== null ? Math.min(max, Math.max(min, Math.round(Number(n)))) : or;
+      const words = a => (Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && s.length < 60))] : []);
 
-    // Saved data and backup files are read through this, so nothing odd gets in.
-    function clean(raw) {
-        const l = blank(String(raw && raw.name || 'Layout').slice(0, 30));
+      // Validates saved data and backup files.
+      function clean(raw) {
+        const l = blank(String((raw && raw.name) || 'Layout').slice(0, 30));
         if (!raw || typeof raw !== 'object') return l;
         l.hide = words(raw.hide).filter(k => PARTS[k]);
         l.off = words(raw.off).filter(k => k !== 'Style');
@@ -6915,223 +8435,425 @@ PARTS.push({ ...{"id":"ui","name":"Style","old":"IdleVale UI & Chat","host":"idl
         l.vertical = raw.vertical === true;
         l.names = raw.names !== false;
         for (const k in PARTS) {
-            const o = raw.look && raw.look[k];
-            if (!o || typeof o !== 'object') continue;
-            const c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c.toLowerCase() : '', a = Number.isFinite(o.a) ? num(o.a, 0, 100, 0) : null;
-            if (c || a !== null) l.look[k] = { c, a };
+          const o = raw.look && raw.look[k];
+          if (!o || typeof o !== 'object') continue;
+          const c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c.toLowerCase() : '',
+            a = Number.isFinite(o.a) ? num(o.a, 0, 100, 0) : null;
+          if (c || a !== null) l.look[k] = { c, a };
         }
         if (raw.font && typeof raw.font === 'object') {
-            const o = raw.font, c = o.c && typeof o.c === 'object' ? o.c : {};
-            l.font = { f: typeof o.f === 'string' ? fontName(o.f) : '', s: o.s ? num(o.s, 10, 28, 0) : 0, w: [400, 700, 900].includes(o.w) ? o.w : 0, o: o.o !== false, c: {} };
-            for (const k in INKS) if (/^#[0-9a-f]{6}$/i.test(c[k])) l.font.c[k] = c[k].toLowerCase();
+          const o = raw.font,
+            c = o.c && typeof o.c === 'object' ? o.c : {};
+          l.font = {
+            f: typeof o.f === 'string' ? fontName(o.f) : '',
+            s: o.s ? num(o.s, 10, 28, 0) : 0,
+            w: [400, 700, 900].includes(o.w) ? o.w : 0,
+            o: o.o !== false,
+            c: {},
+          };
+          for (const k in INKS) if (/^#[0-9a-f]{6}$/i.test(c[k])) l.font.c[k] = c[k].toLowerCase();
         }
         for (const k of ['own', 'game']) {
-            const o = raw.win && raw.win[k], w = {};
-            if (!o || typeof o !== 'object') continue;
-            if (/^#[0-9a-f]{6}$/i.test(o.c)) w.c = o.c.toLowerCase();
-            for (const [f, min, max] of [['a', 1, 100], ['r', 0, 30], ['z', 80, 130], ['h', 300, 3000]]) if (Number.isFinite(o[f])) w[f] = num(o[f], min, max, min);
-            if (Object.keys(w).length) l.win[k] = w;
+          const o = raw.win && raw.win[k],
+            w = {};
+          if (!o || typeof o !== 'object') continue;
+          if (/^#[0-9a-f]{6}$/i.test(o.c)) w.c = o.c.toLowerCase();
+          for (const [f, min, max] of [
+            ['a', 1, 100],
+            ['r', 0, 30],
+            ['z', 80, 130],
+            ['h', 300, 3000],
+          ])
+            if (Number.isFinite(o[f])) w[f] = num(o[f], min, max, min);
+          if (Object.keys(w).length) l.win[k] = w;
         }
         l.size = raw.size ? num(raw.size, 44, 90, 0) : 0;
-        if (raw.chat && typeof raw.chat === 'object') l.chat = { w: num(raw.chat.w, 300, 1200, 400), h: num(raw.chat.h, 60, 900, 250) };
+        if (raw.chat && typeof raw.chat === 'object')
+          l.chat = { w: num(raw.chat.w, 300, 1200, 400), h: num(raw.chat.h, 60, 900, 250) };
         for (const k in PARTS) {
-            const p = raw.pos && raw.pos[k];
-            if (!p || typeof p !== 'object') continue;
-            l.pos[k] = {
-                h: ['l', 'r', 'c'].includes(p.h) ? p.h : 'l', x: num(p.x, 0, 9999, EDGE),
-                v: ['t', 'b', 'c'].includes(p.v) ? p.v : 't', y: num(p.y, 0, 9999, EDGE),
-                w: num(p.w, 0, 4000, 0), t: num(p.t, 0, 4000, 0)
-            };
-            // Only held in place because a neighbour moved, not moved by the user.
-            const parked = k === 'bar' && l.vertical && l.pos.bar.h === 'r' && l.pos.bar.x === EDGE && l.pos.bar.v === 'c';
-            if (p.home === true || parked || (raw.auto === true && PARTS[k].hud)) l.pos[k].home = true;
+          const p = raw.pos && raw.pos[k];
+          if (!p || typeof p !== 'object') continue;
+          l.pos[k] = {
+            h: ['l', 'r', 'c'].includes(p.h) ? p.h : 'l',
+            x: num(p.x, 0, 9999, EDGE),
+            v: ['t', 'b', 'c'].includes(p.v) ? p.v : 't',
+            y: num(p.y, 0, 9999, EDGE),
+            w: num(p.w, 0, 4000, 0),
+            t: num(p.t, 0, 4000, 0),
+          };
+          const parked =
+            k === 'bar' && l.vertical && l.pos.bar.h === 'r' && l.pos.bar.x === EDGE && l.pos.bar.v === 'c';
+          if (p.home === true || parked || (raw.auto === true && PARTS[k].hud)) l.pos[k].home = true;
         }
         return l;
-    }
-    const chatDefaults = () => ({ drops: true, you: true, combine: true, gap: 5, full: true, others: false, news: false, words: [], marks: [] });
-    function cleanChat(raw) {
+      }
+
+      const chatDefaults = () => ({
+        drops: true,
+        you: true,
+        combine: true,
+        gap: 5,
+        full: true,
+        others: false,
+        news: false,
+        words: [],
+        marks: [],
+      });
+
+      function cleanChat(raw) {
         const c = chatDefaults();
         if (!raw || typeof raw !== 'object') return c;
         for (const k in c) if (typeof c[k] === 'boolean' && typeof raw[k] === 'boolean') c[k] = raw[k];
         c.gap = num(raw.gap, 1, 60, 5);
-        for (const k of ['words', 'marks']) c[k] = words(raw[k]).map(w => w.trim().toLowerCase()).filter(Boolean).slice(0, 100);
+        for (const k of ['words', 'marks'])
+          c[k] = words(raw[k])
+            .map(w => w.trim().toLowerCase())
+            .filter(Boolean)
+            .slice(0, 100);
         return c;
-    }
-    // A hotkey is a letter, number, symbol or F-key, with or without Shift. Keys
-    // that chat, the browser or this plugin need are left alone.
-    const KEY_OK = /^(shift\+)?([^\s]|F([1-46-9]|10))$/u;
-    function cleanKeys(raw) {
+      }
+
+      // A hotkey is a letter, number, symbol or F-key, with or without Shift.
+      const KEY_OK = /^(shift\+)?([^\s]|F([1-46-9]|10))$/u;
+
+      function cleanKeys(raw) {
         const out = {};
-        if (raw && typeof raw === 'object') for (const k of Object.keys(raw).slice(0, 60)) {
-            if (k.length < 60 && k !== '__proto__' && (raw[k] === '' || (typeof raw[k] === 'string' && KEY_OK.test(raw[k])))) out[k] = raw[k];
-        }
+        if (raw && typeof raw === 'object')
+          for (const k of Object.keys(raw).slice(0, 60)) {
+            if (
+              k.length < 60 &&
+              k !== '__proto__' &&
+              (raw[k] === '' || (typeof raw[k] === 'string' && KEY_OK.test(raw[k])))
+            )
+              out[k] = raw[k];
+          }
         return out;
-    }
-    function fresh() {
+      }
+
+      function fresh() {
         const boss = blank('Bossing');
         boss.hide = ['map', 'chunk', 'top'];
         boss.off = ['skills', 'perks', 'map', 'collection'];
-        return { layouts: [blank('AFK'), boss], active: 0, chat: chatDefaults(), keys: {}, v: 3 };      // active -1 = the original game
-    }
-    function cleanAll(raw) {
+        return { layouts: [blank('AFK'), boss], active: 0, chat: chatDefaults(), keys: {}, v: 3 }; // -1 is the original game
+      }
+
+      function cleanAll(raw) {
         const s = fresh();
         if (raw && Array.isArray(raw.layouts) && raw.layouts.length) {
-            s.layouts = raw.layouts.slice(0, 20).map(clean);
-            // Up to 0.3.1 the next-chunk box was part of the minimap and hid with it.
-            if (!(raw.v >= 2)) for (const l of s.layouts) if (l.hide.includes('map') && !l.hide.includes('chunk')) l.hide.push('chunk');
-            s.active = num(raw.active, -1, s.layouts.length - 1, 0);
+          s.layouts = raw.layouts.slice(0, 20).map(clean);
+          if (!(raw.v >= 2))
+            for (const l of s.layouts) if (l.hide.includes('map') && !l.hide.includes('chunk')) l.hide.push('chunk');
+          s.active = num(raw.active, -1, s.layouts.length - 1, 0);
         }
         s.chat = cleanChat(raw && raw.chat);
-        // Up to 0.7.0 repeats were counted within 1 minute unless changed. Now it is 5.
         if (raw && !(raw.v >= 3) && s.chat.gap === 1) s.chat.gap = 5;
         s.keys = cleanKeys(raw && raw.keys);
         return s;
-    }
-    let store = fresh();
-    try { store = cleanAll(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { /* start clean */ }
-    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* storage full */ } };
+      }
 
-    const ORIGINAL = Object.freeze(blank('Original game'));
-    const now = () => store.layouts[store.active] || ORIGINAL;
-    const locked = () => store.active < 0;
+      let store = fresh();
+      try {
+        store = cleanAll(JSON.parse(localStorage.getItem(STORE_KEY)));
+      } catch (e) {}
+      const save = () => {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        } catch (e) {}
+      };
 
-    let open = false, editing = false;
+      const ORIGINAL = Object.freeze(blank('Original game'));
+      const now = () => store.layouts[store.active] || ORIGINAL;
+      const locked = () => store.active < 0;
 
-    // ------------------------------------------------------------ bar buttons
-    // Known by the game's own name for them, or by their label for plugins.
-    const keyOf = b => b.dataset.v || b.getAttribute('aria-label') || b.textContent.trim();
-    const pick = key => (/^[a-z]/.test(key) ? '[data-v=' : '[aria-label=') + JSON.stringify(key) + ']';
-    let known = [];
-    function buttons() {
+      let open = false,
+        editing = false;
+
+      // ------------------------------------------------------------
+      // Bar buttons
+      // ------------------------------------------------------------
+      const SHOWN = { 'Skilling Tracker': 'XP Tracker' };
+      const keyOf = b => b.dataset.v || b.getAttribute('aria-label') || b.textContent.trim();
+      const pick = key => (/^[a-z]/.test(key) ? '[data-v=' : '[aria-label=') + JSON.stringify(key) + ']';
+      let known = [];
+
+      function buttons() {
         const bar = el('bar');
-        const found = bar ? [...bar.querySelectorAll('.dock-b')].map(b => ({ key: keyOf(b), name: b.getAttribute('aria-label') || keyOf(b), b })) : [];
+        const found = bar
+          ? [...bar.querySelectorAll('.dock-b')].map(b => ({
+              key: keyOf(b),
+              name: SHOWN[b.getAttribute('aria-label')] || b.getAttribute('aria-label') || keyOf(b),
+              b,
+            }))
+          : [];
         if (found.length) known = found;
         const order = now().order;
-        const at = k => { const i = order.indexOf(k); return i >= 0 ? i : order.length ? 50 : k === 'more' ? 3 : k === 'Style' ? 2 : /^[a-z]/.test(k) ? 0 : 1; };
-        return known.map((b, i) => [b, at(b.key), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
-    }
+        const at = k => {
+          const i = order.indexOf(k);
+          return i >= 0 ? i : order.length ? 50 : k === 'more' ? 3 : k === 'Style' ? 2 : /^[a-z]/.test(k) ? 0 : 1;
+        };
+        return known
+          .map((b, i) => [b, at(b.key), i])
+          .sort((a, b) => a[1] - b[1] || a[2] - b[2])
+          .map(a => a[0]);
+      }
 
-    // ------------------------------------------------------------ page styles
-    // Everything below only changes how the game's own elements look. None of
-    // them is removed, rewritten or moved in the page, so the game and the other
-    // plugins keep finding them where they expect.
-    const pageStyle = document.createElement('style');
-    const spotStyle = document.createElement('style');
-    document.head.append(pageStyle, spotStyle);
-    const put = (style, text) => { if (style.textContent !== text) style.textContent = text; };
-    const rule = (sel, body) => sel.split(',').map(s => 'html body ' + s.trim()).join(',') + '{' + body.replace(/;/g, '!important;') + '}\n';
+      // ------------------------------------------------------------
+      // Page styles
+      // ------------------------------------------------------------
+      const pageStyle = document.createElement('style');
+      const spotStyle = document.createElement('style');
+      document.head.append(pageStyle, spotStyle);
+      const put = (style, text) => {
+        if (style.textContent !== text) style.textContent = text;
+      };
+      const rule = (sel, body) =>
+        sel
+          .split(',')
+          .map(s => 'html body ' + s.trim())
+          .join(',') +
+        '{' +
+        body.replace(/;/g, '!important;') +
+        '}\n';
 
-    function place(key, p) {
+      function place(key, p) {
         const css = ['position:fixed;margin:0;transform:none;'];
         if (p.h === 'c') css.push('left:0;right:0;margin-inline:auto;' + (key === 'chat' ? '' : 'width:fit-content;'));
-        else css.push((p.h === 'l' ? 'right:auto;left:' : 'left:auto;right:') + 'max(0px,min(' + p.x + 'px,calc(100vw - ' + p.w + 'px)));');
+        else
+          css.push(
+            (p.h === 'l' ? 'right:auto;left:' : 'left:auto;right:') +
+              'max(0px,min(' +
+              p.x +
+              'px,calc(100vw - ' +
+              p.w +
+              'px)));',
+          );
         if (p.v === 'c') css.push('top:0;bottom:0;margin-block:auto;height:fit-content;');
-        else css.push((p.v === 't' ? 'bottom:auto;top:' : 'top:auto;bottom:') + 'max(0px,min(' + p.y + 'px,calc(100vh - ' + p.t + 'px)));');
+        else
+          css.push(
+            (p.v === 't' ? 'bottom:auto;top:' : 'top:auto;bottom:') +
+              'max(0px,min(' +
+              p.y +
+              'px,calc(100vh - ' +
+              p.t +
+              'px)));',
+          );
         if (PARTS[key].fixed && p.w) css.push('box-sizing:border-box;width:' + p.w + 'px;');
         return rule(PARTS[key].sel, css.join(''));
-    }
+      }
 
-    function barMetrics(l) {
+      function barMetrics(l) {
         const shown = buttons().filter(b => !l.off.includes(b.key)).length || 1;
         const want = l.size || 58;
-        // A vertical bar shrinks its buttons just enough to fit the screen.
-        const high = l.vertical ? Math.max(24, Math.min(want, Math.floor((innerHeight - 2 * EDGE - 12 - (shown - 1) * 5) / shown))) : want;
+        // Shrinks the buttons of a vertical bar to fit the screen.
+        const high = l.vertical
+          ? Math.max(24, Math.min(want, Math.floor((innerHeight - 2 * EDGE - 12 - (shown - 1) * 5) / shown)))
+          : want;
         return { want, high, icon: Math.max(16, Math.min(64, high - (l.names ? 24 : 12))) };
-    }
+      }
 
-    // ------------------------------------------------------ color and fading
-    const BASE = '#1c2029';                       // the game's own panel color
-    const fadeOf = k => (k === 'chat' ? 8 : 0);   // and how see-through each is by default
-    const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-    const mix = (c, to, n) => rgb(c).map((v, i) => Math.round(v + (to[i] - v) * n));
-    const paintOf = (v, a) => 'rgba(' + v.join() + ',' + a + ')';
-    function light(c) {
-        const [x, y, z] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
-        return .2126 * x + .7152 * y + .0722 * z > .26;
-    }
-    function lookStyle(k, o) {
-        const fade = o.a === null ? fadeOf(k) : o.a, a = +(1 - fade / 100).toFixed(2);
-        if (k === 'map') {                        // a picture the game draws: it can fade and have a frame
-            return (o.a ? rule('#mini', 'opacity:' + Math.max(.1, a) + ';') : '') + (o.c ? rule('#mini', 'box-shadow:0 0 0 3px ' + o.c + ';') : '');
+      // ------------------------------------------------------------
+      // Color and fading
+      // ------------------------------------------------------------
+      const BASE = '#1c2029'; // The game's own panel color
+      const fadeOf = k => (k === 'chat' ? 8 : 0); // Default transparency
+      const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+      const mix = (c, to, n) => rgb(c).map((v, i) => Math.round(v + (to[i] - v) * n));
+      const paintOf = (v, a) => 'rgba(' + v.join() + ',' + a + ')';
+
+      function light(c) {
+        const [x, y, z] = rgb(c).map(v => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * x + 0.7152 * y + 0.0722 * z > 0.26;
+      }
+
+      function lookStyle(k, o) {
+        const fade = o.a === null ? fadeOf(k) : o.a,
+          a = +(1 - fade / 100).toFixed(2);
+        if (k === 'map') {
+          return (
+            (o.a ? rule('#mini', 'opacity:' + Math.max(0.1, a) + ';') : '') +
+            (o.c ? rule('#mini', 'box-shadow:0 0 0 3px ' + o.c + ';') : '')
+          );
         }
-        const c = o.c || BASE, bright = light(c), to = bright ? [0, 0, 0] : [255, 255, 255];
+        const c = o.c || BASE,
+          bright = light(c),
+          to = bright ? [0, 0, 0] : [255, 255, 255];
         const tile = n => paintOf(mix(c, to, n), a);
         const inks = !bright ? '' : '--ink:#1c2029;--muted:#3f4756;--good:#1f6b2d;--bad:#a02a1e;color:#1c2029;';
-        const box = 'background:' + paintOf(rgb(c), a) + ';--shadow:' + paintOf(mix(c, [0, 0, 0], .55), a) + ';';
-        // Chat's text has a dark outline of its own, so it reads on any color.
-        if (k === 'chat') return rule('#chat', box) + (!bright ? '' : rule('#chat .ctab:not(.on)', 'color:#3f4756;') + rule('#chat-in', 'background:rgba(0,0,0,.7);'));
-        // On a faded background, text gets an outline and gray text gets lighter.
+        const box = 'background:' + paintOf(rgb(c), a) + ';--shadow:' + paintOf(mix(c, [0, 0, 0], 0.55), a) + ';';
+        if (k === 'chat')
+          return (
+            rule('#chat', box) +
+            (!bright
+              ? ''
+              : rule('#chat .ctab:not(.on)', 'color:#3f4756;') + rule('#chat-in', 'background:rgba(0,0,0,.7);'))
+          );
+        // Keeps text readable on a faded background.
         const line = bright ? '#ffffff' : '#000000';
-        const clear = fade < 15 ? '' : 'text-shadow:' + ['0 0 2px', '0 0 2px', '0 0 3px', '0 1px 2px'].map(o => o + ' ' + line).join() + ';';
+        const clear =
+          fade < 15
+            ? ''
+            : 'text-shadow:' + ['0 0 2px', '0 0 2px', '0 0 3px', '0 1px 2px'].map(o => o + ' ' + line).join() + ';';
         const text = inks + clear + (clear && !bright ? '--muted:#cdd4e0;' : '');
         if (k === 'status') return rule('#status', box + text);
         if (k === 'chunk') return rule('#chip .chip-b', box + text);
         if (k === 'top') {
-            return rule('#top-r', box + text) + rule('#top-r .btn', clear + 'background:' + tile(.08) + ';' + (bright ? 'color:#1c2029;' : ''));
+          return (
+            rule('#top-r', box + text) +
+            rule('#top-r .btn', clear + 'background:' + tile(0.08) + ';' + (bright ? 'color:#1c2029;' : ''))
+          );
         }
-        return rule('#dock', box + text) + rule('#dock > .dock-b:not(.on)', clear + 'background:' + tile(.06) + ';') +
-            rule('#dock > .dock-b:not(.on):hover', 'background:' + tile(.16) + ';');
-    }
+        return (
+          rule('#dock', box + text) +
+          rule('#dock > .dock-b:not(.on)', clear + 'background:' + tile(0.06) + ';') +
+          rule('#dock > .dock-b:not(.on):hover', 'background:' + tile(0.16) + ';')
+        );
+      }
 
-    // c color, a see-through in percent, r corners, z size in percent, h height. What is left
-    // out is the default.
-    const popOf = (l, k) => ({ c: '', a: 0, r: 16, z: 100, h: 0, ...(l.win && l.win[k]) });
-    function popColors(o) {
-        const c = o.c || BASE, bright = light(c), to = bright ? [0, 0, 0] : [255, 255, 255], a = +(1 - o.a / 100).toFixed(2);
-        const over = (v, least) => paintOf(v, Math.max(a, least)), shade = (n, own) => over(o.c ? mix(c, to, n) : rgb(own), .35);   // boxes and slots never fade out whole
+      // Window look: c color, a transparency, r corners, z size, h height.
+      const popOf = (l, k) => ({ c: '', a: 0, r: 16, z: 100, h: 0, ...(l.win && l.win[k]) });
+
+      function popColors(o) {
+        const c = o.c || BASE,
+          bright = light(c),
+          to = bright ? [0, 0, 0] : [255, 255, 255],
+          a = +(1 - o.a / 100).toFixed(2);
+        const over = (v, least) => paintOf(v, Math.max(a, least)),
+          shade = (n, own) => over(o.c ? mix(c, to, n) : rgb(own), 0.35);
         return {
-            bright, bg: paintOf(rgb(c), a), solid: c, tile: shade(.07, '#262c37'), hover: shade(.13, '#303846'), line: shade(.17, '#3a4252'),
-            field: over(o.c ? mix(c, bright ? [255, 255, 255] : [0, 0, 0], bright ? .45 : .3) : rgb('#14181f'), .5), shadow: paintOf(mix(c, [0, 0, 0], .55), a),
-            glow: o.a < 15 ? 'none' : ['0 0 2px', '0 0 2px', '0 0 3px', '0 1px 2px'].map(p => p + (bright ? ' #ffffff' : ' #000000')).join(),
-            ...(bright ? { ink: '#1c2029', muted: '#3f4756', good: '#1f6b2d', bad: '#a02a1e', gold: '#7a4f00', link: '#1d4fa0', tint: 'brightness(.55) saturate(1.5)' } :
-                { ink: '#e6eaf2', muted: o.a >= 15 ? '#cdd4e0' : '#a7afbe', good: '#6fd07e', bad: '#f29b9b', gold: '#f2c14e', link: '#8fb8ff', tint: 'none' })
+          bright,
+          bg: paintOf(rgb(c), a),
+          solid: c,
+          tile: shade(0.07, '#262c37'),
+          hover: shade(0.13, '#303846'),
+          line: shade(0.17, '#3a4252'),
+          field: over(o.c ? mix(c, bright ? [255, 255, 255] : [0, 0, 0], bright ? 0.45 : 0.3) : rgb('#14181f'), 0.5),
+          shadow: paintOf(mix(c, [0, 0, 0], 0.55), a),
+          glow:
+            o.a < 15
+              ? 'none'
+              : ['0 0 2px', '0 0 2px', '0 0 3px', '0 1px 2px'].map(p => p + (bright ? ' #ffffff' : ' #000000')).join(),
+          ...(bright
+            ? {
+                ink: '#1c2029',
+                muted: '#3f4756',
+                good: '#1f6b2d',
+                bad: '#a02a1e',
+                gold: '#7a4f00',
+                link: '#1d4fa0',
+                tint: 'brightness(.55) saturate(1.5)',
+              }
+            : {
+                ink: '#e6eaf2',
+                muted: o.a >= 15 ? '#cdd4e0' : '#a7afbe',
+                good: '#6fd07e',
+                bad: '#f29b9b',
+                gold: '#f2c14e',
+                link: '#8fb8ff',
+                tint: 'none',
+              }),
         };
-    }
-    const OWN_WINDOWS = ['idlevale-kill-tracker', 'idlevale-skilling-tracker', HOST_ID, 'idlevale-aio'].map(id => '#' + id).join(', ');
-    function popStyle(l) {
+      }
+
+      const OWN_WINDOWS = ['idlevale-kill-tracker', 'idlevale-skilling-tracker', HOST_ID, 'idlevale-aio']
+        .map(id => '#' + id)
+        .join(', ');
+
+      function popStyle(l) {
         let css = '';
-        const own = popOf(l, 'own'), game = popOf(l, 'game');
+        const own = popOf(l, 'own'),
+          game = popOf(l, 'game');
         if (own.r !== 16) css += rule(OWN_WINDOWS, '--w-r:' + own.r + 'px;');
         if (own.c || own.a) {
-            const p = popColors(own);
-            css += rule(OWN_WINDOWS, ['bg', 'solid', 'tile', 'hover', 'line', 'field', 'shadow', 'glow', 'ink', 'muted', 'good', 'bad', 'gold', 'link', 'tint'].map(k => '--w-' + k + ':' + p[k] + ';').join(''));
+          const p = popColors(own);
+          css += rule(
+            OWN_WINDOWS,
+            [
+              'bg',
+              'solid',
+              'tile',
+              'hover',
+              'line',
+              'field',
+              'shadow',
+              'glow',
+              'ink',
+              'muted',
+              'good',
+              'bad',
+              'gold',
+              'link',
+              'tint',
+            ]
+              .map(k => '--w-' + k + ':' + p[k] + ';')
+              .join(''),
+          );
         }
         if (game.r !== 16) css += rule('#window', 'border-radius:' + game.r + 'px;');
         if (game.c || game.a) {
-            const p = popColors(game);
-            css += rule('#window', 'background:' + p.bg + ';--panel:' + p.solid + ';--panel2:' + p.tile + ';--line:' + p.line + ';--shadow:' + p.shadow + ';--muted:' + p.muted + ';' +
-                (p.bright ? '--ink:' + p.ink + ';--good:' + p.good + ';--bad:' + p.bad + ';' : '') + (p.glow === 'none' ? '' : 'text-shadow:' + p.glow + ';'));
-            // Light buttons don't need the outline, and names and titles keep the look the game gives them.
-            if (p.glow !== 'none') css += rule('#window .on, #window .who, #window .ptl, #window [class*="fx-"], #window [class*="pt-"]', 'text-shadow:none;');
+          const p = popColors(game);
+          css += rule(
+            '#window',
+            'background:' +
+              p.bg +
+              ';--panel:' +
+              p.solid +
+              ';--panel2:' +
+              p.tile +
+              ';--line:' +
+              p.line +
+              ';--shadow:' +
+              p.shadow +
+              ';--muted:' +
+              p.muted +
+              ';' +
+              (p.bright ? '--ink:' + p.ink + ';--good:' + p.good + ';--bad:' + p.bad + ';' : '') +
+              (p.glow === 'none' ? '' : 'text-shadow:' + p.glow + ';'),
+          );
+          if (p.glow !== 'none')
+            css += rule(
+              '#window .on, #window .who, #window .ptl, #window [class*="fx-"], #window [class*="pt-"]',
+              'text-shadow:none;',
+            );
         }
         return css;
-    }
+      }
 
-    function buildStyle(l) {
-        let css = '', wide = '';
+      function buildStyle(l) {
+        let css = '',
+          wide = '';
         for (const k of l.hide) {
-            const s = PARTS[k].sel;
-            if (editing) css += rule(s, 'opacity:.35;');
-            else if (k !== 'chat') css += rule(s + ',' + s + ' *', 'visibility:hidden;pointer-events:none;');
-            else {
-                // Still there, only invisible: pressing Enter to type brings it back
-                // until you're done. The game's pop-up notices above chat stay.
-                css += rule(s + ':not(:focus-within)', 'background:transparent;box-shadow:none;border-color:transparent;pointer-events:none;') +
-                    rule(s + ':not(:focus-within) > :not(#notice)', 'opacity:0;pointer-events:none;') +
-                    rule(s + ':not(:focus-within) > :not(#notice) *', 'pointer-events:none;');
-            }
+          const s = PARTS[k].sel;
+          if (editing) css += rule(s, 'opacity:.35;');
+          else if (k !== 'chat') css += rule(s + ',' + s + ' *', 'visibility:hidden;pointer-events:none;');
+          else {
+            css +=
+              rule(
+                s + ':not(:focus-within)',
+                'background:transparent;box-shadow:none;border-color:transparent;pointer-events:none;',
+              ) +
+              rule(s + ':not(:focus-within) > :not(#notice)', 'opacity:0;pointer-events:none;') +
+              rule(s + ':not(:focus-within) > :not(#notice) *', 'pointer-events:none;');
+          }
         }
-        // Hidden buttons keep the bar's own outline. The other plugins measure the
-        // buttons to place their windows, and a removed one would measure as zero.
         for (const k of l.off) {
-            css += rule('#dock > .dock-b' + pick(k), 'position:absolute;inset:0;width:auto;height:auto;min-width:0;margin:0;visibility:hidden;pointer-events:none;');
+          css += rule(
+            '#dock > .dock-b' + pick(k),
+            'position:absolute;inset:0;width:auto;height:auto;min-width:0;margin:0;visibility:hidden;pointer-events:none;',
+          );
         }
         if (l.order.length) {
-            css += rule('#dock > .dock-b', 'order:50;');
-            l.order.forEach((k, i) => { css += rule('#dock > .dock-b' + pick(k), 'order:' + i + ';'); });
+          css += rule('#dock > .dock-b', 'order:50;');
+          l.order.forEach((k, i) => {
+            css += rule('#dock > .dock-b' + pick(k), 'order:' + i + ';');
+          });
         } else {
-            // Plugins put themselves back in any order after the game redraws its bar.
-            css += rule('#dock > .dock-b:not([data-v])', 'order:1;') + rule('#dock > .dock-b[data-ivu]', 'order:2;') + rule('#dock > .dock-b[data-v="more"]', 'order:3;');
+          css +=
+            rule('#dock > .dock-b:not([data-v])', 'order:1;') +
+            rule('#dock > .dock-b[data-ivu]', 'order:2;') +
+            rule('#dock > .dock-b[data-v="more"]', 'order:3;');
         }
         if (!l.names) css += rule('#dock .dock-n', 'display:none;');
         for (const k of l.lines) css += rule(LINES[k][1], 'display:none;');
@@ -7141,110 +8863,217 @@ PARTS.push({ ...{"id":"ui","name":"Style","old":"IdleVale UI & Chat","host":"idl
 
         for (const k in l.pos) wide += place(k, l.pos[k]);
         for (const k of l.thru) {
-            if (l.hide.includes(k)) continue;
-            const [box, keep] = THRU[k];
-            // Chat is its normal self while its text field is in use.
-            const root = k === 'chat' ? '#chat:not(:has(#chat-in:focus))' : '';
-            wide += rule(root ? root + ', ' + root + ' *' : box + (k === 'status' ? ', #status *' : k === 'top' ? ', #top-r *' : ''), 'pointer-events:none;');
-            if (keep) wide += rule(root || k === 'status' ? keep.split(', ').map(x => (root || box) + ' ' + x).join(', ') : keep, 'pointer-events:auto;');
+          if (l.hide.includes(k)) continue;
+          const [box, keep] = THRU[k];
+          const root = k === 'chat' ? '#chat:not(:has(#chat-in:focus))' : '';
+          wide += rule(
+            root ? root + ', ' + root + ' *' : box + (k === 'status' ? ', #status *' : k === 'top' ? ', #top-r *' : ''),
+            'pointer-events:none;',
+          );
+          if (keep)
+            wide += rule(
+              root || k === 'status'
+                ? keep
+                    .split(', ')
+                    .map(x => (root || box) + ' ' + x)
+                    .join(', ')
+                : keep,
+              'pointer-events:auto;',
+            );
         }
         if (l.vertical || l.size) {
-            const m = barMetrics(l);
-            wide += rule('#dock > .dock-b', 'flex:0 0 auto;min-width:' + m.want + 'px;height:' + m.high + 'px;padding:2px 7px;justify-content:center;') +
-                rule('#dock .dock-b .dock-e', 'width:' + m.icon + 'px;height:' + m.icon + 'px;');
+          const m = barMetrics(l);
+          wide +=
+            rule(
+              '#dock > .dock-b',
+              'flex:0 0 auto;min-width:' +
+                m.want +
+                'px;height:' +
+                m.high +
+                'px;padding:2px 7px;justify-content:center;',
+            ) + rule('#dock .dock-b .dock-e', 'width:' + m.icon + 'px;height:' + m.icon + 'px;');
         }
-        if (l.vertical) wide += rule('#dock', 'flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;max-width:none;');
+        if (l.vertical)
+          wide += rule(
+            '#dock',
+            'flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;max-width:none;',
+          );
         if (l.chat) {
-            wide += rule('#chat', 'box-sizing:border-box;width:min(' + l.chat.w + 'px,calc(100vw - 20px));max-width:none;') +
-                rule('#chat:not(.min) .chat-b, #chat:not(.min) .chat-ov, #chat:not(.min) .ivu-log', 'height:' + l.chat.h + 'px;max-height:calc(100vh - 110px);');
+          wide +=
+            rule('#chat', 'box-sizing:border-box;width:min(' + l.chat.w + 'px,calc(100vw - 20px));max-width:none;') +
+            rule(
+              '#chat:not(.min) .chat-b, #chat:not(.min) .chat-ov, #chat:not(.min) .ivu-log',
+              'height:' + l.chat.h + 'px;max-height:calc(100vh - 110px);',
+            );
         }
         if (wide) css += '@media not all and ' + PHONE + '{\n' + wide + '}\n';
-        return css +
-            '@keyframes ivu-pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--ivu-flash),0 0 18px 4px var(--ivu-flash)}}\n' +
-            '.ivu-flash{animation:ivu-pulse 1s ease-in-out infinite!important}\n' +
-            'body.titling #' + HOST_ID + ',body.peeking #' + HOST_ID + '{display:none!important}\n';
-    }
+        return (
+          css +
+          '@keyframes ivu-pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--ivu-flash),0 0 18px 4px var(--ivu-flash)}}\n' +
+          '.ivu-flash{animation:ivu-pulse 1s ease-in-out infinite!important}\n' +
+          'body.titling #' +
+          HOST_ID +
+          ',body.peeking #' +
+          HOST_ID +
+          '{display:none!important}\n'
+        );
+      }
 
-    // ------------------------------------------------------------------ chat
-    // The game's own lines are never removed or rewritten: the Loot Tracker reads
-    // them. Lines to hide or count only get a data attribute that the styles use.
-    // The added tabs keep their own copies, outside the game's list.
-    let tab = '', peek = false, unread = 0;
-    let log = { seen: [], drops: [], you: [] };
-    const cleanEntry = e => e && typeof e.text === 'string' && {
-        ts: String(e.ts || '').slice(0, 12), text: e.text.slice(0, 600), cls: String(e.cls || '').replace(/[^a-z0-9 ]/gi, '').slice(0, 20),
-        at: num(e.at, 0, 1e15, 0), n: num(e.n, 1, 1e6, 1)
-    };
-    try {
+      // ------------------------------------------------------------
+      // Chat
+      // ------------------------------------------------------------
+      let tab = '',
+        peek = false,
+        unread = 0;
+      let log = { seen: [], drops: [], you: [] };
+      const cleanEntry = e =>
+        e &&
+        typeof e.text === 'string' && {
+          ts: String(e.ts || '').slice(0, 12),
+          text: e.text.slice(0, 600),
+          cls: String(e.cls || '')
+            .replace(/[^a-z0-9 ]/gi, '')
+            .slice(0, 20),
+          at: num(e.at, 0, 1e15, 0),
+          n: num(e.n, 1, 1e6, 1),
+        };
+      try {
         const raw = JSON.parse(localStorage.getItem(LOG_KEY));
-        for (const k of ['drops', 'you']) if (raw && Array.isArray(raw[k])) log[k] = raw[k].map(cleanEntry).filter(Boolean).slice(-LOG_MAX);
+        for (const k of ['drops', 'you'])
+          if (raw && Array.isArray(raw[k])) log[k] = raw[k].map(cleanEntry).filter(Boolean).slice(-LOG_MAX);
         if (raw && Array.isArray(raw.seen)) log.seen = raw.seen.filter(n => typeof n === 'number').slice(-300);
-    } catch (e) { /* start clean */ }
-    let logTimer = 0;
-    function saveLog(soon) {
+      } catch (e) {}
+      let logTimer = 0;
+
+      function saveLog(soon) {
         clearTimeout(logTimer);
-        if (soon) { logTimer = setTimeout(saveLog, 1000); return; }
+        if (soon) {
+          logTimer = setTimeout(saveLog, 1000);
+          return;
+        }
         logTimer = 0;
-        try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) { /* storage full */ }
-    }
-    onWindow('pagehide', () => { if (logTimer) saveLog(); });
+        try {
+          localStorage.setItem(LOG_KEY, JSON.stringify(log));
+        } catch (e) {}
+      }
 
-    const chatOn = () => !locked();
-    const tabOn = k => chatOn() && store.chat[k];
-    const oldScript = () => typeof PAGE.chatDedupe === 'object' && !!PAGE.chatDedupe;     // the stand-alone dedupe script
+      onWindow('pagehide', () => {
+        if (logTimer) saveLog();
+      });
 
-    function chatStyle() {
+      const chatOn = () => !locked();
+      const tabOn = k => chatOn() && store.chat[k];
+      const oldScript = () => typeof PAGE.chatDedupe === 'object' && !!PAGE.chatDedupe;
+
+      function chatStyle() {
         let css = '#chat .ivu-log{display:none}\n';
         if (!chatOn()) return css + '#chat .ctab[data-ivu-tab]{display:none!important}\n';
         const c = store.chat;
-        const ring = now().font.o ? 'text-shadow:' + ['1px 0', '-1px 0', '0 1px', '0 -1px', '1px 1px', '-1px 1px', '1px -1px', '-1px -1px', '0 0 2px'].map(o => o + ' #000').join() : '';
-        css += '#chat .chat-b>[data-ivu-n]::after{content:" ×" attr(data-ivu-n);margin-left:6px;font-size:.9em;font-weight:700;' + ring + '}\n';
-        css += rule('#chat .chat-b > [data-ivu-mark]', 'background:rgba(242,193,78,.24);box-shadow:-4px 0 0 #f2c14e;border-radius:2px;');
-        if (!peek) css += rule('#chat .chat-b > [data-ivu-hide]', 'display:none;') + rule('#chat .chat-b > [data-ivu-old]', 'display:none;');
-        else css += rule('#chat .chat-b > [data-ivu-old]', 'display:none;') + rule('#chat .chat-b > [data-ivu-hide]', 'opacity:.5;');
-        // Minimised, the game shows only its newest line and cuts it to one row.
-        css += '@media not all and ' + PHONE + '{\n' +
-            rule('#chat.min .chat-b > div:nth-child(1 of :not([data-ivu-hide]))', 'display:block;') +
-            (c.full ? rule('#chat.min .chat-b', 'max-height:90px;') : '') + '}\n';
+        const ring = now().font.o
+          ? 'text-shadow:' +
+            ['1px 0', '-1px 0', '0 1px', '0 -1px', '1px 1px', '-1px 1px', '1px -1px', '-1px -1px', '0 0 2px']
+              .map(o => o + ' #000')
+              .join()
+          : '';
+        css +=
+          '#chat .chat-b>[data-ivu-n]::after{content:" ×" attr(data-ivu-n);margin-left:6px;font-size:.9em;font-weight:700;' +
+          ring +
+          '}\n';
+        css += rule(
+          '#chat .chat-b > [data-ivu-mark]',
+          'background:rgba(242,193,78,.24);box-shadow:-4px 0 0 #f2c14e;border-radius:2px;',
+        );
+        if (!peek)
+          css +=
+            rule('#chat .chat-b > [data-ivu-hide]', 'display:none;') +
+            rule('#chat .chat-b > [data-ivu-old]', 'display:none;');
+        else
+          css +=
+            rule('#chat .chat-b > [data-ivu-old]', 'display:none;') +
+            rule('#chat .chat-b > [data-ivu-hide]', 'opacity:.5;');
+        css +=
+          '@media not all and ' +
+          PHONE +
+          '{\n' +
+          rule('#chat.min .chat-b > div:nth-child(1 of :not([data-ivu-hide]))', 'display:block;') +
+          (c.full ? rule('#chat.min .chat-b', 'max-height:90px;') : '') +
+          '}\n';
         css += '#chat .ctabs{overflow-x:auto;scrollbar-width:none}\n#chat .ivu-n{margin-left:4px;color:#f2c14e}\n';
         if (tab) {
-            css += rule('#chat:not(.min) .chat-b', 'display:none;') +
-                rule('#chat .ctab.on:not([data-ivu-tab])', 'background:transparent;border-color:transparent;box-shadow:none;color:#9aa3b2;') +
-                rule('#chat .ctab[data-ivu-tab].on', 'background:#2a3040;color:#f2eee6;') +
-                'html body #chat:not(.min) #chat-log:not(:has(.chat-ov)) .ivu-log{display:flex}\n' +
-                '#chat .ivu-log{flex-direction:column-reverse;gap:5px;height:250px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;' +
-                'scrollbar-color:#5a4e40 transparent;font:600 15px/1.4 system-ui,"Segoe UI",sans-serif;letter-spacing:.01em;overflow-wrap:anywhere;' +
-                'text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000}\n' +
-                '#chat .ivu-log span{color:#a8977a;margin-right:9px;font-variant-numeric:tabular-nums}#chat .ivu-log i{margin-left:6px;font-size:.9em;font-weight:700;font-style:normal;' + ring + '}\n' +
-                '#chat .ivu-log .drop{color:#f4d6a0}#chat .ivu-log .rare,#chat .ivu-log .big{color:#f2c14e}#chat .ivu-log .rare{font-weight:800}' +
-                '#chat .ivu-log .lvl{color:#b9db7e}#chat .ivu-log .bad{color:#f2a0a0}#chat .ivu-log p{margin:auto 0;text-align:center;color:#a8977a}\n';
+          css +=
+            rule('#chat:not(.min) .chat-b', 'display:none;') +
+            rule(
+              '#chat .ctab.on:not([data-ivu-tab])',
+              'background:transparent;border-color:transparent;box-shadow:none;color:#9aa3b2;',
+            ) +
+            rule('#chat .ctab[data-ivu-tab].on', 'background:#2a3040;color:#f2eee6;') +
+            'html body #chat:not(.min) #chat-log:not(:has(.chat-ov)) .ivu-log{display:flex}\n' +
+            '#chat .ivu-log{flex-direction:column-reverse;gap:5px;height:250px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;' +
+            'scrollbar-color:#5a4e40 transparent;font:600 15px/1.4 system-ui,"Segoe UI",sans-serif;letter-spacing:.01em;overflow-wrap:anywhere;' +
+            'text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000}\n' +
+            '#chat .ivu-log span{color:#a8977a;margin-right:9px;font-variant-numeric:tabular-nums}#chat .ivu-log i{margin-left:6px;font-size:.9em;font-weight:700;font-style:normal;' +
+            ring +
+            '}\n' +
+            '#chat .ivu-log .drop{color:#f4d6a0}#chat .ivu-log .rare,#chat .ivu-log .big{color:#f2c14e}#chat .ivu-log .rare{font-weight:800}' +
+            '#chat .ivu-log .lvl{color:#b9db7e}#chat .ivu-log .bad{color:#f2a0a0}#chat .ivu-log p{margin:auto 0;text-align:center;color:#a8977a}\n';
         }
         return css + fontStyle(now().font);
-    }
+      }
 
-    // Fonts and colors. Special names and every title are the game creator's own
-    // work, so nothing here may reach them: PLAIN is only a name with no effect,
-    // no color of its own and nothing but rank icons inside. The :where() rules
-    // stop the others from picking up the line's new look, and are weak enough
-    // that any style the game gives them still wins.
-    const PLAIN = '.who[class="who"]:not([style]):not(:has(> :not(img):not(.crown)))';
-    const SHADOW = '1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000';
-    function fontStyle(f) {
+      // Fonts and colors.
+      const PLAIN = '.who[class="who"]:not([style]):not(:has(> :not(img):not(.crown)))';
+      const SHADOW = '1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000';
+
+      function fontStyle(f) {
         if (!f.f && !f.s && !f.w && f.o && !Object.keys(f.c).length) return '';
-        const L = '#chat .chat-b > div', c = f.c, box = document.querySelector('#chat .chat-b');
+        const L = '#chat .chat-b > div',
+          c = f.c,
+          box = document.querySelector('#chat .chat-b');
         const each = (list, body) => list.map(x => rule(x, body)).join('');
-        const size = box && getComputedStyle(box).fontSize || '15px';
-        let css = ':where(#chat .chat-b > div) > :where(.who, .ptl){font-size:' + size + ';font-weight:600;letter-spacing:.01em;text-shadow:' + SHADOW + '}\n';
-        for (const [k, sel] of [['pub', '.pub'], ['pm', '.pm'], ['help', '.help']]) css += ':where(#chat .chat-b > ' + sel + ') > :where(.ptl){color:' + INKS[k][1] + '}\n';
-        const look = (f.s ? 'font-size:' + f.s + 'px;' : '') + (f.w ? 'font-weight:' + f.w + ';' : '') + (f.o ? '' : 'text-shadow:none;');
+        const size = (box && getComputedStyle(box).fontSize) || '15px';
+        let css =
+          ':where(#chat .chat-b > div) > :where(.who, .ptl){font-size:' +
+          size +
+          ';font-weight:600;letter-spacing:.01em;text-shadow:' +
+          SHADOW +
+          '}\n';
+        for (const [k, sel] of [
+          ['pub', '.pub'],
+          ['pm', '.pm'],
+          ['help', '.help'],
+        ])
+          css += ':where(#chat .chat-b > ' + sel + ') > :where(.ptl){color:' + INKS[k][1] + '}\n';
+        const look =
+          (f.s ? 'font-size:' + f.s + 'px;' : '') +
+          (f.w ? 'font-weight:' + f.w + ';' : '') +
+          (f.o ? '' : 'text-shadow:none;');
         const face = f.f ? 'font-family:"' + f.f + '",system-ui,"Segoe UI",sans-serif;' : '';
         if (look) css += each([L, L + ' > ' + PLAIN, '#chat .ivu-log'], look);
         if (face) {
-            // rule() splits on commas in the selector only, so the list of fonts is safe.
-            css += each([L, L + ' > :not(.who):not(.ptl):not(.fx)', L + ' > ' + PLAIN, '#chat .ivu-log', '#chat-in'], face);
+          css += each(
+            [L, L + ' > :not(.who):not(.ptl):not(.fx)', L + ' > ' + PLAIN, '#chat .ivu-log', '#chat-in'],
+            face,
+          );
         }
-        if (f.s) css += '@media not all and ' + PHONE + '{\n' + rule('#chat.min .chat-b', 'max-height:' + (store.chat.full ? Math.max(90, Math.ceil(f.s * 5.6) + 6) : Math.ceil(f.s * 1.4) + 1) + 'px;') + '}\n';
-        const ink = (k, ...sel) => { if (c[k]) css += each(sel.map(x => x[0] === '#' ? x : '#chat .chat-b > ' + x), 'color:' + c[k] + ';'); };
+        if (f.s)
+          css +=
+            '@media not all and ' +
+            PHONE +
+            '{\n' +
+            rule(
+              '#chat.min .chat-b',
+              'max-height:' +
+                (store.chat.full ? Math.max(90, Math.ceil(f.s * 5.6) + 6) : Math.ceil(f.s * 1.4) + 1) +
+                'px;',
+            ) +
+            '}\n';
+        const ink = (k, ...sel) => {
+          if (c[k])
+            css += each(
+              sel.map(x => (x[0] === '#' ? x : '#chat .chat-b > ' + x)),
+              'color:' + c[k] + ';',
+            );
+        };
         ink('own', '[data-ivu-kind="own"]', '#chat .ivu-log');
         ink('pub', '.pub');
         ink('help', '.help');
@@ -7254,481 +9083,743 @@ PARTS.push({ ...{"id":"ui","name":"Style","old":"IdleVale UI & Chat","host":"idl
         ink('big', '.big', '#chat .ivu-log .big');
         ink('drop', '[data-ivu-kind="drop"]', '#chat .ivu-log .drop', '#chat .ivu-log .rare');
         ink('others', '.annd');
-        if (c.others) css += rule('#chat .chat-b > .annd', 'background:linear-gradient(90deg,' + paintOf(rgb(c.others), .24) + ',' + paintOf(rgb(c.others), 0) + ' 85%);');
+        if (c.others)
+          css += rule(
+            '#chat .chat-b > .annd',
+            'background:linear-gradient(90deg,' +
+              paintOf(rgb(c.others), 0.24) +
+              ',' +
+              paintOf(rgb(c.others), 0) +
+              ' 85%);',
+          );
         ink('ts', 'div > .ts', '#chat .ivu-log span');
         return css;
-    }
-    // Is this font on the PC? Text in a missing font is as wide as its stand-in.
-    const measured = {};
-    function hasFont(name) {
+      }
+
+      // Checks whether a font is installed.
+      const measured = {};
+
+      function hasFont(name) {
         if (!name) return true;
         if (!(name in measured)) {
-            const g = document.createElement('canvas').getContext('2d'), text = 'mmmwwwWilli10Oq@&';
-            const wide = font => { g.font = '72px ' + font; return g.measureText(text).width; };
-            measured[name] = ['monospace', 'serif', 'sans-serif'].some(b => wide('"' + name + '",' + b) !== wide(b));
+          const g = document.createElement('canvas').getContext('2d'),
+            text = 'mmmwwwWilli10Oq@&';
+          const wide = font => {
+            g.font = '72px ' + font;
+            return g.measureText(text).width;
+          };
+          measured[name] = ['monospace', 'serif', 'sans-serif'].some(b => wide('"' + name + '",' + b) !== wide(b));
         }
         return measured[name];
-    }
+      }
 
-    // ---- what a line is
-    const has = (n, ...c) => c.some(x => n.classList.contains(x));
-    const squash = t => t.replace(/\s+/g, ' ').trim();
-    function readLine(n) {
-        const first = n.firstElementChild, tsEl = n.querySelector(':scope > .ts'), ts = tsEl ? squash(tsEl.textContent) : '';
+      // ------------------------------------------------------------
+      // Message types
+      // ------------------------------------------------------------
+      const has = (n, ...c) => c.some(x => n.classList.contains(x));
+      const squash = t => t.replace(/\s+/g, ' ').trim();
+
+      function readLine(n) {
+        const tsEl = n.querySelector(':scope > .ts'),
+          ts = tsEl ? squash(tsEl.textContent) : '';
         let text = '';
-        for (const c of n.childNodes) if (c !== tsEl && !(c.classList && c.classList.contains('dd-badge'))) text += c.textContent;
+        for (const c of n.childNodes)
+          if (c !== tsEl && !(c.classList && c.classList.contains('dd-badge'))) text += c.textContent;
         text = squash(text);
-        const news = /(^|\s)ann/.test(n.className), pm = has(n, 'pm', 'pmsys');
-        const shared = news || pm || has(n, 'pub', 'world', 'help', 'cmdl', 'votel') || !!n.querySelector(':scope > .wtag, :scope > .who');
+        const news = /(^|\s)ann/.test(n.className),
+          pm = has(n, 'pm', 'pmsys');
+        const shared =
+          news ||
+          pm ||
+          has(n, 'pub', 'world', 'help', 'cmdl', 'votel') ||
+          !!n.querySelector(':scope > .wtag, :scope > .who');
         const l = { ts, text, news, pm, own: !shared, drop: '', cls: '' };
         if (l.own) {
-            // "Rare drop: Ring of the briar! Sent to your bank." A longer label, such
-            // as "Very rare drop:", is read the same way.
-            const rare = text.match(/^(?:[a-z’' -]{1,30} )?drop: (.+?)!/i);
-            if (rare) { l.drop = 'rare'; l.item = rare[1]; }
-            else if (/\bdropped: /.test(text) || /^You loot the chest:/i.test(text) || /^Casket opened\s*\(/i.test(text) || /Run time [\d:]+\.? Loot:/i.test(text)) l.drop = 'drop';
-            l.cls = l.drop || ['lvl', 'big', 'bad'].find(c => has(n, c)) || '';
+          // Patterns of the player's own messages.
+          const rare = text.match(/^(?:[a-z’' -]{1,30} )?drop: (.+?)!/i);
+          if (rare) {
+            l.drop = 'rare';
+            l.item = rare[1];
+          } else if (
+            /\bdropped: /.test(text) ||
+            /^You loot the chest:/i.test(text) ||
+            /^Casket opened\s*\(/i.test(text) ||
+            /Run time [\d:]+\.? Loot:/i.test(text)
+          )
+            l.drop = 'drop';
+          l.cls = l.drop || ['lvl', 'big', 'bad'].find(c => has(n, c)) || '';
         } else if (news) {
-            const m = text.match(/received a drop: (.+?) (from .+?)!?$/i);
-            if (m) { l.item = m[1]; l.from = m[2]; }
+          const m = text.match(/received a drop: (.+?) (from .+?)!?$/i);
+          if (m) {
+            l.item = m[1];
+            l.from = m[2];
+          }
         }
         const pics = [...n.querySelectorAll('img')].map(i => i.getAttribute('src')).join();
         l.key = n.className + '|' + text + '|' + pics;
         let h = 5381;
-        for (const ch of ts + l.key) h = (h * 33 ^ ch.charCodeAt(0)) >>> 0;
+        for (const ch of ts + l.key) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
         l.sig = h;
         return l;
-    }
-    // "4:51 PM" on a line that was already there when the page loaded.
-    function clock(ts) {
-        const m = ts.match(/^(\d{1,2}):(\d{2})\s*([AP]M)?$/i), t = new Date();
-        if (!m) return Date.now();
-        t.setHours(m[3] ? Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0) : Number(m[1]), Number(m[2]), 0, 0);
-        return t.getTime() > Date.now() + 60000 ? t.getTime() - 864e5 : t.getTime();
-    }
+      }
 
-    // ---- the added tabs
-    let claims = [];                              // recent public drop lines, to match with a private one
-    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-    function record(l, at) {
+      function clock(ts) {
+        const m = ts.match(/^(\d{1,2}):(\d{2})\s*([AP]M)?$/i),
+          t = new Date();
+        if (!m) return Date.now();
+        t.setHours(m[3] ? (Number(m[1]) % 12) + (/p/i.test(m[3]) ? 12 : 0) : Number(m[1]), Number(m[2]), 0, 0);
+        return t.getTime() > Date.now() + 60000 ? t.getTime() - 864e5 : t.getTime();
+      }
+
+      // ------------------------------------------------------------
+      // Added chat tabs
+      // ------------------------------------------------------------
+      let claims = [];
+      const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+      function record(l, at) {
         if (l.from) {
-            // The public line names the boss and kill count. It can come first or second.
-            const mine = log.drops.slice(-5).reverse().find(e => e.cls === 'rare' && e.text.includes(': ' + l.item + '!') && Math.abs(at - e.at) < 90000);
-            if (mine) mine.text = mine.text.replace(l.item + '!', () => l.item + ' ' + l.from + '!');
-            else claims = [...claims.slice(-9), { item: l.item, from: l.from, at }];
-            return;
+          const mine = log.drops
+            .slice(-5)
+            .reverse()
+            .find(e => e.cls === 'rare' && e.text.includes(': ' + l.item + '!') && Math.abs(at - e.at) < 90000);
+          if (mine) mine.text = mine.text.replace(l.item + '!', () => l.item + ' ' + l.from + '!');
+          else claims = [...claims.slice(-9), { item: l.item, from: l.from, at }];
+          return;
         }
         if (!l.own) return;
-        const list = l.drop ? 'drops' : 'you', e = { ts: l.ts, text: l.text, cls: l.cls, at, n: 1 };
+        const list = l.drop ? 'drops' : 'you',
+          e = { ts: l.ts, text: l.text, cls: l.cls, at, n: 1 };
         if (l.drop === 'rare') {
-            const i = claims.findIndex(c => same(c.item, l.item) && Math.abs(at - c.at) < 90000);
-            if (i >= 0) { e.text = e.text.replace(l.item + '!', () => l.item + ' ' + claims[i].from + '!'); claims.splice(i, 1); }
+          const i = claims.findIndex(c => same(c.item, l.item) && Math.abs(at - c.at) < 90000);
+          if (i >= 0) {
+            e.text = e.text.replace(l.item + '!', () => l.item + ' ' + claims[i].from + '!');
+            claims.splice(i, 1);
+          }
         }
         if (list === 'you' && store.chat.combine) {
-            const i = log.you.findIndex(o => o.text === e.text && at - o.at <= store.chat.gap * 60000);
-            if (i >= 0) { e.n = log.you[i].n + 1; log.you.splice(i, 1); }
+          const i = log.you.findIndex(o => o.text === e.text && at - o.at <= store.chat.gap * 60000);
+          if (i >= 0) {
+            e.n = log.you[i].n + 1;
+            log.you.splice(i, 1);
+          }
         }
         log[list].push(e);
         if (log[list].length > LOG_MAX) log[list].shift();
         if (list === 'drops' && tab !== 'drops' && started) unread++;
-    }
+      }
 
-    // ---- combining repeats, as in the Chat Dedupe script: the newest copy stays
-    let groups = new Map();
-    function combine(n, l, at) {
+      // ------------------------------------------------------------
+      // Repeated messages
+      // ------------------------------------------------------------
+      let groups = new Map();
+
+      function combine(n, l, at) {
         if (!store.chat.combine || oldScript() || l.drop || l.pm || l.news || has(n, 'drop', 'big') || !l.text) return;
         const g = groups.get(l.key);
         if (g && g.node.isConnected && at - g.at <= store.chat.gap * 60000) {
-            g.node.setAttribute('data-ivu-old', '');
-            g.node.removeAttribute('data-ivu-n');
-            n.setAttribute('data-ivu-n', String(g.n + 1));
-            groups.set(l.key, { node: n, n: g.n + 1, at });
+          g.node.setAttribute('data-ivu-old', '');
+          g.node.removeAttribute('data-ivu-n');
+          n.setAttribute('data-ivu-n', String(g.n + 1));
+          groups.set(l.key, { node: n, n: g.n + 1, at });
         } else groups.set(l.key, { node: n, n: 1, at });
-    }
-    function filter(n, l) {
-        const c = store.chat, t = l.text.toLowerCase();
-        const hide = !l.pm && !l.drop && ((c.others && l.news && !!l.from) || (c.news && l.news && !l.from) || c.words.some(w => t.includes(w)));
-        n.toggleAttribute('data-ivu-hide', hide);
-        // Whole words only, so that "ore" doesn't light up "more".
-        const whole = w => { for (let i = t.indexOf(w); i >= 0; i = t.indexOf(w, i + 1)) if (!/[\p{L}\p{N}]/u.test(t[i - 1] || ' ') && !/[\p{L}\p{N}]/u.test(t[i + w.length] || ' ')) return true; return false; };
-        n.toggleAttribute('data-ivu-mark', !hide && c.marks.some(whole));
-    }
+      }
 
-    let known2 = new WeakSet(), started = false, last = null;
-    const texts = new WeakMap();
-    function readChat() {
+      function filter(n, l) {
+        const c = store.chat,
+          t = l.text.toLowerCase();
+        const hide =
+          !l.pm &&
+          !l.drop &&
+          ((c.others && l.news && !!l.from) || (c.news && l.news && !l.from) || c.words.some(w => t.includes(w)));
+        n.toggleAttribute('data-ivu-hide', hide);
+        // Matches whole words only.
+        const whole = w => {
+          for (let i = t.indexOf(w); i >= 0; i = t.indexOf(w, i + 1))
+            if (!/[\p{L}\p{N}]/u.test(t[i - 1] || ' ') && !/[\p{L}\p{N}]/u.test(t[i + w.length] || ' ')) return true;
+          return false;
+        };
+        n.toggleAttribute('data-ivu-mark', !hide && c.marks.some(whole));
+      }
+
+      let known2 = new WeakSet(),
+        started = false,
+        last = null;
+      const texts = new WeakMap();
+
+      function readChat() {
         const box = document.querySelector('#chat .chat-b');
         if (!box) return;
-        const lines = [...box.children].reverse();             // the game keeps its newest line first
+        const lines = [...box.children].reverse(); // Newest first
         const news = lines.filter(n => !known2.has(n));
         if (!news.length) return;
-        // After a reload, or when the game redraws its list, old lines look new.
-        // Those already written down are counted and left out.
-        const redrawn = news.length === lines.length, had = {}, before = last;
-        for (const n of news) { const l = readLine(n); texts.set(n, { full: l.ts + l.key, text: l.key }); }
+        const redrawn = news.length === lines.length,
+          had = {},
+          before = last;
+        for (const n of news) {
+          const l = readLine(n);
+          texts.set(n, { full: l.ts + l.key, text: l.key });
+        }
         last = lines.map(n => texts.get(n)).reverse();
         const old = new Set(redrawn && before ? lines.slice(0, lines.length - newCount(last, before)) : []);
-        if (redrawn) { groups = new Map(); for (const h of log.seen) had[h] = (had[h] || 0) + 1; }
+        if (redrawn) {
+          groups = new Map();
+          for (const h of log.seen) had[h] = (had[h] || 0) + 1;
+        }
         for (const n of news) {
-            known2.add(n);
-            const l = readLine(n), at = redrawn ? clock(l.ts) : Date.now();
-            combine(n, l, at);
-            filter(n, l);
-            if (l.own && (l.drop || !l.cls)) n.setAttribute('data-ivu-kind', l.drop ? 'drop' : 'own');      // for its color
-            if (redrawn && had[l.sig] > 0) { had[l.sig]--; continue; }
-            log.seen.push(l.sig);
-            if (!old.has(n)) record(l, at);
+          known2.add(n);
+          const l = readLine(n),
+            at = redrawn ? clock(l.ts) : Date.now();
+          combine(n, l, at);
+          filter(n, l);
+          if (l.own && (l.drop || !l.cls)) n.setAttribute('data-ivu-kind', l.drop ? 'drop' : 'own');
+          if (redrawn && had[l.sig] > 0) {
+            had[l.sig]--;
+            continue;
+          }
+          log.seen.push(l.sig);
+          if (!old.has(n)) record(l, at);
         }
         if (log.seen.length > 300) log.seen = log.seen.slice(-300);
         started = true;
         saveLog(true);
         drawLog();
         if (groups.size > 200) for (const [k, g] of groups) if (!g.node.isConnected) groups.delete(k);
-    }
-    // After a setting changed: work out the marks again from scratch.
-    function remark() {
+      }
+
+      // Rebuilds all chat marks after a settings change.
+      function remark() {
         groups = new Map();
         const box = document.querySelector('#chat .chat-b');
         if (!box) return;
         for (const n of [...box.children].reverse()) {
-            for (const a of ['data-ivu-old', 'data-ivu-n', 'data-ivu-hide', 'data-ivu-mark']) n.removeAttribute(a);
-            if (!chatOn()) continue;
-            const l = readLine(n);
-            combine(n, l, clock(l.ts));
-            filter(n, l);
+          for (const a of ['data-ivu-old', 'data-ivu-n', 'data-ivu-hide', 'data-ivu-mark']) n.removeAttribute(a);
+          if (!chatOn()) continue;
+          const l = readLine(n);
+          combine(n, l, clock(l.ts));
+          filter(n, l);
         }
-    }
+      }
 
-    const TABS = [['drops', 'Drops', 'No drops yet. Yours show up here as you get them.'], ['you', 'You', 'Nothing yet. Your own activity shows up here.']];
-    function drawLog() {
+      const TABS = [
+        ['drops', 'Drops', 'No drops yet. Yours show up here as you get them.'],
+        ['you', 'You', 'Nothing yet. Your own activity shows up here.'],
+      ];
+
+      function drawLog() {
         const n = document.querySelector('#chat .ctab[data-ivu-tab="drops"] .ivu-n');
-        if (n) { const t = unread ? String(Math.min(99, unread)) : ''; if (n.textContent !== t) n.textContent = t; }
+        if (n) {
+          const t = unread ? String(Math.min(99, unread)) : '';
+          if (n.textContent !== t) n.textContent = t;
+        }
         const box = document.querySelector('#chat .ivu-log');
         if (!box || !tab) return;
-        const list = log[tab], sig = tab + list.length + JSON.stringify(list.slice(-6)) + JSON.stringify(list[0] || '') + new Date().getDate();
+        const list = log[tab],
+          sig =
+            tab + list.length + JSON.stringify(list.slice(-6)) + JSON.stringify(list[0] || '') + new Date().getDate();
         if (box.ivuSig === sig) return;
         box.ivuSig = sig;
-        const top = box.scrollTop, today = new Date().toDateString();
-        if (!list.length) { box.replaceChildren(make('p', TABS.find(t => t[0] === tab)[2])); return; }
-        box.replaceChildren(...[...list].reverse().map(e => {
-            const d = make('div', '', e.cls), day = new Date(e.at);
-            const when = (day.toDateString() === today || !e.at ? '' : day.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ') + e.ts;
+        const top = box.scrollTop,
+          today = new Date().toDateString();
+        if (!list.length) {
+          box.replaceChildren(make('p', TABS.find(t => t[0] === tab)[2]));
+          return;
+        }
+        box.replaceChildren(
+          ...[...list].reverse().map(e => {
+            const d = make('div', '', e.cls),
+              day = new Date(e.at);
+            const when =
+              (day.toDateString() === today || !e.at
+                ? ''
+                : day.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ') + e.ts;
             if (when) d.append(make('span', when));
             d.append(e.text);
             if (e.n > 1) d.append(make('i', '×' + e.n));
             return d;
-        }));
+          }),
+        );
         box.scrollTop = top;
-    }
-    function setTab(k) {
+      }
+
+      function setTab(k) {
         if (k === 'drops') unread = 0;
         if (k) {
-            // The game only fills its list with every message while All is open.
-            const all = document.querySelector('#chat .ctab[data-v="all"]');
-            if (all && !all.classList.contains('on')) all.click();
+          // Opens one of the added tabs.
+          const all = document.querySelector('#chat .ctab[data-v="all"]');
+          if (all && !all.classList.contains('on')) all.click();
         }
         tab = k;
         ensureChat();
         apply();
-    }
-    // The two extra tab buttons and their list. The game can redraw its chat, so
-    // this also puts them back.
-    function ensureChat() {
-        const row = document.querySelector('#chat .ctabs'), box = document.querySelector('#chat .chat-b');
+      }
+
+      // Adds the extra chat tabs.
+      function ensureChat() {
+        const row = document.querySelector('#chat .ctabs'),
+          box = document.querySelector('#chat .chat-b');
         if (tab && !tabOn(tab)) tab = '';
-        if (row) for (const [k, name] of TABS) {
+        if (row)
+          for (const [k, name] of TABS) {
             let b = row.querySelector('.ctab[data-ivu-tab="' + k + '"]');
             if (!b && tabOn(k)) {
-                b = make('button', name, 'ctab');
-                b.type = 'button';
-                b.setAttribute('data-ivu-tab', k);
-                b.setAttribute('role', 'tab');
-                if (k === 'drops') b.append(make('b', '', 'ivu-n'));
-                // The row around it closes chat when clicked, so the click stays here.
-                for (const t of ['click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup']) b.addEventListener(t, e => e.stopPropagation());
-                b.addEventListener('click', () => setTab(k));
-                const after = row.querySelector('.ctab[data-ivu-tab]');
-                if (k === 'drops' && after) after.before(b); else row.append(b);
-            } else if (b && !tabOn(k)) { b.remove(); continue; }
+              b = make('button', name, 'ctab');
+              b.type = 'button';
+              b.setAttribute('data-ivu-tab', k);
+              b.setAttribute('role', 'tab');
+              if (k === 'drops') b.append(make('b', '', 'ivu-n'));
+              for (const t of ['click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup'])
+                b.addEventListener(t, e => e.stopPropagation());
+              b.addEventListener('click', () => setTab(k));
+              const after = row.querySelector('.ctab[data-ivu-tab]');
+              if (k === 'drops' && after) after.before(b);
+              else row.append(b);
+            } else if (b && !tabOn(k)) {
+              b.remove();
+              continue;
+            }
             if (b && b.classList.contains('on') !== (tab === k)) b.classList.toggle('on', tab === k);
             if (b) b.setAttribute('aria-selected', String(tab === k));
-        }
+          }
         if (box && !box.parentElement.querySelector(':scope > .ivu-log')) {
-            const mine = make('div', '', 'ivu-log');
-            mine.addEventListener('click', e => e.stopPropagation());
-            box.after(mine);
+          const mine = make('div', '', 'ivu-log');
+          mine.addEventListener('click', e => e.stopPropagation());
+          box.after(mine);
         }
         drawLog();
-    }
-    let chatEl = null, chatWatch = null;
-    function watchChat() {
+      }
+
+      let chatEl = null,
+        chatWatch = null;
+
+      function watchChat() {
         const c = document.getElementById('chat');
         if (c && c !== chatEl) {
-            chatEl = c;
-            if (chatWatch) chatWatch.disconnect();
-            chatWatch = new MutationObserver(list => {
-                if (list.every(m => m.target.closest && m.target.closest('.ivu-log, [data-ivu-tab]'))) return;   // our own drawing
-                readChat();
-                ensureChat();
-            });
-            chatWatch.observe(c, { childList: true, subtree: true });
+          chatEl = c;
+          if (chatWatch) chatWatch.disconnect();
+          chatWatch = new MutationObserver(list => {
+            if (list.every(m => m.target.closest && m.target.closest('.ivu-log, [data-ivu-tab]'))) return;
+            readChat();
+            ensureChat();
+          });
+          chatWatch.observe(c, { childList: true, subtree: true });
         }
         readChat();
         ensureChat();
-    }
-    onDocument('click', e => {
-        if (tab && e.target && e.target.closest && e.target.closest('#chat .ctab[data-act]') && e.isTrusted) setTab('');
-    }, true);
+      }
 
-    // Clicks pass through a click-through chat, but the wheel still scrolls it.
-    onWindow('wheel', e => {
-        if (editing || e.ctrlKey || !now().thru.includes('chat') || now().hide.includes('chat') || matchMedia(PHONE).matches) return;
-        const c = document.getElementById('chat'), r = c && c.getBoundingClientRect();
-        if (!r || c.classList.contains('min') || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-        const over = e.composedPath()[0];
-        // Something else is in front of chat there, such as a window, or chat is solid right now.
-        if (over && over.id !== 'map' && !(over.closest && over.closest('#chat'))) return;
-        const list = [...c.querySelectorAll('.chat-ov, .ivu-log, .chat-b')].find(x => x.getClientRects().length);
-        if (!list || (over && list.contains(over) && c.querySelector('#chat-in:focus'))) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        list.scrollTop += e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? list.clientHeight : 1);
-    }, { capture: true, passive: false });
+      onDocument(
+        'click',
+        e => {
+          if (tab && e.target && e.target.closest && e.target.closest('#chat .ctab[data-act]') && e.isTrusted)
+            setTab('');
+        },
+        true,
+      );
 
-    function changeChat(fn) {
+      onWindow(
+        'wheel',
+        e => {
+          if (
+            editing ||
+            e.ctrlKey ||
+            !now().thru.includes('chat') ||
+            now().hide.includes('chat') ||
+            matchMedia(PHONE).matches
+          )
+            return;
+          const c = document.getElementById('chat'),
+            r = c && c.getBoundingClientRect();
+          if (
+            !r ||
+            c.classList.contains('min') ||
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            return;
+          const over = e.composedPath()[0];
+          if (over && over.id !== 'map' && !(over.closest && over.closest('#chat'))) return;
+          const list = [...c.querySelectorAll('.chat-ov, .ivu-log, .chat-b')].find(x => x.getClientRects().length);
+          if (!list || (over && list.contains(over) && c.querySelector('#chat-in:focus'))) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          list.scrollTop += e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? list.clientHeight : 1);
+        },
+        { capture: true, passive: false },
+      );
+
+      function changeChat(fn) {
         fn(store.chat);
         save();
         remark();
         ensureChat();
         apply();
         paint();
-    }
+      }
 
-    // Where a window belongs: beside the bar, on the side with more room.
-    function spot(r, vertical, height) {
-        const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
+      // Places a window beside the bar, on the side with more room.
+      function spot(r, vertical, height) {
+        const vw = document.documentElement.clientWidth || innerWidth,
+          vh = innerHeight;
         const onRight = r.left + r.width / 2 > vw / 2;
         if (vertical) {
-            const top = Math.round(Math.max(EDGE, Math.min(r.top, vh - height - EDGE)));
-            return { at: { right: onRight, x: onRight ? vw - r.left + 6 : r.right + 6, y: top }, css: (onRight ? 'left:auto;right:' + Math.round(vw - r.left + 6) : 'right:auto;left:' + Math.round(r.right + 6)) +
-                'px;bottom:auto;top:' + top + 'px;', room: vh - top - EDGE, wide: Math.round(onRight ? r.left : vw - r.right) - 16 };
+          const top = Math.round(Math.max(EDGE, Math.min(r.top, vh - height - EDGE)));
+          return {
+            at: { right: onRight, x: onRight ? vw - r.left + 6 : r.right + 6, y: top },
+            css:
+              (onRight
+                ? 'left:auto;right:' + Math.round(vw - r.left + 6)
+                : 'right:auto;left:' + Math.round(r.right + 6)) +
+              'px;bottom:auto;top:' +
+              top +
+              'px;',
+            room: vh - top - EDGE,
+            wide: Math.round(onRight ? r.left : vw - r.right) - 16,
+          };
         }
         const above = r.top + r.height / 2 > vh / 2;
-        const at = { right: onRight, x: Math.max(EDGE, onRight ? vw - r.right : r.left), low: above, y: (above ? vh - r.top : r.bottom) + 4 };
-        return { at, css: (onRight ? 'left:auto;right:' + Math.max(EDGE, Math.round(vw - r.right)) : 'right:auto;left:' + Math.max(EDGE, Math.round(r.left))) + 'px;' +
-            (above ? 'top:auto;bottom:' + Math.round(vh - r.top + 4) : 'bottom:auto;top:' + Math.round(r.bottom + 4)) + 'px;',
-            room: Math.round(above ? r.top : vh - r.bottom) - 14, wide: vw - 2 * EDGE };
-    }
+        const at = {
+          right: onRight,
+          x: Math.max(EDGE, onRight ? vw - r.right : r.left),
+          low: above,
+          y: (above ? vh - r.top : r.bottom) + 4,
+        };
+        return {
+          at,
+          css:
+            (onRight
+              ? 'left:auto;right:' + Math.max(EDGE, Math.round(vw - r.right))
+              : 'right:auto;left:' + Math.max(EDGE, Math.round(r.left))) +
+            'px;' +
+            (above ? 'top:auto;bottom:' + Math.round(vh - r.top + 4) : 'bottom:auto;top:' + Math.round(r.bottom + 4)) +
+            'px;',
+          room: Math.round(above ? r.top : vh - r.bottom) - 14,
+          wide: vw - 2 * EDGE,
+        };
+      }
 
-    // The game expects the bar at the bottom right. When it is anywhere else, its
-    // windows are told where to open instead. The core places the plugin's own.
-    //
-    // The bank, Herbert's shop and other large windows are put in the middle by the game
-    // itself, by a shift of half their own size. Told to open beside the bar as well,
-    // they end up half off screen. So a window that isn't where it was told to be is
-    // marked, and left to the game.
-    let spotAt = null, spotSeen = '', gameWin = null, winWatch = null, winSize = null;
-    function checkWindow(changed) {
-        const w = document.getElementById('window'), root = document.getElementById('game'), sig = JSON.stringify(spotAt);
+      let spotAt = null,
+        spotSeen = '',
+        gameWin = null,
+        winWatch = null,
+        winSize = null;
+
+      function checkWindow(changed) {
+        const w = document.getElementById('window'),
+          root = document.getElementById('game'),
+          sig = JSON.stringify(spotAt);
         if (w !== gameWin || !winWatch) {
-            if (winWatch) { winWatch.disconnect(); winSize.disconnect(); }
-            gameWin = w;
-            winWatch = new MutationObserver(list => {
-                if (document.getElementById('window') !== gameWin || list.some(m => m.type === 'attributes')) checkWindow(true);
-            });
-            winSize = new ResizeObserver(() => requestAnimationFrame(() => checkWindow(true)));
-            if (root) winWatch.observe(root, { childList: true });
-            if (w) { winWatch.observe(w, { attributes: true, attributeFilter: ['class', 'style', 'data-view', 'hidden'] }); winSize.observe(w); }
-            changed = true;
+          if (winWatch) {
+            winWatch.disconnect();
+            winSize.disconnect();
+          }
+          gameWin = w;
+          winWatch = new MutationObserver(list => {
+            if (document.getElementById('window') !== gameWin || list.some(m => m.type === 'attributes'))
+              checkWindow(true);
+          });
+          winSize = new ResizeObserver(() => requestAnimationFrame(() => checkWindow(true)));
+          if (root) winWatch.observe(root, { childList: true });
+          if (w) {
+            winWatch.observe(w, { attributes: true, attributeFilter: ['class', 'style', 'data-view', 'hidden'] });
+            winSize.observe(w);
+          }
+          changed = true;
         }
         if (!w || !(changed || sig !== spotSeen)) return;
         spotSeen = sig;
         w.removeAttribute('data-ivu-own');
         const r = w.getBoundingClientRect();
         if (!spotAt || !r.width) return;
-        const x = spotAt.right ? (document.documentElement.clientWidth || innerWidth) - r.right : r.left, y = spotAt.low ? innerHeight - r.bottom : r.top;
-        // A window still opening with an animation is only a little off.
-        if (Math.abs(x - spotAt.x) > Math.max(40, r.width / 4) || Math.abs(y - spotAt.y) > Math.max(40, r.height / 4)) w.setAttribute('data-ivu-own', '');
-    }
-    function placeWindows() {
-        const l = now(), bar = el('bar'), r = bar && bar.getBoundingClientRect();
-        const wide = !!r && r.width > 0 && !matchMedia(PHONE).matches, moved = wide && (l.vertical || !!l.pos.bar || !!l.size);
-        const own = popOf(l, 'own'), pop = popOf(l, 'game'), z = CSS.supports('zoom', '0.8') ? pop.z / 100 : 1, sized = wide && (z !== 1 || pop.h > 0);
+        const x = spotAt.right ? (document.documentElement.clientWidth || innerWidth) - r.right : r.left,
+          y = spotAt.low ? innerHeight - r.bottom : r.top;
+        if (Math.abs(x - spotAt.x) > Math.max(40, r.width / 4) || Math.abs(y - spotAt.y) > Math.max(40, r.height / 4))
+          w.setAttribute('data-ivu-own', '');
+      }
+
+      function placeWindows() {
+        const l = now(),
+          bar = el('bar'),
+          r = bar && bar.getBoundingClientRect();
+        const wide = !!r && r.width > 0 && !matchMedia(PHONE).matches,
+          moved = wide && (l.vertical || !!l.pos.bar || !!l.size);
+        const own = popOf(l, 'own'),
+          pop = popOf(l, 'game'),
+          z = CSS.supports('zoom', '0.8') ? pop.z / 100 : 1,
+          sized = wide && (z !== 1 || pop.h > 0);
         let css = '';
         spotAt = null;
         if (moved || sized) {
-            const high = pop.h || Math.min(620, innerHeight - 200), g = spot(r, l.vertical, high);
-            spotAt = g.at;
-            const at = q => (g.css + 'max-height:' + Math.max(160, g.room) + 'px;max-width:' + Math.max(260, g.wide) + 'px;').replace(/([\d.]+)px/g, (m, n) => +(n / q).toFixed(2) + 'px');
-            if (moved || !sized) css += rule('#window:not([data-ivu-own])', at(1));
-            if (sized) css += rule('#window:not([data-ivu-own]):not([data-view^="map"])', at(z) + 'box-sizing:border-box;height:' + Math.round(high / z) + 'px;' + (z === 1 ? '' : 'zoom:' + z + ';'));
+          const high = pop.h || Math.min(620, innerHeight - 200),
+            g = spot(r, l.vertical, high);
+          spotAt = g.at;
+          const at = q =>
+            (g.css + 'max-height:' + Math.max(160, g.room) + 'px;max-width:' + Math.max(260, g.wide) + 'px;').replace(
+              /([\d.]+)px/g,
+              (m, n) => +(n / q).toFixed(2) + 'px',
+            );
+          if (moved || !sized) css += rule('#window:not([data-ivu-own])', at(1));
+          if (sized)
+            css += rule(
+              '#window:not([data-ivu-own]):not([data-view^="map"])',
+              at(z) +
+                'box-sizing:border-box;height:' +
+                Math.round(high / z) +
+                'px;' +
+                (z === 1 ? '' : 'zoom:' + z + ';'),
+            );
         }
         put(spotStyle, css);
         checkWindow();
         win.shape({ h: own.h, z: own.z });
-    }
+      }
 
-    function apply() {
+      function apply() {
         put(pageStyle, buildStyle(now()));
         placeWindows();
-    }
+      }
 
-    // ---------------------------------------------------------------- changes
-    let undoing = null, undoTimer = 0;
-    function change(fn, message) {
-        if (locked()) { say('Original game can’t be changed. Pick another layout first.'); return; }
+      // ------------------------------------------------------------
+      // Saving and undo
+      // ------------------------------------------------------------
+      let undoing = null,
+        undoTimer = 0;
+
+      function change(fn, message) {
+        if (locked()) {
+          say('Original game can’t be changed. Pick another layout first.');
+          return;
+        }
         const before = message ? copy(store) : null;
         fn(now());
         done(before, message);
-    }
-    function done(before, message) {
+      }
+
+      function done(before, message) {
         save();
         remark();
         ensureChat();
-        syncButtons();          // first: the corner button may be what the panel sits on
+        syncButtons();
         apply();
         paint();
         if (message) {
-            undoing = { before, after: copy(store) };
-            say(message, true);
+          undoing = { before, after: copy(store) };
+          say(message, true);
         }
-    }
-    function say(text, withUndo) {
+      }
+
+      function say(text, withUndo) {
         $('msg').textContent = text;
         $('undo').classList.toggle('hidden', !withUndo);
         $('bar-msg').classList.toggle('red', !!withUndo);
         $('bar-msg').classList.remove('hidden');
         clearTimeout(undoTimer);
-        undoTimer = setTimeout(() => { undoing = null; $('bar-msg').classList.add('hidden'); }, UNDO_MS);
-    }
+        undoTimer = setTimeout(() => {
+          undoing = null;
+          $('bar-msg').classList.add('hidden');
+        }, UNDO_MS);
+      }
 
-    // What was there before a reset, with everything changed since the reset on top.
-    function takeBack(before, after, now) {
-        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), all = (test, ...v) => v.every(test);
+      // Undoes a reset and keeps the changes made after it.
+      function takeBack(before, after, now) {
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+          all = (test, ...v) => v.every(test);
         const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
         const merge = (b, a, n, key) => {
-            if (same(a, n)) return b;
-            if (same(a, b)) return n;
-            if (all(Array.isArray, b, a, n) && key !== 'order') return [...b.filter(x => n.includes(x) || !a.includes(x)), ...n.filter(x => !a.includes(x) && !b.includes(x))];
-            if (!all(plain, b, a, n)) return n;
-            const out = {};
-            for (const k of new Set([...Object.keys(b), ...Object.keys(n)])) {
-                const v = merge(b[k], a[k], n[k], k);
-                if (v !== undefined) out[k] = v;
-            }
-            return out;
+          if (same(a, n)) return b;
+          if (same(a, b)) return n;
+          if (all(Array.isArray, b, a, n) && key !== 'order')
+            return [
+              ...b.filter(x => n.includes(x) || !a.includes(x)),
+              ...n.filter(x => !a.includes(x) && !b.includes(x)),
+            ];
+          if (!all(plain, b, a, n)) return n;
+          const out = {};
+          for (const k of new Set([...Object.keys(b), ...Object.keys(n)])) {
+            const v = merge(b[k], a[k], n[k], k);
+            if (v !== undefined) out[k] = v;
+          }
+          return out;
         };
         const layout = (b, a, n) => {
-            const out = merge(b, a, n);
-            // Where the bar is and which way it runs belong together.
-            if (n.vertical !== a.vertical || !same(n.pos.bar, a.pos.bar)) {
-                out.vertical = n.vertical;
-                out.pos = Object.assign({}, out.pos, { bar: n.pos.bar });
-                if (!n.pos.bar) delete out.pos.bar;
-            }
-            return out;
+          const out = merge(b, a, n);
+          if (n.vertical !== a.vertical || !same(n.pos.bar, a.pos.bar)) {
+            out.vertical = n.vertical;
+            out.pos = Object.assign({}, out.pos, { bar: n.pos.bar });
+            if (!n.pos.bar) delete out.pos.bar;
+          }
+          return out;
         };
-        // Which layout is which: one may have been deleted, and new ones come at the end.
-        const nb = before.layouts.length, na = after.layouts.length;
+        const nb = before.layouts.length,
+          na = after.layouts.length;
         const at = i => (nb === na ? i : nb !== na + 1 || i === before.active ? -1 : i > before.active ? i - 1 : i);
-        const out = merge(Object.assign({}, before, { layouts: 0 }), Object.assign({}, after, { layouts: 0 }), Object.assign({}, now, { layouts: 0 }));
-        out.layouts = before.layouts.map((b, i) => { const j = at(i); return after.layouts[j] && now.layouts[j] ? layout(b, after.layouts[j], now.layouts[j]) : b; }).concat(now.layouts.slice(na));
+        const out = merge(
+          Object.assign({}, before, { layouts: 0 }),
+          Object.assign({}, after, { layouts: 0 }),
+          Object.assign({}, now, { layouts: 0 }),
+        );
+        out.layouts = before.layouts
+          .map((b, i) => {
+            const j = at(i);
+            return after.layouts[j] && now.layouts[j] ? layout(b, after.layouts[j], now.layouts[j]) : b;
+          })
+          .concat(now.layouts.slice(na));
         out.active = now.active >= na ? now.active - na + nb : before.active;
-        // A key given to another button in the meantime stays there.
-        for (const k in out.keys) if (out.keys[k] && !same(out.keys[k], now.keys[k]) && Object.keys(now.keys).some(o => o !== k && now.keys[o] === out.keys[k] && out.keys[o] === out.keys[k])) out.keys[k] = '';
+        for (const k in out.keys)
+          if (
+            out.keys[k] &&
+            !same(out.keys[k], now.keys[k]) &&
+            Object.keys(now.keys).some(o => o !== k && now.keys[o] === out.keys[k] && out.keys[o] === out.keys[k])
+          )
+            out.keys[k] = '';
         return out;
-    }
+      }
 
-    const toggle = (list, k) => { const i = list.indexOf(k); if (i < 0) list.push(k); else list.splice(i, 1); };
+      const toggle = (list, k) => {
+        const i = list.indexOf(k);
+        if (i < 0) list.push(k);
+        else list.splice(i, 1);
+      };
 
-    // A place on the screen, kept as the distance to the nearest edges so it
-    // still makes sense in a window of another size.
-    function anchor(x, y, w, h) {
-        const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
+      function anchor(x, y, w, h) {
+        const vw = document.documentElement.clientWidth || innerWidth,
+          vh = innerHeight;
         x = Math.max(0, Math.min(vw - w, x));
         y = Math.max(0, Math.min(vh - h, y));
-        const dx = x + w / 2 - vw / 2, dy = y + h / 2 - vh / 2;
+        const dx = x + w / 2 - vw / 2,
+          dy = y + h / 2 - vh / 2;
         const near = n => (Math.abs(n - EDGE) < 8 ? EDGE : Math.round(n));
         return {
-            h: Math.abs(dx) < 8 ? 'c' : dx < 0 ? 'l' : 'r', x: near(dx < 0 ? x : vw - x - w),
-            v: Math.abs(dy) < 8 ? 'c' : dy < 0 ? 't' : 'b', y: near(dy < 0 ? y : vh - y - h),
-            w: Math.ceil(w), t: Math.ceil(h)
+          h: Math.abs(dx) < 8 ? 'c' : dx < 0 ? 'l' : 'r',
+          x: near(dx < 0 ? x : vw - x - w),
+          v: Math.abs(dy) < 8 ? 'c' : dy < 0 ? 't' : 'b',
+          y: near(dy < 0 ? y : vh - y - h),
+          w: Math.ceil(w),
+          t: Math.ceil(h),
         };
-    }
-    function exact(key) {
-        const r = el(key).getBoundingClientRect(), a = anchor(r.left, r.top, r.width, r.height);
-        const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
-        if (a.h === 'c') { a.h = 'l'; a.x = Math.round(r.left); }
-        if (a.v === 'c') { a.v = r.top < vh - r.bottom ? 't' : 'b'; a.y = Math.round(a.v === 't' ? r.top : vh - r.bottom); }
+      }
+
+      function exact(key) {
+        const r = el(key).getBoundingClientRect(),
+          a = anchor(r.left, r.top, r.width, r.height);
+        const vw = document.documentElement.clientWidth || innerWidth,
+          vh = innerHeight;
+        if (a.h === 'c') {
+          a.h = 'l';
+          a.x = Math.round(r.left);
+        }
+        if (a.v === 'c') {
+          a.v = r.top < vh - r.bottom ? 't' : 'b';
+          a.y = Math.round(a.v === 't' ? r.top : vh - r.bottom);
+        }
         if (a.h === 'r') a.x = Math.round(vw - r.right);
         return a;
-    }
-    // Taking one part out of the game's top row would let the others slide over.
-    function pinRow(l) {
-        for (const k of HUD) if (!l.pos[k] && el(k) && el(k).getBoundingClientRect().width) l.pos[k] = Object.assign(exact(k), { home: true });
-    }
-    const moved = (l, k) => !!l.pos[k] && !l.pos[k].home;
-    const upright = () => ({ h: 'r', x: EDGE, v: 'c', y: 0, w: 0, t: 0, home: true });
-    // A vertical bar stands where the minimap was, so the minimap makes room.
-    function makeRoom(l) {
+      }
+
+      // Placeholder that keeps the top row in place.
+      function pinRow(l) {
+        for (const k of HUD)
+          if (!l.pos[k] && el(k) && el(k).getBoundingClientRect().width)
+            l.pos[k] = Object.assign(exact(k), { home: true });
+      }
+
+      const moved = (l, k) => !!l.pos[k] && !l.pos[k].home;
+      const upright = () => ({ h: 'r', x: EDGE, v: 'c', y: 0, w: 0, t: 0, home: true });
+
+      // Moves the minimap aside for a vertical bar.
+      function makeRoom(l) {
         if (!l.vertical || moved(l, 'bar') || (moved(l, 'map') && moved(l, 'chunk'))) return;
-        put(pageStyle, buildStyle(l));            // measure where things are now
+        put(pageStyle, buildStyle(l));
         pinRow(l);
         for (const k of ['map', 'chunk']) {
-            const p = l.pos[k];
-            if (p && p.home && p.h === 'r' && p.x < EDGE + 100) p.x = EDGE + 100;
+          const p = l.pos[k];
+          if (p && p.home && p.h === 'r' && p.x < EDGE + 100) p.x = EDGE + 100;
         }
-    }
-    function resetPlace(l, k) {
+      }
+
+      function resetPlace(l, k) {
         if (k === 'bar') {
-            if (l.vertical) l.pos.bar = upright(); else delete l.pos.bar;
+          if (l.vertical) l.pos.bar = upright();
+          else delete l.pos.bar;
         } else if (!PARTS[k].hud) delete l.pos[k];
         else {
-            const row = {};
-            for (const o of HUD) { if (l.pos[o]) row[o] = l.pos[o]; delete l.pos[o]; }
-            if (HUD.some(o => o !== k && row[o] && !row[o].home)) {
-                // Its neighbours stay put: see where the game would place it, and hold it there.
-                put(pageStyle, buildStyle(l));
-                row[k] = Object.assign(exact(k), { home: true });
-                Object.assign(l.pos, row);
-            }
+          const row = {};
+          for (const o of HUD) {
+            if (l.pos[o]) row[o] = l.pos[o];
+            delete l.pos[o];
+          }
+          if (HUD.some(o => o !== k && row[o] && !row[o].home)) {
+            put(pageStyle, buildStyle(l));
+            row[k] = Object.assign(exact(k), { home: true });
+            Object.assign(l.pos, row);
+          }
         }
         makeRoom(l);
-    }
+      }
 
-    // Say the minimap was placed on a character without the chunk box, and now
-    // there is one: it goes right under the minimap, as it does in the game.
-    function settleChunk() {
-        const l = now(), m = el('map');
+      function settleChunk() {
+        const l = now(),
+          m = el('map');
         if (locked() || l.pos.chunk || !l.pos.map || !m || !present('chunk')) return;
-        const a = m.getBoundingClientRect(), b = el('chunk').getBoundingClientRect();
+        const a = m.getBoundingClientRect(),
+          b = el('chunk').getBoundingClientRect();
         if (!a.width) return;
-        const below = a.bottom + 8 + b.height <= innerHeight, vw = document.documentElement.clientWidth || innerWidth;
-        const x = Math.max(0, Math.min(vw - b.width, a.left + a.width / 2 > vw / 2 ? a.right - b.width : a.left)), y = below ? a.bottom + 8 : Math.max(0, a.top - 8 - b.height);
+        const below = a.bottom + 8 + b.height <= innerHeight,
+          vw = document.documentElement.clientWidth || innerWidth;
+        const x = Math.max(0, Math.min(vw - b.width, a.left + a.width / 2 > vw / 2 ? a.right - b.width : a.left)),
+          y = below ? a.bottom + 8 : Math.max(0, a.top - 8 - b.height);
         const p = anchor(x, y, b.width, b.height);
         if (p.h === 'c') Object.assign(p, { h: 'l', x: Math.round(x) });
         if (p.v === 'c') Object.assign(p, { v: 't', y: Math.round(y) });
         l.pos.chunk = Object.assign(p, { home: true });
         save();
         apply();
-    }
+      }
 
-    function turn(l) {
+      function turn(l) {
         l.vertical = !l.vertical;
-        if (l.vertical) l.pos.bar = upright(); else delete l.pos.bar;
+        if (l.vertical) l.pos.bar = upright();
+        else delete l.pos.bar;
         if (l.vertical) makeRoom(l);
         else for (const k of ['map', 'chunk']) if (l.pos[k] && l.pos[k].home) resetPlace(l, k);
-    }
+      }
 
-    // ------------------------------------------------------------------ panel
-    const host = document.createElement('div');
-    host.id = HOST_ID;
-    const shadow = host.attachShadow({ mode: 'open' });
-    const SLIDERS = '<svg viewBox="0 0 96 96" aria-hidden="true">' +
-        [[24, '#5fc46b', '#3f9b4d', 62], [48, '#f7cf4d', '#d3a52c', 30], [72, '#f0708a', '#c94f6b', 54]].map(([y, light, dark, x]) =>
-            '<rect x="8" y="' + (y - 5) + '" width="80" height="10" rx="5" fill="#8d96a7"/><circle cx="' + x + '" cy="' + (y + 2) + '" r="12" fill="' + dark +
-            '"/><circle cx="' + x + '" cy="' + y + '" r="12" fill="' + light + '"/>').join('') + '</svg>';
-    shadow.innerHTML = `
+      // ------------------------------------------------------------
+      // Panel
+      // ------------------------------------------------------------
+      const host = document.createElement('div');
+      host.id = HOST_ID;
+      const shadow = host.attachShadow({ mode: 'open' });
+      const SLIDERS =
+        '<svg viewBox="0 0 96 96" aria-hidden="true">' +
+        [
+          [24, '#5fc46b', '#3f9b4d', 62],
+          [48, '#f7cf4d', '#d3a52c', 30],
+          [72, '#f0708a', '#c94f6b', 54],
+        ]
+          .map(
+            ([y, light, dark, x]) =>
+              '<rect x="8" y="' +
+              (y - 5) +
+              '" width="80" height="10" rx="5" fill="#8d96a7"/><circle cx="' +
+              x +
+              '" cy="' +
+              (y + 2) +
+              '" r="12" fill="' +
+              dark +
+              '"/><circle cx="' +
+              x +
+              '" cy="' +
+              y +
+              '" r="12" fill="' +
+              light +
+              '"/>',
+          )
+          .join('') +
+        '</svg>';
+      shadow.innerHTML = `
 <style>
 :host { all: initial; }
 * { box-sizing: border-box; }
@@ -7906,7 +9997,7 @@ input[type=color] { background: #262c37; padding: 2px; }
     <div id="mine"><h3>Name</h3>
       <span class="clr"><input type="text" id="name" maxlength="30" aria-label="Layout name" autocomplete="off"><button id="name-x" aria-label="Clear" title="Clear">✕</button></span>
       <div class="row" style="margin-top:8px"><button id="reset">Reset layout</button><button id="del">Delete layout</button></div></div>
-    <h3>Backup</h3><div class="row"><button id="out">Save to a file</button><button id="in">Load a file</button></div>
+    <h3>Backup</h3><button id="backups" style="width:100%">Open backups</button>
     <input type="file" id="file" accept=".json,application/json" class="hidden">
   </div>
   <div class="msg hidden" id="bar-msg" role="status"><span id="msg"></span><button id="undo">Undo</button></div>
@@ -7923,29 +10014,42 @@ input[type=color] { background: #262c37; padding: 2px; }
     <p id="l-thru-h"></p>
     <div class="grid" style="margin-top:8px"><button id="l-reset">Reset look</button><button id="l-all">Use for all parts</button></div></div>
   <button class="main" id="e-save" style="width:100%;margin-top:8px">Save</button></div></div>`;
-    document.body.appendChild(host);
-    const $ = id => shadow.getElementById(id);
+      document.body.appendChild(host);
+      const $ = id => shadow.getElementById(id);
 
-    // Typing here, or arranging things, must not trigger the game's hotkeys.
-    for (const type of ['keydown', 'keyup', 'keypress']) {
+      for (const type of ['keydown', 'keyup', 'keypress']) {
         host.addEventListener(type, e => {
-            const t = e.composedPath()[0];
-            if (editing || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) e.stopPropagation();
+          const t = e.composedPath()[0];
+          if (editing || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) e.stopPropagation();
         });
-    }
+      }
 
-    let view = 'show', page = 'msg', pop = 'own', otherFont = false;
-    const inkRows = {};
-    const FONTS = [['', 'Game default'], ['Montserrat', 'Game menus'], ['Arial', 'Arial'], ['Verdana', 'Verdana'], ['Tahoma', 'Tahoma'], ['Trebuchet MS', 'Trebuchet'],
-        ['Georgia', 'Georgia'], ['Times New Roman', 'Times New Roman'], ['Comic Sans MS', 'Comic Sans'], ['Consolas', 'Typewriter']];
-    const make = (tag, text, cls, click) => {
+      let view = 'show',
+        page = 'msg',
+        pop = 'own',
+        otherFont = false;
+      const inkRows = {};
+      const FONTS = [
+        ['', 'Game default'],
+        ['Montserrat', 'Game menus'],
+        ['Arial', 'Arial'],
+        ['Verdana', 'Verdana'],
+        ['Tahoma', 'Tahoma'],
+        ['Trebuchet MS', 'Trebuchet'],
+        ['Georgia', 'Georgia'],
+        ['Times New Roman', 'Times New Roman'],
+        ['Comic Sans MS', 'Comic Sans'],
+        ['Consolas', 'Typewriter'],
+      ];
+      const make = (tag, text, cls, click) => {
         const e = document.createElement(tag);
         if (text) e.textContent = text;
         if (cls) e.className = cls;
         if (click) e.addEventListener('click', click);
         return e;
-    };
-    function chip(name, shown, always, click, go) {
+      };
+
+      function chip(name, shown, always, click, go) {
         const box = make('div', '', 'chip' + (shown ? '' : ' off'));
         const main = make('button', name, 't', click);
         main.append(make('span', always ? 'Always' : shown ? 'Shown' : 'Hidden'));
@@ -7953,275 +10057,504 @@ input[type=color] { background: #262c37; padding: 2px; }
         main.disabled = always;
         box.append(main);
         if (go) {
-            const b = make('button', 'Open', 'go', go);
-            b.setAttribute('aria-label', 'Open ' + name);
-            box.append(b);
+          const b = make('button', 'Open', 'go', go);
+          b.setAttribute('aria-label', 'Open ' + name);
+          box.append(b);
         }
         return box;
-    }
+      }
 
-    const drawn = {};
-    function list(id, data, build) {                // redraw only what changed
+      const drawn = {};
+
+      function list(id, data, build) {
         const sig = JSON.stringify(data);
         if (drawn[id] === sig) return;
         drawn[id] = sig;
         $(id).replaceChildren(...build());
-    }
+      }
 
-    function choose(i) {
+      function choose(i) {
         store.active = i;
         setTimeout(settleChunk);
         $('bar-msg').classList.add('hidden');
         undoing = null;
         done();
-    }
+      }
 
-    function paint() {
+      function paint() {
         if (!open) return;
-        const l = now(), all = buttons(), lock = locked();
-        for (const [t, id] of [['show', 'show'], ['bar', 'bar'], ['stat', 'stat'], ['chat', 'chat'], ['pop', 'pop'], ['keys', 'keys'], ['lay', 'lay']]) {
-            $('p-' + id).classList.toggle('hidden', view !== t);
-            $('t-' + id).classList.toggle('on', view === t);
+        const l = now(),
+          all = buttons(),
+          lock = locked();
+        for (const [t, id] of [
+          ['show', 'show'],
+          ['bar', 'bar'],
+          ['stat', 'stat'],
+          ['chat', 'chat'],
+          ['pop', 'pop'],
+          ['keys', 'keys'],
+          ['lay', 'lay'],
+        ]) {
+          $('p-' + id).classList.toggle('hidden', view !== t);
+          $('t-' + id).classList.toggle('on', view === t);
         }
         const names = store.layouts.map(x => x.name);
-        const layoutButtons = () => [...store.layouts.map((x, i) => [x.name, i]), ['Original game', -1]].map(([n, i]) => {
+        const layoutButtons = () =>
+          [...store.layouts.map((x, i) => [x.name, i]), ['Original game', -1]].map(([n, i]) => {
             const b = make('button', n, store.active === i ? 'on2' : '', () => choose(i));
             b.setAttribute('aria-pressed', String(store.active === i));
             return b;
-        });
+          });
         if (view === 'show') {
-            list('quick', [names, store.active], layoutButtons);
-            list('chips', [all.map(b => [b.key, b.name]), l.off, lock], () => all.map(b => {
-                const shown = !l.off.includes(b.key), own = b.key === 'Style';
-                return chip(b.name, shown, own, () => change(x => toggle(x.off, b.key)), shown ? null : () => {
-                    const live = buttons().find(o => o.key === b.key);
-                    if (live) live.b.click();
-                });
-            }));
-            const here = Object.keys(PARTS).filter(present);
-            list('parts', [l.hide, lock, here], () => {
-                const any = here.some(k => !l.hide.includes(k));
-                return [...here.map(k => chip(PARTS[k].name, !l.hide.includes(k), false, () => change(x => toggle(x.hide, k)))),
-                    make('button', any ? 'Hide everything' : 'Show everything', '', () => change(x => { x.hide = any ? Object.keys(PARTS) : []; }))];
-            });
-            $('turn').textContent = l.vertical ? 'Turn bar horizontal' : 'Turn bar vertical';
+          list('quick', [names, store.active], layoutButtons);
+          list('chips', [all.map(b => [b.key, b.name]), l.off, lock], () =>
+            all.map(b => {
+              const shown = !l.off.includes(b.key),
+                own = b.key === 'Style';
+              return chip(
+                b.name,
+                shown,
+                own,
+                () => change(x => toggle(x.off, b.key)),
+                shown
+                  ? null
+                  : () => {
+                      const live = buttons().find(o => o.key === b.key);
+                      if (live) live.b.click();
+                    },
+              );
+            }),
+          );
+          const here = Object.keys(PARTS).filter(present);
+          list('parts', [l.hide, lock, here], () => {
+            const any = here.some(k => !l.hide.includes(k));
+            return [
+              ...here.map(k => chip(PARTS[k].name, !l.hide.includes(k), false, () => change(x => toggle(x.hide, k)))),
+              make('button', any ? 'Hide everything' : 'Show everything', '', () =>
+                change(x => {
+                  x.hide = any ? Object.keys(PARTS) : [];
+                }),
+              ),
+            ];
+          });
+          $('turn').textContent = l.vertical ? 'Turn bar horizontal' : 'Turn bar vertical';
         } else if (view === 'bar') {
-            $('size').value = l.size || 58;
-            $('size-v').textContent = l.size ? l.size + ' px' : 'Game default';
-            $('names').checked = l.names;
-            $('size').disabled = $('names').disabled = lock;
-            list('order', [all.map(b => [b.key, b.name]), lock], () => all.map((b, i) => {
-                const row = make('div', '', 'line');
-                const step = (d, label, sign) => {
-                    const a = make('button', sign, '', () => change(x => {
-                        const keys = buttons().map(o => o.key), at = keys.indexOf(b.key);
-                        [keys[at], keys[at + d]] = [keys[at + d], keys[at]];
-                        x.order = keys;
-                    }));
-                    a.setAttribute('aria-label', 'Move ' + b.name + ' ' + label);
-                    a.disabled = lock || i + d < 0 || i + d >= all.length;
-                    return a;
-                };
-                row.append(make('span', b.name), step(-1, 'earlier', '↑'), step(1, 'later', '↓'));
-                return row;
-            }));
+          $('size').value = l.size || 58;
+          $('size-v').textContent = l.size ? l.size + ' px' : 'Game default';
+          $('names').checked = l.names;
+          $('size').disabled = $('names').disabled = lock;
+          list('order', [all.map(b => [b.key, b.name]), lock], () =>
+            all.map((b, i) => {
+              const row = make('div', '', 'line');
+              const step = (d, label, sign) => {
+                const a = make('button', sign, '', () =>
+                  change(x => {
+                    const keys = buttons().map(o => o.key),
+                      at = keys.indexOf(b.key);
+                    [keys[at], keys[at + d]] = [keys[at + d], keys[at]];
+                    x.order = keys;
+                  }),
+                );
+                a.setAttribute('aria-label', 'Move ' + b.name + ' ' + label);
+                a.disabled = lock || i + d < 0 || i + d >= all.length;
+                return a;
+              };
+              row.append(make('span', b.name), step(-1, 'earlier', '↑'), step(1, 'later', '↓'));
+              return row;
+            }),
+          );
         } else if (view === 'stat') {
-            list('lines', [l.lines, lock], () => Object.keys(LINES).map(k => {
-                const row = make('label', '', 'check'), box = make('input');
-                box.type = 'checkbox';
-                box.checked = !l.lines.includes(k);
-                box.disabled = lock;
-                box.addEventListener('change', () => change(x => toggle(x.lines, k)));
-                row.append(box, LINES[k][0]);
-                return row;
-            }));
+          list('lines', [l.lines, lock], () =>
+            Object.keys(LINES).map(k => {
+              const row = make('label', '', 'check'),
+                box = make('input');
+              box.type = 'checkbox';
+              box.checked = !l.lines.includes(k);
+              box.disabled = lock;
+              box.addEventListener('change', () => change(x => toggle(x.lines, k)));
+              row.append(box, LINES[k][0]);
+              return row;
+            }),
+          );
         } else if (view === 'chat') {
-            const c = store.chat, f = l.font, font = page === 'font';
-            for (const k of ['msg', 'font']) {
-                $('c-' + k).classList.toggle('hidden', page !== k);
-                $('c-s-' + k).classList.toggle('on2', page === k);
-                $('c-s-' + k).setAttribute('aria-pressed', String(page === k));
+          const c = store.chat,
+            f = l.font,
+            font = page === 'font';
+          for (const k of ['msg', 'font']) {
+            $('c-' + k).classList.toggle('hidden', page !== k);
+            $('c-s-' + k).classList.toggle('on2', page === k);
+            $('c-s-' + k).setAttribute('aria-pressed', String(page === k));
+          }
+          if (font) {
+            const known = FONTS.some(o => o[0] === f.f),
+              typing = otherFont || !known;
+            $('f-f').value = typing ? '?' : f.f;
+            $('f-other').classList.toggle('hidden', !typing);
+            if (shadow.activeElement !== $('f-in')) $('f-in').value = typing ? f.f : '';
+            $('f-x').classList.toggle('hidden', !$('f-in').value);
+            $('f-none').classList.toggle('hidden', hasFont(f.f));
+            $('f-w').value = String(f.w);
+            $('f-s').value = f.s || 15;
+            $('f-sv').textContent = f.s ? f.s + ' px' : 'Game default';
+            $('f-o').checked = f.o;
+            for (const k in INKS) {
+              const [name, pick, back] = inkRows[k],
+                v = f.c[k] || INKS[k][1];
+              name.style.color = v;
+              if (pick.value !== v) pick.value = v;
+              back.disabled = lock || !f.c[k];
+              pick.disabled = lock;
             }
-            if (font) {
-                const known = FONTS.some(o => o[0] === f.f), typing = otherFont || !known;
-                $('f-f').value = typing ? '?' : f.f;
-                $('f-other').classList.toggle('hidden', !typing);
-                if (shadow.activeElement !== $('f-in')) $('f-in').value = typing ? f.f : '';
-                $('f-x').classList.toggle('hidden', !$('f-in').value);
-                $('f-none').classList.toggle('hidden', hasFont(f.f));
-                $('f-w').value = String(f.w);
-                $('f-s').value = f.s || 15;
-                $('f-sv').textContent = f.s ? f.s + ' px' : 'Game default';
-                $('f-o').checked = f.o;
-                for (const k in INKS) {
-                    const [name, pick, back] = inkRows[k], v = f.c[k] || INKS[k][1];
-                    name.style.color = v;
-                    if (pick.value !== v) pick.value = v;
-                    back.disabled = lock || !f.c[k];
-                    pick.disabled = lock;
-                }
-                for (const id of ['f-f', 'f-in', 'f-w', 'f-s', 'f-o']) $(id).disabled = lock;
-                $('f-reset').disabled = lock || JSON.stringify(f) === JSON.stringify(plainFont());
-            }
-            $('c-lock').classList.toggle('hidden', !lock);
-            shadow.querySelectorAll('[data-c]').forEach(b => { b.checked = c[b.dataset.c]; });
-            $('c-old').classList.toggle('hidden', !oldScript());
-            $('g-v').textContent = c.gap + (c.gap === 1 ? ' minute' : ' minutes');
-            $('g-less').disabled = c.gap <= 1;
-            $('g-more').disabled = c.gap >= 60;
-            $('c-peek').checked = peek;
-            $('c-clear').disabled = !log.drops.length && !log.you.length;
-            list('m-list', c.marks, () => c.marks.map(w => {
-                const b = make('button', w + '  ✕', '', () => changeChat(x => { x.marks = x.marks.filter(o => o !== w); }));
-                b.setAttribute('aria-label', 'Stop highlighting ' + w);
-                return b;
-            }));
-            list('w-list', c.words, () => c.words.map(w => {
-                const b = make('button', w + '  ✕', '', () => changeChat(x => { x.words = x.words.filter(o => o !== w); }));
-                b.setAttribute('aria-label', 'Stop hiding ' + w);
-                return b;
-            }));
+            for (const id of ['f-f', 'f-in', 'f-w', 'f-s', 'f-o']) $(id).disabled = lock;
+            $('f-reset').disabled = lock || JSON.stringify(f) === JSON.stringify(plainFont());
+          }
+          $('c-lock').classList.toggle('hidden', !lock);
+          shadow.querySelectorAll('[data-c]').forEach(b => {
+            b.checked = c[b.dataset.c];
+          });
+          $('c-old').classList.toggle('hidden', !oldScript());
+          $('g-v').textContent = c.gap + (c.gap === 1 ? ' minute' : ' minutes');
+          $('g-less').disabled = c.gap <= 1;
+          $('g-more').disabled = c.gap >= 60;
+          $('c-peek').checked = peek;
+          $('c-clear').disabled = !log.drops.length && !log.you.length;
+          list('m-list', c.marks, () =>
+            c.marks.map(w => {
+              const b = make('button', w + '  ✕', '', () =>
+                changeChat(x => {
+                  x.marks = x.marks.filter(o => o !== w);
+                }),
+              );
+              b.setAttribute('aria-label', 'Stop highlighting ' + w);
+              return b;
+            }),
+          );
+          list('w-list', c.words, () =>
+            c.words.map(w => {
+              const b = make('button', w + '  ✕', '', () =>
+                changeChat(x => {
+                  x.words = x.words.filter(o => o !== w);
+                }),
+              );
+              b.setAttribute('aria-label', 'Stop hiding ' + w);
+              return b;
+            }),
+          );
         } else if (view === 'pop') {
-            const o = popOf(l, pop), usual = popHeight(), most = Math.max(700, Math.floor((innerHeight - 100) / 10) * 10);
-            $('w-lock').classList.toggle('hidden', !lock);
-            for (const k of ['own', 'game']) {
-                $('w-s-' + k).classList.toggle('on2', pop === k);
-                $('w-s-' + k).setAttribute('aria-pressed', String(pop === k));
-            }
-            $('w-about').textContent = pop === 'own' ? 'Loot, the Skilling Tracker, Style and the gear page. You see it change right here.' :
-                'Backpack, Gear, Combat and the others on the bar. The map, the bank and other large ones take the colors but keep their size.';
-            $('w-demo').classList.toggle('hidden', pop === 'own');
-            const c = popColors(o), d = $('w-demo').firstChild;
-            Object.assign(d.style, { background: c.bg, color: c.ink, borderRadius: o.r + 'px', textShadow: c.glow, boxShadow: '0 6px 0 ' + c.shadow });
-            d.querySelector('span').style.cssText = '--c:' + c.muted + ';color:var(--c)';
-            for (const i of d.querySelectorAll('i')) i.style.background = c.tile;
-            [...$('w-sw').children].forEach((b, i) => {
-                const on = i ? o.c === SWATCHES[i] : !o.c;
-                b.classList.toggle('sel', on);
-                b.setAttribute('aria-pressed', String(on));
-                b.disabled = lock;
-            });
-            if (shadow.activeElement !== $('w-c')) $('w-c').value = o.c || BASE;
-            $('w-h').max = most;
-            for (const [id, v, text] of [['a', o.a, o.a + '%'], ['r', o.r, o.r === 16 ? 'Default' : o.r + ' px'], ['h', o.h || usual, o.h ? o.h + ' px' : 'Default']]) {
-                if ($('w-' + id).value !== String(v)) $('w-' + id).value = v;
-                $('w-' + id + 'v').textContent = text;
-            }
-            $('w-zv').textContent = o.z + '%';
-            $('w-less').disabled = lock || o.z <= 80;
-            $('w-more').disabled = lock || o.z >= 130;
-            for (const id of ['c', 'a', 'r', 'h', 'both']) $('w-' + id).disabled = lock;
-            $('w-reset').textContent = pop === 'own' ? 'Reset this plugin’s' : 'Reset the game’s';
-            $('w-reset').disabled = lock || !l.win[pop];
+          const o = popOf(l, pop),
+            usual = popHeight(),
+            most = Math.max(700, Math.floor((innerHeight - 100) / 10) * 10);
+          $('w-lock').classList.toggle('hidden', !lock);
+          for (const k of ['own', 'game']) {
+            $('w-s-' + k).classList.toggle('on2', pop === k);
+            $('w-s-' + k).setAttribute('aria-pressed', String(pop === k));
+          }
+          $('w-about').textContent =
+            pop === 'own'
+              ? 'Loot, XP Tracker, Style and the gear page. You see it change right here.'
+              : 'Backpack, Gear, Combat and the others on the bar. The map, the bank and other large ones take the colors but keep their size.';
+          $('w-demo').classList.toggle('hidden', pop === 'own');
+          const c = popColors(o),
+            d = $('w-demo').firstChild;
+          Object.assign(d.style, {
+            background: c.bg,
+            color: c.ink,
+            borderRadius: o.r + 'px',
+            textShadow: c.glow,
+            boxShadow: '0 6px 0 ' + c.shadow,
+          });
+          d.querySelector('span').style.cssText = '--c:' + c.muted + ';color:var(--c)';
+          for (const i of d.querySelectorAll('i')) i.style.background = c.tile;
+          [...$('w-sw').children].forEach((b, i) => {
+            const on = i ? o.c === SWATCHES[i] : !o.c;
+            b.classList.toggle('sel', on);
+            b.setAttribute('aria-pressed', String(on));
+            b.disabled = lock;
+          });
+          if (shadow.activeElement !== $('w-c')) $('w-c').value = o.c || BASE;
+          $('w-h').max = most;
+          for (const [id, v, text] of [
+            ['a', o.a, o.a + '%'],
+            ['r', o.r, o.r === 16 ? 'Default' : o.r + ' px'],
+            ['h', o.h || usual, o.h ? o.h + ' px' : 'Default'],
+          ]) {
+            if ($('w-' + id).value !== String(v)) $('w-' + id).value = v;
+            $('w-' + id + 'v').textContent = text;
+          }
+          $('w-zv').textContent = o.z + '%';
+          $('w-less').disabled = lock || o.z <= 80;
+          $('w-more').disabled = lock || o.z >= 130;
+          for (const id of ['c', 'a', 'r', 'h', 'both']) $('w-' + id).disabled = lock;
+          $('w-reset').textContent = pop === 'own' ? 'Reset this plugin’s' : 'Reset the game’s';
+          $('w-reset').disabled = lock || !l.win[pop];
         } else if (view === 'keys') {
-            $('k-lock').classList.toggle('hidden', !lock);
-            $('k-reset').disabled = !Object.keys(store.keys).length;
-            list('keys', [all.map(b => [b.key, b.name, keyFor(b), gameKey(b), custom(b)]), listening], () => all.map(b => {
-                const row = make('div', '', 'line'), id = keyFor(b), wait = listening === b.key;
-                const k = make('button', wait ? 'Press a key…' : id ? keyName(id) : 'None', 'key' + (wait ? ' wait' : id ? '' : ' none'), () => { listening = wait ? '' : b.key; paint(); });
-                k.setAttribute('aria-label', b.name + ' key: ' + (wait ? 'press a key' : id ? keyName(id) : 'none') + '. Click to change');
-                const back = make('button', '↺', '', () => setKey(b, gameKey(b), true));
-                back.title = gameKey(b) ? 'Back to the game’s key, ' + keyName(gameKey(b)) : 'Back to no key';
-                back.setAttribute('aria-label', b.name + ': ' + back.title);
-                back.disabled = !custom(b);
-                row.append(make('span', b.name), k, back);
-                return row;
-            }));
+          $('k-lock').classList.toggle('hidden', !lock);
+          $('k-reset').disabled = !Object.keys(store.keys).length;
+          list('keys', [all.map(b => [b.key, b.name, keyFor(b), gameKey(b), custom(b)]), listening], () =>
+            all.map(b => {
+              const row = make('div', '', 'line'),
+                id = keyFor(b),
+                wait = listening === b.key;
+              const k = make(
+                'button',
+                wait ? 'Press a key…' : id ? keyName(id) : 'None',
+                'key' + (wait ? ' wait' : id ? '' : ' none'),
+                () => {
+                  listening = wait ? '' : b.key;
+                  paint();
+                },
+              );
+              k.setAttribute(
+                'aria-label',
+                b.name + ' key: ' + (wait ? 'press a key' : id ? keyName(id) : 'none') + '. Click to change',
+              );
+              const back = make('button', '↺', '', () => setKey(b, gameKey(b), true));
+              back.title = gameKey(b) ? 'Back to the game’s key, ' + keyName(gameKey(b)) : 'Back to no key';
+              back.setAttribute('aria-label', b.name + ': ' + back.title);
+              back.disabled = !custom(b);
+              row.append(make('span', b.name), k, back);
+              return row;
+            }),
+          );
         } else {
-            list('layouts', [names, store.active], () => [...layoutButtons(), make('button', 'New layout', '', () => {
-                if (store.layouts.length >= 20) { say('20 layouts is the most you can have.'); return; }
-                const c = copy(now());
-                c.name = 'Layout ' + (store.layouts.length + 1);
-                store.layouts.push(c);
-                choose(store.layouts.length - 1);
-            })]);
-            $('mine').classList.toggle('hidden', lock);
-            if (shadow.activeElement !== $('name')) $('name').value = l.name;
-            $('name-x').classList.toggle('hidden', !$('name').value);
-            $('del').disabled = store.layouts.length < 2;
+          list('layouts', [names, store.active], () => [
+            ...layoutButtons(),
+            make('button', 'New layout', '', () => {
+              if (store.layouts.length >= 20) {
+                say('20 layouts is the most you can have.');
+                return;
+              }
+              const c = copy(now());
+              c.name = 'Layout ' + (store.layouts.length + 1);
+              store.layouts.push(c);
+              choose(store.layouts.length - 1);
+            }),
+          ]);
+          $('mine').classList.toggle('hidden', lock);
+          if (shadow.activeElement !== $('name')) $('name').value = l.name;
+          $('name-x').classList.toggle('hidden', !$('name').value);
+          $('del').disabled = store.layouts.length < 2;
         }
-    }
+      }
 
-    $('t-show').addEventListener('click', () => { view = 'show'; paint(); });
-    $('t-bar').addEventListener('click', () => { view = 'bar'; paint(); });
-    $('t-lay').addEventListener('click', () => { view = 'lay'; paint(); });
-    $('t-keys').addEventListener('click', () => { view = 'keys'; paint(); });
-    for (const id of ['show', 'bar', 'stat', 'chat', 'lay']) $('t-' + id).addEventListener('click', () => { listening = ''; });
-    $('k-reset').addEventListener('click', () => { const b = copy(store); store.keys = {}; listening = ''; done(b, 'All keys reset.'); });
-    $('t-stat').addEventListener('click', () => { view = 'stat'; paint(); });
-    $('t-pop').addEventListener('click', () => { view = 'pop'; listening = ''; paint(); });
-    for (const k of ['own', 'game']) $('w-s-' + k).addEventListener('click', () => { pop = k; paint(); });
-    const popHeight = () => (pop === 'own' ? 660 : Math.max(300, Math.min(620, innerHeight - 200)));
-    // Back at its default, a setting is left out again.
-    const setPop = (f, v, plain) => change(l => {
-        const w = { ...l.win[pop] };
-        if (v === plain) delete w[f]; else w[f] = v;
-        if (Object.keys(w).length) l.win[pop] = w; else delete l.win[pop];
-    });
-    $('w-c').addEventListener('input', () => setPop('c', $('w-c').value, BASE));
-    $('w-a').addEventListener('input', () => setPop('a', Number($('w-a').value), 0));
-    $('w-r').addEventListener('input', () => setPop('r', Number($('w-r').value), 16));
-    $('w-h').addEventListener('input', () => setPop('h', Number($('w-h').value), Math.round(popHeight() / 10) * 10));
-    for (const [id, d] of [['less', -5], ['more', 5]]) $('w-' + id).addEventListener('click', () => setPop('z', Math.min(130, Math.max(80, popOf(now(), pop).z + d)), 100));
-    $('w-reset').addEventListener('click', () => change(l => { delete l.win[pop]; }, 'Pop-ups reset.'));
-    $('w-both').addEventListener('click', () => change(l => {
-        const to = pop === 'own' ? 'game' : 'own';
-        if (l.win[pop]) l.win[to] = { ...l.win[pop] }; else delete l.win[to];
-    }, pop === 'own' ? 'The game’s pop-ups look the same now.' : 'This plugin’s pop-ups look the same now.'));
-    $('t-chat').addEventListener('click', () => { view = 'chat'; paint(); });
-    shadow.querySelectorAll('[data-c]').forEach(b => b.addEventListener('change', () => changeChat(c => { c[b.dataset.c] = b.checked; })));
-    for (const k of ['msg', 'font']) $('c-s-' + k).addEventListener('click', () => { page = k; otherFont = false; paint(); });
-    $('f-f').append(...[...FONTS, ['?', 'Another font…']].map(([v, n]) => {
-        const o = new Option(n, v);
-        if (v && v !== '?') o.style.fontFamily = '"' + v + '"';
-        return o;
-    }));
-    $('f-f').addEventListener('change', () => {
+      $('t-show').addEventListener('click', () => {
+        view = 'show';
+        paint();
+      });
+      $('t-bar').addEventListener('click', () => {
+        view = 'bar';
+        paint();
+      });
+      $('t-lay').addEventListener('click', () => {
+        view = 'lay';
+        paint();
+      });
+      $('t-keys').addEventListener('click', () => {
+        view = 'keys';
+        paint();
+      });
+      for (const id of ['show', 'bar', 'stat', 'chat', 'lay'])
+        $('t-' + id).addEventListener('click', () => {
+          listening = '';
+        });
+      $('k-reset').addEventListener('click', () => {
+        const b = copy(store);
+        store.keys = {};
+        listening = '';
+        done(b, 'All keys reset.');
+      });
+      $('t-stat').addEventListener('click', () => {
+        view = 'stat';
+        paint();
+      });
+      $('t-pop').addEventListener('click', () => {
+        view = 'pop';
+        listening = '';
+        paint();
+      });
+      for (const k of ['own', 'game'])
+        $('w-s-' + k).addEventListener('click', () => {
+          pop = k;
+          paint();
+        });
+      const popHeight = () => (pop === 'own' ? 660 : Math.max(300, Math.min(620, innerHeight - 200)));
+      // Changes a window setting; defaults are not stored.
+      const setPop = (f, v, plain) =>
+        change(l => {
+          const w = { ...l.win[pop] };
+          if (v === plain) delete w[f];
+          else w[f] = v;
+          if (Object.keys(w).length) l.win[pop] = w;
+          else delete l.win[pop];
+        });
+      $('w-c').addEventListener('input', () => setPop('c', $('w-c').value, BASE));
+      $('w-a').addEventListener('input', () => setPop('a', Number($('w-a').value), 0));
+      $('w-r').addEventListener('input', () => setPop('r', Number($('w-r').value), 16));
+      $('w-h').addEventListener('input', () => setPop('h', Number($('w-h').value), Math.round(popHeight() / 10) * 10));
+      for (const [id, d] of [
+        ['less', -5],
+        ['more', 5],
+      ])
+        $('w-' + id).addEventListener('click', () =>
+          setPop('z', Math.min(130, Math.max(80, popOf(now(), pop).z + d)), 100),
+        );
+      $('w-reset').addEventListener('click', () =>
+        change(l => {
+          delete l.win[pop];
+        }, 'Pop-ups reset.'),
+      );
+      $('w-both').addEventListener('click', () =>
+        change(
+          l => {
+            const to = pop === 'own' ? 'game' : 'own';
+            if (l.win[pop]) l.win[to] = { ...l.win[pop] };
+            else delete l.win[to];
+          },
+          pop === 'own' ? 'The game’s pop-ups look the same now.' : 'This plugin’s pop-ups look the same now.',
+        ),
+      );
+      $('t-chat').addEventListener('click', () => {
+        view = 'chat';
+        paint();
+      });
+      shadow.querySelectorAll('[data-c]').forEach(b =>
+        b.addEventListener('change', () =>
+          changeChat(c => {
+            c[b.dataset.c] = b.checked;
+          }),
+        ),
+      );
+      for (const k of ['msg', 'font'])
+        $('c-s-' + k).addEventListener('click', () => {
+          page = k;
+          otherFont = false;
+          paint();
+        });
+      $('f-f').append(
+        ...[...FONTS, ['?', 'Another font…']].map(([v, n]) => {
+          const o = new Option(n, v);
+          if (v && v !== '?') o.style.fontFamily = '"' + v + '"';
+          return o;
+        }),
+      );
+      $('f-f').addEventListener('change', () => {
         const v = $('f-f').value;
         otherFont = v === '?';
-        if (otherFont) { paint(); $('f-in').focus(); } else change(l => { l.font.f = v; });
-    });
-    $('f-in').addEventListener('input', () => { otherFont = true; change(l => { l.font.f = fontName($('f-in').value); }); });
-    $('f-x').addEventListener('click', () => { otherFont = true; $('f-in').value = ''; change(l => { l.font.f = ''; }); $('f-in').focus(); });
-    $('f-w').addEventListener('change', () => change(l => { l.font.w = Number($('f-w').value); }));
-    $('f-s').addEventListener('input', () => change(l => { const n = Number($('f-s').value); l.font.s = n === 15 ? 0 : n; }));
-    $('f-o').addEventListener('change', () => change(l => { l.font.o = $('f-o').checked; }));
-    $('f-reset').addEventListener('click', () => { otherFont = false; change(l => { l.font = plainFont(); }, 'Fonts and colors reset.'); });
-    for (const k in INKS) {
-        const row = make('div', '', 'line'), pick = make('input'), name = make('span', INKS[k][0]);
+        if (otherFont) {
+          paint();
+          $('f-in').focus();
+        } else
+          change(l => {
+            l.font.f = v;
+          });
+      });
+      $('f-in').addEventListener('input', () => {
+        otherFont = true;
+        change(l => {
+          l.font.f = fontName($('f-in').value);
+        });
+      });
+      $('f-x').addEventListener('click', () => {
+        otherFont = true;
+        $('f-in').value = '';
+        change(l => {
+          l.font.f = '';
+        });
+        $('f-in').focus();
+      });
+      $('f-w').addEventListener('change', () =>
+        change(l => {
+          l.font.w = Number($('f-w').value);
+        }),
+      );
+      $('f-s').addEventListener('input', () =>
+        change(l => {
+          const n = Number($('f-s').value);
+          l.font.s = n === 15 ? 0 : n;
+        }),
+      );
+      $('f-o').addEventListener('change', () =>
+        change(l => {
+          l.font.o = $('f-o').checked;
+        }),
+      );
+      $('f-reset').addEventListener('click', () => {
+        otherFont = false;
+        change(l => {
+          l.font = plainFont();
+        }, 'Fonts and colors reset.');
+      });
+      for (const k in INKS) {
+        const row = make('div', '', 'line'),
+          pick = make('input'),
+          name = make('span', INKS[k][0]);
         pick.type = 'color';
         pick.setAttribute('aria-label', INKS[k][0] + ' color');
-        pick.addEventListener('input', () => change(l => { if (pick.value === INKS[k][1]) delete l.font.c[k]; else l.font.c[k] = pick.value; }));
-        const back = make('button', '↺', '', () => change(l => { delete l.font.c[k]; }, INKS[k][0] + ' color reset.'));
+        pick.addEventListener('input', () =>
+          change(l => {
+            if (pick.value === INKS[k][1]) delete l.font.c[k];
+            else l.font.c[k] = pick.value;
+          }),
+        );
+        const back = make('button', '↺', '', () =>
+          change(l => {
+            delete l.font.c[k];
+          }, INKS[k][0] + ' color reset.'),
+        );
         back.title = 'Back to the game’s color';
         back.setAttribute('aria-label', INKS[k][0] + ': ' + back.title);
         inkRows[k] = [name, pick, back];
         row.append(name, pick, back);
         $('f-inks').append(row);
-    }
-    const GAPS = [1, 2, 5, 10, 15, 30, 60];
-    $('g-less').addEventListener('click', () => changeChat(c => { c.gap = [...GAPS].reverse().find(g => g < c.gap) || 1; }));
-    $('g-more').addEventListener('click', () => changeChat(c => { c.gap = GAPS.find(g => g > c.gap) || 60; }));
-    $('c-peek').addEventListener('change', () => { peek = $('c-peek').checked; apply(); });
-    $('m-in').addEventListener('input', () => $('m-x').classList.toggle('hidden', !$('m-in').value));
-    $('m-x').addEventListener('click', () => { $('m-in').value = ''; $('m-x').classList.add('hidden'); $('m-in').focus(); });
-    $('m-form').addEventListener('submit', e => {
+      }
+      const GAPS = [1, 2, 5, 10, 15, 30, 60];
+      $('g-less').addEventListener('click', () =>
+        changeChat(c => {
+          c.gap = [...GAPS].reverse().find(g => g < c.gap) || 1;
+        }),
+      );
+      $('g-more').addEventListener('click', () =>
+        changeChat(c => {
+          c.gap = GAPS.find(g => g > c.gap) || 60;
+        }),
+      );
+      $('c-peek').addEventListener('change', () => {
+        peek = $('c-peek').checked;
+        apply();
+      });
+      $('m-in').addEventListener('input', () => $('m-x').classList.toggle('hidden', !$('m-in').value));
+      $('m-x').addEventListener('click', () => {
+        $('m-in').value = '';
+        $('m-x').classList.add('hidden');
+        $('m-in').focus();
+      });
+      $('m-form').addEventListener('submit', e => {
         e.preventDefault();
         const w = $('m-in').value.trim().toLowerCase();
         $('m-in').value = '';
         $('m-x').classList.add('hidden');
-        if (w) changeChat(c => { if (!c.marks.includes(w)) c.marks.push(w); });
-    });
-    $('w-in').addEventListener('input', () => $('w-x').classList.toggle('hidden', !$('w-in').value));
-    $('w-x').addEventListener('click', () => { $('w-in').value = ''; $('w-x').classList.add('hidden'); $('w-in').focus(); });
-    $('w-form').addEventListener('submit', e => {
+        if (w)
+          changeChat(c => {
+            if (!c.marks.includes(w)) c.marks.push(w);
+          });
+      });
+      $('w-in').addEventListener('input', () => $('w-x').classList.toggle('hidden', !$('w-in').value));
+      $('w-x').addEventListener('click', () => {
+        $('w-in').value = '';
+        $('w-x').classList.add('hidden');
+        $('w-in').focus();
+      });
+      $('w-form').addEventListener('submit', e => {
         e.preventDefault();
         const w = $('w-in').value.trim().toLowerCase();
         $('w-in').value = '';
         $('w-x').classList.add('hidden');
-        if (w) changeChat(c => { if (!c.words.includes(w)) c.words.push(w); });
-    });
-    $('c-clear').addEventListener('click', () => {
+        if (w)
+          changeChat(c => {
+            if (!c.words.includes(w)) c.words.push(w);
+          });
+      });
+      $('c-clear').addEventListener('click', () => {
         const old = { drops: log.drops, you: log.you };
         Object.assign(log, { drops: [], you: [] });
         unread = 0;
@@ -8230,112 +10563,165 @@ input[type=color] { background: #262c37; padding: 2px; }
         paint();
         undoing = { log: old };
         say('Both tabs cleared.', true);
-    });
-    $('turn').addEventListener('click', () => change(turn));
-    $('size').addEventListener('input', () => change(l => { const n = Number($('size').value); l.size = n === 58 ? 0 : n; }));
-    $('names').addEventListener('change', () => change(l => { l.names = $('names').checked; }));
-    $('name').addEventListener('input', () => change(l => { l.name = $('name').value.trim() || 'Layout'; }));
-    $('name-x').addEventListener('click', () => { $('name').value = ''; $('name-x').classList.add('hidden'); $('name').focus(); });
-    $('reset').addEventListener('click', () => change(() => { store.layouts[store.active] = blank(now().name); }, 'Layout reset.'));
-    $('del').addEventListener('click', () => change(() => {
-        store.layouts.splice(store.active, 1);
-        store.active = Math.max(0, store.active - 1);
-    }, 'Layout deleted.'));
-    $('undo').addEventListener('click', () => {
+      });
+      $('turn').addEventListener('click', () => change(turn));
+      $('size').addEventListener('input', () =>
+        change(l => {
+          const n = Number($('size').value);
+          l.size = n === 58 ? 0 : n;
+        }),
+      );
+      $('names').addEventListener('change', () =>
+        change(l => {
+          l.names = $('names').checked;
+        }),
+      );
+      $('name').addEventListener('input', () =>
+        change(l => {
+          l.name = $('name').value.trim() || 'Layout';
+        }),
+      );
+      $('name-x').addEventListener('click', () => {
+        $('name').value = '';
+        $('name-x').classList.add('hidden');
+        $('name').focus();
+      });
+      $('reset').addEventListener('click', () =>
+        change(() => {
+          store.layouts[store.active] = blank(now().name);
+        }, 'Layout reset.'),
+      );
+      $('del').addEventListener('click', () =>
+        change(() => {
+          store.layouts.splice(store.active, 1);
+          store.active = Math.max(0, store.active - 1);
+        }, 'Layout deleted.'),
+      );
+      $('undo').addEventListener('click', () => {
         if (!undoing) return;
         if (undoing.log) {
-            // Lines that came in since then stay, after the old ones.
-            for (const k of ['drops', 'you']) log[k] = [...undoing.log[k], ...log[k]].slice(-LOG_MAX);
-            saveLog();
+          for (const k of ['drops', 'you']) log[k] = [...undoing.log[k], ...log[k]].slice(-LOG_MAX);
+          saveLog();
         } else store = cleanAll(takeBack(undoing.before, undoing.after, store));
         undoing = null;
         $('bar-msg').classList.add('hidden');
         done();
-    });
-    $('out').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: HOST_ID, format: 1, data: store }, null, 1)], { type: 'application/json' }));
-        a.download = 'idlevale-layouts.json';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    });
-    $('in').addEventListener('click', () => $('file').click());
-    $('file').addEventListener('change', () => {
-        const f = $('file').files[0];
-        $('file').value = '';
-        if (!f) return;
-        f.text().then(t => {
-            const raw = JSON.parse(t);
-            if (!raw || raw.app !== HOST_ID || !raw.data) throw new Error();
-            const before = copy(store);
-            store = cleanAll(raw.data);
-            done(before, 'Layouts loaded.');
-        }).catch(() => say('That file isn’t a layout backup from this plugin.'));
-    });
+      });
+      $('backups').addEventListener('click', () => backups.open());
 
-    // ---------------------------------------------------------------- hotkeys
-    // The game writes its own key on each button's hint: "Skills (S)". Buttons
-    // you haven't changed are left to the game. For the rest, the key press is
-    // caught here first, so the game never sees the new key or the old one.
-    let listening = '';
-    const gameKey = b => { const m = (b.b.title || '').match(/\((shift\s*\+\s*)?([^\s()]|F\d{1,2})\)\s*$/i); return m ? (m[1] ? 'shift+' : '') + (m[2].length === 1 ? m[2].toLowerCase() : m[2].toUpperCase()) : ''; };
-    const custom = b => Object.hasOwn(store.keys, b.key);
-    const keyFor = b => (custom(b) ? store.keys[b.key] : gameKey(b));
-    const keyName = id => id.replace('shift+', 'Shift + ').replace(/(^| )([a-z])$/, (m, a, c) => a + c.toUpperCase());
-    function keyId(e) {
+      // ------------------------------------------------------------
+      // Hotkeys
+      // ------------------------------------------------------------
+      let listening = '';
+      const gameKey = b => {
+        const m = (b.b.title || '').match(/\((shift\s*\+\s*)?([^\s()]|F\d{1,2})\)\s*$/i);
+        return m ? (m[1] ? 'shift+' : '') + (m[2].length === 1 ? m[2].toLowerCase() : m[2].toUpperCase()) : '';
+      };
+      const custom = b => Object.hasOwn(store.keys, b.key);
+      const keyFor = b => (custom(b) ? store.keys[b.key] : gameKey(b));
+      const keyName = id => id.replace('shift+', 'Shift + ').replace(/(^| )([a-z])$/, (m, a, c) => a + c.toUpperCase());
+
+      function keyId(e) {
         const k = /^Digit\d$/.test(e.code) ? e.code.slice(5) : e.key.length === 1 ? e.key.toLowerCase() : e.key;
         return (e.shiftKey ? 'shift+' : '') + k;
-    }
-    function setKey(b, id, back) {
-        const before = copy(store), lost = id ? buttons().filter(o => o.key !== b.key && keyFor(o) === id) : [];
+      }
+
+      function setKey(b, id, back) {
+        const before = copy(store),
+          lost = id ? buttons().filter(o => o.key !== b.key && keyFor(o) === id) : [];
         for (const o of lost) store.keys[o.key] = '';
-        if (id === gameKey(b)) delete store.keys[b.key]; else store.keys[b.key] = id;
+        if (id === gameKey(b)) delete store.keys[b.key];
+        else store.keys[b.key] = id;
         listening = '';
-        if (lost.length) done(before, keyName(id) + ' was on ' + lost.map(o => o.name).join(' and ') + ', which now has no key.');
+        if (lost.length)
+          done(before, keyName(id) + ' was on ' + lost.map(o => o.name).join(' and ') + ', which now has no key.');
         else if (back) done(before, b.name + ' key reset.');
         else done();
-    }
-    const swallowed = new Set();
-    function catchKey(e) {
-        const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); swallowed.add(e.code); };
+      }
+
+      const swallowed = new Set();
+
+      function catchKey(e) {
+        const stop = () => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          swallowed.add(e.code);
+        };
         if (listening) {
-            const at = e.composedPath()[0];
-            if (at && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName || '') || at.isContentEditable)) { listening = ''; paint(); return; }
-            if (/^(Shift|Control|Alt|Meta|AltGraph|CapsLock)$/.test(e.key)) return;
-            stop();
-            const b = buttons().find(o => o.key === listening);
-            if (!b || e.key === 'Escape') { listening = ''; paint(); return; }
-            if (e.key === 'Backspace' || e.key === 'Delete') { setKey(b, ''); return; }
-            const id = keyId(e);
-            if (e.ctrlKey || e.altKey || e.metaKey || !KEY_OK.test(id)) { say('That key is needed elsewhere. Pick a letter, number, symbol or F-key.'); return; }
-            setKey(b, id);
+          const at = e.composedPath()[0];
+          if (at && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName || '') || at.isContentEditable)) {
+            listening = '';
+            paint();
             return;
+          }
+          if (/^(Shift|Control|Alt|Meta|AltGraph|CapsLock)$/.test(e.key)) return;
+          stop();
+          const b = buttons().find(o => o.key === listening);
+          if (!b || e.key === 'Escape') {
+            listening = '';
+            paint();
+            return;
+          }
+          if (e.key === 'Backspace' || e.key === 'Delete') {
+            setKey(b, '');
+            return;
+          }
+          const id = keyId(e);
+          if (e.ctrlKey || e.altKey || e.metaKey || !KEY_OK.test(id)) {
+            say('That key is needed elsewhere. Pick a letter, number, symbol or F-key.');
+            return;
+          }
+          setKey(b, id);
+          return;
         }
         if (locked() || editing || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || !e.key) return;
         const t = e.composedPath()[0];
         if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable)) return;
         if (document.body.matches('.titling, .peeking')) return;
-        const id = keyId(e), all = buttons(), hit = all.find(b => custom(b) && store.keys[b.key] === id);
+        const id = keyId(e),
+          all = buttons(),
+          hit = all.find(b => custom(b) && store.keys[b.key] === id);
         if (hit) {
-            stop();
-            if (e.repeat) return;
-            if (hit.b.isConnected) hit.b.click(); else if (hit.key === 'Style') setOpen(!open);
-        } else if (all.some(b => custom(b) && gameKey(b) && [id, id.replace('shift+', '')].includes(gameKey(b)))) stop();     // the old key is off now
-    }
-    onWindow('keydown', catchKey, true);
-    for (const t of ['keypress', 'keyup']) onWindow(t, e => {
-        if (!swallowed.has(e.code)) return;
-        e.stopImmediatePropagation();
-        if (t === 'keyup') swallowed.delete(e.code);
-    }, true);
-    onWindow('blur', () => swallowed.clear());
+          stop();
+          if (e.repeat) return;
+          if (hit.b.isConnected) hit.b.click();
+          else if (hit.key === 'Style') setOpen(!open);
+        } else if (all.some(b => custom(b) && gameKey(b) && [id, id.replace('shift+', '')].includes(gameKey(b))))
+          stop();
+      }
 
-    // ------------------------------------------------------------ move things
-    let before = null, steps = [], boxes = {}, selected = 'bar', drag = null, hold = null;
+      onWindow('keydown', catchKey, true);
+      for (const t of ['keypress', 'keyup'])
+        onWindow(
+          t,
+          e => {
+            if (!swallowed.has(e.code)) return;
+            e.stopImmediatePropagation();
+            if (t === 'keyup') swallowed.delete(e.code);
+          },
+          true,
+        );
+      onWindow('blur', () => swallowed.clear());
 
-    function startEdit() {
-        if (locked()) { say('Original game can’t be changed. Pick another layout first.'); return; }
-        if (matchMedia(PHONE).matches) { say('Move & Edit Things needs a wider window.'); return; }
+      // ------------------------------------------------------------
+      // Moving parts
+      // ------------------------------------------------------------
+      let before = null,
+        steps = [],
+        boxes = {},
+        selected = 'bar',
+        drag = null,
+        hold = null;
+
+      function startEdit() {
+        if (locked()) {
+          say('Original game can’t be changed. Pick another layout first.');
+          return;
+        }
+        if (matchMedia(PHONE).matches) {
+          say('Move & Edit Things needs a wider window.');
+          return;
+        }
         settleChunk();
         before = copy(store);
         steps = [];
@@ -8348,8 +10734,9 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('edit-layer').prepend(...Object.values(boxes));
         frame();
         boxes[selected].focus();
-    }
-    function stopEdit(keep) {
+      }
+
+      function stopEdit(keep) {
         if (!keep) store = before;
         editing = false;
         drag = null;
@@ -8358,57 +10745,104 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('edit-layer').classList.add('hidden');
         done();
         syncButtons();
-    }
-    const step = () => { steps.push(copy(store)); if (steps.length > 50) steps.shift(); };
-    function redo() { apply(); frame(); }
+      }
 
-    const SWATCHES = [BASE, '#000000', '#3a2a1c', '#1f3524', '#1b2f4a', '#3b2145', '#4a1f26', '#e9dfc7'];
-    const SWATCH_NAMES = ['Game default', 'Black', 'Brown', 'Green', 'Blue', 'Purple', 'Red', 'Parchment'];
-    let sliding = false;
-    function look(fn, live) {
-        if (!sliding) step();                     // one undo step for a whole slide
+      const step = () => {
+        steps.push(copy(store));
+        if (steps.length > 50) steps.shift();
+      };
+      function redo() {
+        apply();
+        frame();
+      }
+
+      const SWATCHES = [BASE, '#000000', '#3a2a1c', '#1f3524', '#1b2f4a', '#3b2145', '#4a1f26', '#e9dfc7'];
+      const SWATCH_NAMES = ['Game default', 'Black', 'Brown', 'Green', 'Blue', 'Purple', 'Red', 'Parchment'];
+      let sliding = false;
+
+      function look(fn, live) {
+        if (!sliding) step(); // One undo step per drag
         sliding = !!live;
-        const l = now(), o = l.look[selected] || { c: '', a: null };
+        const l = now(),
+          o = l.look[selected] || { c: '', a: null };
         fn(o);
-        if (o.c || o.a !== null) l.look[selected] = o; else delete l.look[selected];
+        if (o.c || o.a !== null) l.look[selected] = o;
+        else delete l.look[selected];
         redo();
-    }
-    $('l-sw').append(...SWATCHES.map((c, i) => {
-        const b = make('button', '', '', () => look(o => { o.c = i ? c : ''; }));
-        b.style.background = c;
-        b.title = SWATCH_NAMES[i];
-        b.setAttribute('aria-label', SWATCH_NAMES[i]);
-        return b;
-    }));
-    $('w-sw').append(...SWATCHES.map((c, i) => {
-        const b = make('button', '', '', () => setPop('c', c, BASE));
-        b.style.background = c;
-        b.title = SWATCH_NAMES[i];
-        b.setAttribute('aria-label', SWATCH_NAMES[i]);
-        return b;
-    }));
-    $('l-c').addEventListener('input', () => look(o => { o.c = $('l-c').value; }, true));
-    $('l-a').addEventListener('input', () => look(o => { const n = Number($('l-a').value); o.a = n === fadeOf(selected) ? null : n; }, true));
-    for (const id of ['l-c', 'l-a']) $(id).addEventListener('change', () => { sliding = false; });
-    $('l-thru').addEventListener('change', () => { if (!Object.hasOwn(THRU, selected)) return; step(); toggle(now().thru, selected); redo(); });
-    $('l-reset').addEventListener('click', () => look(o => { o.c = ''; o.a = null; }));
-    $('l-all').addEventListener('click', () => {
+      }
+
+      $('l-sw').append(
+        ...SWATCHES.map((c, i) => {
+          const b = make('button', '', '', () =>
+            look(o => {
+              o.c = i ? c : '';
+            }),
+          );
+          b.style.background = c;
+          b.title = SWATCH_NAMES[i];
+          b.setAttribute('aria-label', SWATCH_NAMES[i]);
+          return b;
+        }),
+      );
+      $('w-sw').append(
+        ...SWATCHES.map((c, i) => {
+          const b = make('button', '', '', () => setPop('c', c, BASE));
+          b.style.background = c;
+          b.title = SWATCH_NAMES[i];
+          b.setAttribute('aria-label', SWATCH_NAMES[i]);
+          return b;
+        }),
+      );
+      $('l-c').addEventListener('input', () =>
+        look(o => {
+          o.c = $('l-c').value;
+        }, true),
+      );
+      $('l-a').addEventListener('input', () =>
+        look(o => {
+          const n = Number($('l-a').value);
+          o.a = n === fadeOf(selected) ? null : n;
+        }, true),
+      );
+      for (const id of ['l-c', 'l-a'])
+        $(id).addEventListener('change', () => {
+          sliding = false;
+        });
+      $('l-thru').addEventListener('change', () => {
+        if (!Object.hasOwn(THRU, selected)) return;
         step();
-        const l = now(), o = l.look[selected], fade = o && (o.a === null ? fadeOf(selected) : o.a);
+        toggle(now().thru, selected);
+        redo();
+      });
+      $('l-reset').addEventListener('click', () =>
+        look(o => {
+          o.c = '';
+          o.a = null;
+        }),
+      );
+      $('l-all').addEventListener('click', () => {
+        step();
+        const l = now(),
+          o = l.look[selected],
+          fade = o && (o.a === null ? fadeOf(selected) : o.a);
         for (const k in PARTS) {
-            const a = fade === fadeOf(k) ? null : fade;
-            if (o && (o.c || a !== null)) l.look[k] = { c: o.c, a }; else delete l.look[k];
+          const a = fade === fadeOf(k) ? null : fade;
+          if (o && (o.c || a !== null)) l.look[k] = { c: o.c, a };
+          else delete l.look[k];
         }
         redo();
-    });
-    function drawLook(l) {
-        const o = l.look[selected] || { c: '', a: null }, fade = o.a === null ? fadeOf(selected) : o.a, map = selected === 'map';
+      });
+
+      function drawLook(l) {
+        const o = l.look[selected] || { c: '', a: null },
+          fade = o.a === null ? fadeOf(selected) : o.a,
+          map = selected === 'map';
         $('l-t').textContent = PARTS[selected].name + (map ? ': frame & transparency' : ': color & transparency');
         $('l-ct').textContent = map ? 'Any frame color' : 'Any color';
         [...$('l-sw').children].forEach((b, i) => {
-            const on = i ? o.c === SWATCHES[i] : !o.c;
-            b.classList.toggle('sel', on);
-            b.setAttribute('aria-pressed', String(on));
+          const on = i ? o.c === SWATCHES[i] : !o.c;
+          b.classList.toggle('sel', on);
+          b.setAttribute('aria-pressed', String(on));
         });
         if (shadow.activeElement !== $('l-c')) $('l-c').value = o.c || BASE;
         $('l-a').max = map ? 90 : 100;
@@ -8419,11 +10853,14 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('l-thru').disabled = !can;
         $('l-thru').checked = can && l.thru.includes(selected);
         $('l-thru-t').style.opacity = can ? '' : '.5';
-        $('l-thru-h').textContent = can ? THRU[selected][2] : selected === 'map' ? 'Not available for the minimap, so it always works. Clicks only pass when it’s hidden.' :
-            'Not available for the bottom bar, so its buttons always work.';
-    }
+        $('l-thru-h').textContent = can
+          ? THRU[selected][2]
+          : selected === 'map'
+            ? 'Not available for the minimap, so it always works. Clicks only pass when it’s hidden.'
+            : 'Not available for the bottom bar, so its buttons always work.';
+      }
 
-    function frame() {
+      function frame() {
         if (!editing) return;
         const l = now();
         drawLook(l);
@@ -8431,238 +10868,346 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('e-turn').textContent = l.vertical ? 'Turn bar horizontal' : 'Turn bar vertical';
         $('e-undo').disabled = !steps.length;
         for (const k in boxes) {
-            const e = el(k), r = e && e.getBoundingClientRect(), b = boxes[k];
-            b.classList.toggle('hidden', !r || !r.width);
-            if (!r || !r.width) continue;
-            Object.assign(b.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-            b.classList.toggle('sel', k === selected);
-            b.classList.toggle('tall', r.width < 140);
-            b.classList.toggle('near', r.left < innerWidth / 2);
-            b.querySelector('.flip').textContent = l.hide.includes(k) ? 'Show' : 'Hide';
-            b.querySelector('.place').classList.toggle('hidden', !moved(l, k));
-            const back = b.querySelector('.back');
-            if (back) back.classList.toggle('hidden', !l.chat);
-            const s = b.querySelector('.size');
-            if (s) { const up = !l.pos.chat || l.pos.chat.v !== 't'; s.style.top = up ? '-3px' : 'auto'; s.style.bottom = up ? 'auto' : '-3px'; }
+          const e = el(k),
+            r = e && e.getBoundingClientRect(),
+            b = boxes[k];
+          b.classList.toggle('hidden', !r || !r.width);
+          if (!r || !r.width) continue;
+          Object.assign(b.style, {
+            left: r.left + 'px',
+            top: r.top + 'px',
+            width: r.width + 'px',
+            height: r.height + 'px',
+          });
+          b.classList.toggle('sel', k === selected);
+          b.classList.toggle('tall', r.width < 140);
+          b.classList.toggle('near', r.left < innerWidth / 2);
+          b.querySelector('.flip').textContent = l.hide.includes(k) ? 'Show' : 'Hide';
+          b.querySelector('.place').classList.toggle('hidden', !moved(l, k));
+          const back = b.querySelector('.back');
+          if (back) back.classList.toggle('hidden', !l.chat);
+          const s = b.querySelector('.size');
+          if (s) {
+            const up = !l.pos.chat || l.pos.chat.v !== 't';
+            s.style.top = up ? '-3px' : 'auto';
+            s.style.bottom = up ? 'auto' : '-3px';
+          }
         }
         dodge();
-    }
+      }
 
-    function moveTo(k, x, y) {
-        const l = now(), r = el(k).getBoundingClientRect();
+      function moveTo(k, x, y) {
+        const l = now(),
+          r = el(k).getBoundingClientRect();
         if (PARTS[k].hud) pinRow(l);
         l.pos[k] = anchor(x, y, r.width, r.height);
         redo();
-    }
+      }
 
-    function makeBox(k) {
+      function makeBox(k) {
         const b = make('div', '', 'box');
         b.tabIndex = 0;
         b.setAttribute('role', 'group');
         b.setAttribute('aria-label', PARTS[k].name + '. Drag or use the arrow keys to move it');
         const tag = make('div', '', 'tag');
-        const flip = make('button', '', 'flip', () => { step(); toggle(now().hide, k); redo(); });
+        const flip = make('button', '', 'flip', () => {
+          step();
+          toggle(now().hide, k);
+          redo();
+        });
         tag.append(make('b', PARTS[k].name), flip);
-        const spotBack = make('button', 'Reset position', 'place', () => { step(); resetPlace(now(), k); redo(); b.focus(); });
+        const spotBack = make('button', 'Reset position', 'place', () => {
+          step();
+          resetPlace(now(), k);
+          redo();
+          b.focus();
+        });
         spotBack.title = 'Back to where the game puts it';
         tag.append(spotBack);
         if (k === 'chat') {
-            const back = make('button', 'Reset size', 'back', () => { step(); now().chat = null; redo(); b.focus(); });
-            back.title = 'Back to the game’s own chat size';
-            tag.append(back);
+          const back = make('button', 'Reset size', 'back', () => {
+            step();
+            now().chat = null;
+            redo();
+            b.focus();
+          });
+          back.title = 'Back to the game’s own chat size';
+          tag.append(back);
         }
         b.append(tag);
         const grab = (target, begin, move) => {
-            target.addEventListener('pointerdown', e => {
-                if (e.button || (e.target !== target && e.target.closest('button'))) return;
-                e.stopPropagation();
-                e.preventDefault();
-                b.focus();
-                selected = k;
-                target.setPointerCapture(e.pointerId);
-                const r = el(k).getBoundingClientRect();
-                drag = Object.assign({ target, x: e.clientX, y: e.clientY, r, moved: false, old: copy(store) }, begin());
-                frame();
-            });
-            target.addEventListener('pointermove', e => {
-                if (!drag || drag.target !== target) return;
-                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-                if (!drag.moved && Math.hypot(dx, dy) < 3) return;
-                if (!drag.moved) { drag.moved = true; steps.push(drag.old); }
-                move(dx, dy);
-            });
-            for (const end of ['pointerup', 'pointercancel']) target.addEventListener(end, () => { if (drag) { drag = null; frame(); } });
-        };
-        grab(b, () => ({}), (dx, dy) => moveTo(k, drag.r.left + dx, drag.r.top + dy));
-        if (k === 'chat') {
-            const s = make('button', '⤢', 'size');
-            s.setAttribute('aria-label', 'Drag to resize chat');
-            b.append(s);
-            grab(s, () => {
-                const log = document.querySelector(tab ? '#chat .ivu-log' : '#chat .chat-b'), p = now().pos.chat;
-                // Hold the corner opposite the handle still while it grows.
-                if (p) now().pos.chat = Object.assign(exact('chat'), { h: 'l', x: Math.round(el('chat').getBoundingClientRect().left) });
-                return { h: log ? log.getBoundingClientRect().height : 250, up: !p || p.v !== 't' };
-            }, (dx, dy) => {
-                now().chat = { w: num(drag.r.width + dx, 300, 1200, 400), h: num(drag.h + (drag.up ? -dy : dy), 60, Math.max(100, innerHeight - 110), 250) };
-                redo();
-            });
-        }
-        b.addEventListener('focus', () => { selected = k; frame(); });
-        b.addEventListener('keydown', e => {
-            const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
-            if (!d || e.target !== b) return;
+          target.addEventListener('pointerdown', e => {
+            if (e.button || (e.target !== target && e.target.closest('button'))) return;
+            e.stopPropagation();
             e.preventDefault();
-            step();
+            b.focus();
+            selected = k;
+            target.setPointerCapture(e.pointerId);
             const r = el(k).getBoundingClientRect();
-            moveTo(k, r.left + d[0], r.top + d[1]);
+            drag = Object.assign({ target, x: e.clientX, y: e.clientY, r, moved: false, old: copy(store) }, begin());
+            frame();
+          });
+          target.addEventListener('pointermove', e => {
+            if (!drag || drag.target !== target) return;
+            const dx = e.clientX - drag.x,
+              dy = e.clientY - drag.y;
+            if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+            if (!drag.moved) {
+              drag.moved = true;
+              steps.push(drag.old);
+            }
+            move(dx, dy);
+          });
+          for (const end of ['pointerup', 'pointercancel'])
+            target.addEventListener(end, () => {
+              if (drag) {
+                drag = null;
+                frame();
+              }
+            });
+        };
+        grab(
+          b,
+          () => ({}),
+          (dx, dy) => moveTo(k, drag.r.left + dx, drag.r.top + dy),
+        );
+        if (k === 'chat') {
+          const s = make('button', '⤢', 'size');
+          s.setAttribute('aria-label', 'Drag to resize chat');
+          b.append(s);
+          grab(
+            s,
+            () => {
+              const log = document.querySelector(tab ? '#chat .ivu-log' : '#chat .chat-b'),
+                p = now().pos.chat;
+              if (p)
+                now().pos.chat = Object.assign(exact('chat'), {
+                  h: 'l',
+                  x: Math.round(el('chat').getBoundingClientRect().left),
+                });
+              return { h: log ? log.getBoundingClientRect().height : 250, up: !p || p.v !== 't' };
+            },
+            (dx, dy) => {
+              now().chat = {
+                w: num(drag.r.width + dx, 300, 1200, 400),
+                h: num(drag.h + (drag.up ? -dy : dy), 60, Math.max(100, innerHeight - 110), 250),
+              };
+              redo();
+            },
+          );
+        }
+        b.addEventListener('focus', () => {
+          selected = k;
+          frame();
+        });
+        b.addEventListener('keydown', e => {
+          const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+          if (!d || e.target !== b) return;
+          e.preventDefault();
+          step();
+          const r = el(k).getBoundingClientRect();
+          moveTo(k, r.left + d[0], r.top + d[1]);
         });
         return b;
-    }
+      }
 
-    // The box itself can be dragged out of the way too.
-    $('tools').addEventListener('pointerdown', e => {
-        // Only from its title and text: the controls need the mouse for themselves.
+      $('tools').addEventListener('pointerdown', e => {
         if (e.button || e.target.closest('button, input, label, .look')) return;
         const b = $('tools').getBoundingClientRect();
         hold = { x: e.clientX - b.left - b.width / 2, y: e.clientY - b.top - b.height / 2 };
         $('tools').setPointerCapture(e.pointerId);
-    });
-    $('tools').addEventListener('pointermove', e => {
+      });
+      $('tools').addEventListener('pointermove', e => {
         if (!hold) return;
-        const b = $('tools').getBoundingClientRect(), fit = (n, size, max) => Math.max(size / 2, Math.min(max - size / 2, n)) + 'px';
+        const b = $('tools').getBoundingClientRect(),
+          fit = (n, size, max) => Math.max(size / 2, Math.min(max - size / 2, n)) + 'px';
         $('tools').style.left = fit(e.clientX - hold.x, b.width, innerWidth);
         $('tools').style.top = fit(e.clientY - hold.y, b.height, innerHeight);
-    });
-    for (const end of ['pointerup', 'pointercancel']) $('tools').addEventListener(end, () => { hold = null; });
+      });
+      for (const end of ['pointerup', 'pointercancel'])
+        $('tools').addEventListener(end, () => {
+          hold = null;
+        });
 
-    $('edit').addEventListener('click', startEdit);
-    $('e-turn').addEventListener('click', () => { step(); turn(now()); redo(); });
-    $('e-home').addEventListener('click', () => { step(); Object.assign(now(), { pos: {}, vertical: false, chat: null }); redo(); });
-    // Places, sizes, direction and looks. What is hidden is a separate choice.
-    $('e-all').addEventListener('click', () => { step(); Object.assign(now(), { pos: {}, vertical: false, chat: null, size: 0, look: {}, thru: [], font: plainFont() }); redo(); });
-    $('e-undo').addEventListener('click', () => { if (steps.length) { store = steps.pop(); redo(); } });
-    $('e-cancel').addEventListener('click', () => stopEdit(false));
-    $('e-save').addEventListener('click', () => stopEdit(true));
+      $('edit').addEventListener('click', startEdit);
+      $('e-turn').addEventListener('click', () => {
+        step();
+        turn(now());
+        redo();
+      });
+      $('e-home').addEventListener('click', () => {
+        step();
+        Object.assign(now(), { pos: {}, vertical: false, chat: null });
+        redo();
+      });
+      $('e-all').addEventListener('click', () => {
+        step();
+        Object.assign(now(), { pos: {}, vertical: false, chat: null, size: 0, look: {}, thru: [], font: plainFont() });
+        redo();
+      });
+      $('e-undo').addEventListener('click', () => {
+        if (steps.length) {
+          store = steps.pop();
+          redo();
+        }
+      });
+      $('e-cancel').addEventListener('click', () => stopEdit(false));
+      $('e-save').addEventListener('click', () => stopEdit(true));
 
-    // --------------------------------------------------- the bar's own button
-    let dock = null, sizer = null;
-    const win = addWindow({
-        label: 'Style', name: 'Style', mark: 'data-ivu', el: $('panel'),
+      // ------------------------------------------------------------
+      // Game bar button
+      // ------------------------------------------------------------
+      let dock = null,
+        sizer = null;
+      const win = addWindow({
+        label: 'Style',
+        name: 'Style',
+        mark: 'data-ivu',
+        el: $('panel'),
         icon() {
-            const holder = document.createElement('span');
-            holder.innerHTML = SLIDERS;
-            holder.firstChild.setAttribute('class', 'dock-e');
-            return holder.firstChild;
+          const holder = document.createElement('span');
+          holder.innerHTML = SLIDERS;
+          holder.firstChild.setAttribute('class', 'dock-e');
+          return holder.firstChild;
         },
-        // With the bar hidden or gone, the window opens at this part's own corner button.
         anchor: () => (now().hide.includes('bar') || !(dock && dock.isConnected) ? $('corner') : null),
-        onButton(button) { dock = button; syncButtons(); },
+        onButton(button) {
+          dock = button;
+          syncButtons();
+        },
         onBar(bar) {
-            if (sizer) sizer.disconnect();
-            sizer = new ResizeObserver(() => { placeWindows(); if (editing) frame(); });
-            sizer.observe(bar);
+          if (sizer) sizer.disconnect();
+          sizer = new ResizeObserver(() => {
+            placeWindows();
+            if (editing) frame();
+          });
+          sizer.observe(bar);
         },
         show(on) {
-            open = on;
-            listening = '';
-            $('panel').classList.toggle('hidden', !open);
-            paint();
-            syncButtons();
-        }
-    });
-    const setOpen = to => win.set(to);
+          open = on;
+          listening = '';
+          $('panel').classList.toggle('hidden', !open);
+          paint();
+          syncButtons();
+        },
+      });
+      const setOpen = to => win.set(to);
 
-    function syncButtons() {
+      function syncButtons() {
         const gone = now().hide.includes('bar') || !(dock && dock.isConnected);
         $('corner').classList.toggle('hidden', editing || !gone);
-        // The Loot Tracker flashes its button for a rare drop. If that button is
-        // hidden, Style flashes in its place.
+        // Passes on the flash of a hidden button.
         const lit = !gone && now().off.length === 0 ? null : document.querySelector('.dock-b.ivt-flash');
         const pass = !!lit && (gone || now().off.includes(keyOf(lit)));
         const color = pass ? lit.style.getPropertyValue('--ivt-flash') || '#f7c948' : '';
-        for (const [b, cls, on] of [[dock, 'ivu-flash', pass && !gone], [$('corner'), 'flash', pass && gone]]) {
-            if (!b) continue;
-            if (on) b.style.setProperty('--ivu-flash', color);
-            b.classList.toggle(cls, on);
+        for (const [b, cls, on] of [
+          [dock, 'ivu-flash', pass && !gone],
+          [$('corner'), 'flash', pass && gone],
+        ]) {
+          if (!b) continue;
+          if (on) b.style.setProperty('--ivu-flash', color);
+          b.classList.toggle(cls, on);
         }
-    }
+      }
 
-    $('close').addEventListener('click', () => setOpen(false));
-    $('corner').addEventListener('click', () => setOpen(!open));
+      $('close').addEventListener('click', () => setOpen(false));
+      $('corner').addEventListener('click', () => setOpen(!open));
 
-    function tick() {
+      function tick() {
         watchChat();
-        if (!editing) { apply(); settleChunk(); }
+        if (!editing) {
+          apply();
+          settleChunk();
+        }
         paint();
         syncButtons();
-    }
-    // Steps aside when it covers the part being worked on.
-    function dodge() {
-        const t = $('tools'), e = el(selected);
+      }
+
+      // Moves the toolbar away from the selected part.
+      function dodge() {
+        const t = $('tools'),
+          e = el(selected);
         t.style.opacity = drag && drag.moved ? '.25' : '';
         if (drag || hold || !e) return;
-        const w = t.offsetWidth, h = t.offsetHeight, W = innerWidth, H = innerHeight, a = t.getBoundingClientRect();
+        const w = t.offsetWidth,
+          h = t.offsetHeight,
+          W = innerWidth,
+          H = innerHeight,
+          a = t.getBoundingClientRect();
         const over = (x, y, k) => {
-            const p = el(k), q = p && p.getBoundingClientRect();
-            // The labels sit beside a narrow part, so leave room for them.
-            const pad = q && q.width < 140 ? 270 : 6;
-            return !q || !q.width ? 0 : Math.max(0, Math.min(x + w, q.right + pad) - Math.max(x, q.left - pad)) * Math.max(0, Math.min(y + h, q.bottom + 6) - Math.max(y, q.top - 6));
+          const p = el(k),
+            q = p && p.getBoundingClientRect();
+          const pad = q && q.width < 140 ? 270 : 6;
+          return !q || !q.width
+            ? 0
+            : Math.max(0, Math.min(x + w, q.right + pad) - Math.max(x, q.left - pad)) *
+                Math.max(0, Math.min(y + h, q.bottom + 6) - Math.max(y, q.top - 6));
         };
         const cost = (x, y) => over(x, y, selected) * 20 + Object.keys(PARTS).reduce((n, k) => n + over(x, y, k), 0);
         if (!over(a.left, a.top, selected)) return;
         let best = [cost(a.left, a.top) - 1, a.left, a.top];
-        for (let i = 0; i <= 8; i++) for (const j of [.5, 0, 1]) {
-            const x = EDGE + (W - w - 2 * EDGE) * i / 8, y = EDGE + (H - h - 2 * EDGE) * j, c = cost(x, y);
+        for (let i = 0; i <= 8; i++)
+          for (const j of [0.5, 0, 1]) {
+            const x = EDGE + ((W - w - 2 * EDGE) * i) / 8,
+              y = EDGE + (H - h - 2 * EDGE) * j,
+              c = cost(x, y);
             if (c < best[0]) best = [c, x, y];
-        }
+          }
         t.style.left = best[1] + w / 2 + 'px';
         t.style.top = best[2] + h / 2 + 'px';
-    }
-    const centerTools = () => { $('tools').style.left = $('tools').style.top = ''; };
-    onWindow('resize', () => { apply(); centerTools(); if (editing) frame(); });
+      }
 
-    // ------------------------------------------------------------------ start
-    tick();
-    setInterval(tick, 1000);
-    console.log('[IdleVale UI & Chat] v' + VERSION + ' started successfully.');
-})();
-} });
+      const centerTools = () => {
+        $('tools').style.left = $('tools').style.top = '';
+      };
+      onWindow('resize', () => {
+        apply();
+        centerTools();
+        if (editing) frame();
+      });
 
-// ------------------------------------------------------------------- the core
-// Starts the parts, in this order: check the page, check for the old scripts,
-// save a copy of all plugin data, then start each part on its own. It can also
-// stop a part and clear away all it added. It reads the game's save once for all
-// parts, and its chat, makes the bar buttons, places the windows, and sees to it that
-// only one tab records. Nothing here can be seen from inside a part, and no part can
-// see another.
-(parts => {
+      // ------------------------------------------------------------
+      // Start
+      // ------------------------------------------------------------
+      tick();
+      setInterval(tick, 1000);
+    },
+  });
+
+  // ------------------------------------------------------------
+  // Core
+  // ------------------------------------------------------------
+  (parts => {
     const VERSION = '1.0.0';
     const HOST_ID = 'idlevale-aio';
-    const OWN_KEY = 'idlevale-aio-v1';            // this core's settings: which parts are off, and the alerts
-    const GAME_KEY = 'hollowbrook-proto-v2';      // read only, never written
-    const DB = 'idlevale-aio';                    // the automatic copies live here, not in localStorage,
-    const STORE = 'backups';                      // so they never take up room the game's own save needs
-    const KEEP = 10;                              // newest copies kept, besides the very first one
+    const OWN_KEY = 'idlevale-aio-v1';
+    const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
+    const DB = 'idlevale-aio';
+    const STORE = 'backups';
+    const KEEP = 10;
     const DAY = 24 * 60 * 60 * 1000;
-    // What a player notices, newest first, shown once after an update. A version without an
-    // entry shows nothing.
+    // Release notes, newest first.
     const NEWS = [
-        ['1.0.0', ['This is the first public version of IdleVale Toolkit: Loot Tracker, Skilling Tracker and Style in one plugin.',
-            'New versions now install by themselves.']]
+      [
+        '1.0.0',
+        [
+          'This is the first public version of IdleVale Toolkit: Loot Tracker, XP Tracker and Style in one plugin.',
+          'New versions now install by themselves.',
+        ],
+      ],
     ];
-    const EDGE = 10;                              // the game's own margin around its panels
-    const HEIGHT = 660;                           // of every plugin window, on every tab, unless Style sets another
-    const MAX_ERRORS = 5, ERROR_SPAN = 60 * 1000; // this many errors in this time stops a part
+    const EDGE = 10; // Margin around panels
+    const HEIGHT = 660;
+    const MAX_ERRORS = 5,
+      ERROR_SPAN = 60 * 1000; // Errors within this time before a part is stopped
 
-    // The Wiki and hiscores share the game's storage. Trackers running there would
-    // save over what the game's own tab recorded.
     if (/^\/(wiki|hiscores)(\.html)?\/?$/i.test(location.pathname)) return;
-    if (document.getElementById(HOST_ID)) return;           // this plugin is installed twice
+    if (document.getElementById(HOST_ID)) return; // Installed twice
 
-    const GEAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto">' +
-        '<circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>' +
-        '<path d="M12 6.4V2.6M12 21.4v-3.8M6.4 12H2.6M21.4 12h-3.8M8.04 8.04 5.35 5.35M18.65 18.65l-2.69-2.69M8.04 15.96l-2.69 2.69M18.65 5.35l-2.69 2.69"/></svg>';
+    const GEAR =
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto">' +
+      '<circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>' +
+      '<path d="M12 6.4V2.6M12 21.4v-3.8M6.4 12H2.6M21.4 12h-3.8M8.04 8.04 5.35 5.35M18.65 18.65l-2.69-2.69M8.04 15.96l-2.69 2.69M18.65 5.35l-2.69 2.69"/></svg>';
 
     const host = document.createElement('div');
     host.id = HOST_ID;
@@ -8738,16 +11283,16 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
     <h3>Parts</h3><div id="parts"></div>
     <div id="elsewhere" hidden><p>You’re playing in another tab, so that one is recording. It moves here when you play here.</p><button id="here">Record here instead</button></div>
     <p>While a part is off, nothing is counted for it. Its saved data stays.</p>
-    <div id="chars" hidden><h3>Characters</h3><div id="charList"></div><p>Each character has its own kills, loot and skilling totals. Settings and Style are shared. If you gave a character a new name, Move brings its old totals along.</p></div>
+    <div id="chars" hidden><h3>Characters</h3><div id="charList"></div><p>Each character has its own kills, loot and XP totals. Settings and Style are shared. If you gave a character a new name, Move brings its old totals along.</p></div>
     <h3>Alerts</h3><div id="alerts"></div>
     <button id="try" style="width:100%;margin-top:6px" hidden>Try the taskbar and notification</button>
     <label class="part" for="mins"><span>Low means less than</span><select id="mins"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
     <p>For raids and the cave, low means not enough for another run. A click anywhere in the game ends the flashing. Rare drops have their own alert, in Loot under Options.</p>
     <div id="errBox" hidden><button id="errShow">Show error details</button><textarea id="errText" readonly aria-label="Error details" hidden></textarea></div>
     <h3>Windows</h3><div id="sizes"></div>
-    <h3>Backup file</h3>
+    <h3 id="backupH">Backup file</h3>
     <div class="row"><button id="out">Save to a file</button><button id="in">Load a file</button></div>
-    <p>Holds the data of all three parts in one file. Loot and Style can still save and load their own files too.</p>
+    <p>One file for everything: kills, loot, XP, layouts and settings.</p>
     <div class="copy" id="picked" hidden><div><b id="pickT"></b><small id="pickS"></small></div><button id="restore">Restore</button></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <p id="said" role="status" hidden></p>
@@ -8763,1479 +11308,2603 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
 </section>`;
     dress(shadow);
     const $ = id => shadow.getElementById(id);
-    // Out of the way with everything else while the game hides its own screen parts.
+    // Hidden together with the game's own interface.
     const pageStyle = document.createElement('style');
     const ours = ':is(' + [HOST_ID, ...parts.map(p => p.host)].map(id => '#' + id).join() + ')';
-    pageStyle.textContent = 'body.titling ' + ours + ',body.peeking ' + ours + '{display:none!important}' +
-        '@keyframes aio-pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--ivt-flash),0 0 18px 4px var(--ivt-flash)}}.ivt-flash{animation:aio-pulse 1s ease-in-out infinite!important}';
+    pageStyle.textContent =
+      'body.titling ' +
+      ours +
+      ',body.peeking ' +
+      ours +
+      '{display:none!important}' +
+      '@keyframes aio-pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--ivt-flash),0 0 18px 4px var(--ivt-flash)}}.ivt-flash{animation:aio-pulse 1s ease-in-out infinite!important}';
     document.head.append(pageStyle);
     document.body.appendChild(host);
 
     const make = (tag, text, cls) => {
-        const e = document.createElement(tag);
-        if (text) e.textContent = text;
-        if (cls) e.className = cls;
-        return e;
+      const e = document.createElement(tag);
+      if (text) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
     };
-    const why = e => String(e && e.message || e);
+    const why = e => String((e && e.message) || e);
 
-    // ----------------------------------------------------------------- notices
-    // Only ever shown when something needs the player's attention. A button is
-    // [label, what it does, true if the notice stays], and it closes its own notice.
+    // ------------------------------------------------------------
+    // Notices
+    // ------------------------------------------------------------
     let notes = [];
+
     function notice(text, buttons) {
-        notes = [...notes.filter(n => n.text !== text), { text, buttons }];
-        drawNotes();
+      notes = [...notes.filter(n => n.text !== text), { text, buttons }];
+      drawNotes();
     }
-    function unnote(text) { notes = notes.filter(n => n.text !== text); drawNotes(); }
+
+    function unnote(text) {
+      notes = notes.filter(n => n.text !== text);
+      drawNotes();
+    }
+
     function drawNotes() {
-        shadow.querySelector('.text').replaceChildren(...notes.map(n => {
-            const box = make('div', '', 'note'), row = make('div', '', 'row');
-            row.append(...n.buttons.map(([label, run, stays]) => {
-                const b = make('button', label);
-                b.addEventListener('click', () => { if (!stays) unnote(n.text); if (run) run(); });
-                return b;
-            }));
-            box.append(make('p', n.text), row);
-            return box;
-        }));
-        shadow.querySelector('.box').hidden = !notes.length;
+      shadow.querySelector('.text').replaceChildren(
+        ...notes.map(n => {
+          const box = make('div', '', 'note'),
+            row = make('div', '', 'row');
+          row.append(
+            ...n.buttons.map(([label, run, stays]) => {
+              const b = make('button', label);
+              b.addEventListener('click', () => {
+                if (!stays) unnote(n.text);
+                if (run) run();
+              });
+              return b;
+            }),
+          );
+          box.append(make('p', n.text), row);
+          return box;
+        }),
+      );
+      shadow.querySelector('.box').hidden = !notes.length;
     }
-    const RELOAD = ['Reload page', () => location.reload()], CLOSE = ['Close'], DETAILS = ['Details', () => setPage(true)];
 
-    // ---------------------------------------------------------------- settings
-    // seen: the version whose news was last read. hello: a new player who hasn't closed the
-    // welcome page yet.
-    let off = [], alerts = {}, seen = '', hello = false;
+    const RELOAD = ['Reload page', () => location.reload()],
+      CLOSE = ['Close'],
+      DETAILS = ['Details', () => setPage(true)];
+
+    // ------------------------------------------------------------
+    // Settings
+    // ------------------------------------------------------------
+    let off = [],
+      alerts = {},
+      seen = '',
+      hello = false,
+      savedAt = 0;
+
     function readOff() {
-        off = [];
-        seen = '';
-        hello = false;
-        alerts = { stop: true, low: true, mins: 10, sound: false, taskbar: true, notify: false, rare: false, raidNotify: false, raidFlash: false, compact: false };
-        try {
-            const saved = JSON.parse(localStorage.getItem(OWN_KEY));
-            if (saved && Array.isArray(saved.off)) off = saved.off.filter(id => parts.some(p => p.id === id));
-            if (saved && typeof saved.seen === 'string') seen = saved.seen;
-            hello = !!saved && saved.hello === true;
-            const a = saved && saved.alerts || {};
-            for (const k in alerts) if (typeof a[k] === typeof alerts[k]) alerts[k] = a[k];
-        } catch (e) { /* all on */ }
+      off = [];
+      seen = '';
+      hello = false;
+      alerts = {
+        stop: true,
+        low: true,
+        mins: 10,
+        sound: false,
+        taskbar: true,
+        notify: false,
+        rare: false,
+        raidNotify: false,
+        raidFlash: false,
+        compact: false,
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(OWN_KEY));
+        if (saved && Array.isArray(saved.off)) off = saved.off.filter(id => parts.some(p => p.id === id));
+        if (saved && typeof saved.seen === 'string') seen = saved.seen;
+        hello = !!saved && saved.hello === true;
+        savedAt = saved && saved.savedAt > 0 ? saved.savedAt : 0;
+        const a = (saved && saved.alerts) || {};
+        for (const k in alerts) if (typeof a[k] === typeof alerts[k]) alerts[k] = a[k];
+      } catch (e) {}
     }
+
     readOff();
+
     function saveOff() {
-        try { localStorage.setItem(OWN_KEY, JSON.stringify({ off, alerts, seen, ...(hello ? { hello } : {}) })); } catch (e) { /* storage full: it lasts until a reload */ }
+      try {
+        localStorage.setItem(
+          OWN_KEY,
+          JSON.stringify({ off, alerts, seen, ...(savedAt ? { savedAt } : {}), ...(hello ? { hello } : {}) }),
+        );
+      } catch (e) {}
     }
 
-    // ---------------------------------------------------------- the game's save
-    // Read once for all parts, and parsed only when its text changed. The parts
-    // share the result and never change it.
-    let saveText = null, saveData = null, saveRead = 0, game = null;
+    // ------------------------------------------------------------
+    // Game save
+    // ------------------------------------------------------------
+    let saveText = null,
+      saveData = null,
+      saveRead = 0,
+      game = null;
+
     function gameSave() {
-        const t = Date.now();
-        if (Math.abs(t - saveRead) < 100) return game;
-        saveRead = t;
-        const text = localStorage.getItem(GAME_KEY);
-        if (text !== saveText) {
-            saveText = text;
-            try { saveData = JSON.parse(text); } catch (e) { saveData = null; }
-        }
-        return checkSave(saveData, t);
-    }
-
-    // ----------------------------------------- one set of totals for each character
-    // Loot and Skilling Tracker always work with the same two keys, and those hold the totals
-    // of the character in WHO_KEY. When another one plays, they are set aside whole under
-    // "<key>@<name>" and that character's own come out. Both sets are written and read back
-    // before the first is replaced, so a crash or full storage at any point loses nothing:
-    // finishMove() completes it at the next start.
-    // The fields listed here are settings, and go along to whoever plays.
-    const CHAR_KEYS = {
-        'idlevale-kill-tracker-v1': ['lootGroup', 'lootGlow', 'lootIcons', 'lootOptsOpen', 'lootSort', 'monsterSort', 'alertTier', 'alertSoundUser', 'alertSound',
-            'rarityOverrides', 'suppliesShown', 'fights', 'muted', 'unlisted', 'quiet', 'welcomed', 'backupNever', 'position', 'minimized'],
-        'idlevale-skilling-tracker-v1': ['prices', 'basis', 'runeCost']
-    };
-    const WHO_KEY = 'idlevale-aio-owner', charKeys = Object.keys(CHAR_KEYS), aside = (k, name) => k + '@' + name;
-    const charParts = parts.filter(p => p.keys.some(k => k in CHAR_KEYS));
-    const asideKeys = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(k => k !== null).filter(k => charKeys.some(c => k.startsWith(c + '@') && k.length > c.length + 1));
-    const others = () => [...new Set(asideKeys().map(k => k.slice(k.indexOf('@') + 1)))].filter(n => n !== whose()).sort();
-    function owner() {
-        try { const o = JSON.parse(localStorage.getItem(WHO_KEY)); return o && typeof o.name === 'string' && o.name ? o : null; } catch (e) { return null; }
-    }
-    const whose = () => { const o = owner(); return o ? o.name : ''; };
-    function putSafe(k, v) {
-        localStorage.setItem(k, v);
-        if (localStorage.getItem(k) !== v) throw new Error('It did not read back the same.');
-    }
-    function belongsTo(name) {
-        putSafe(WHO_KEY, JSON.stringify({ name }));
-        for (const p of charParts) p.who = name;
-    }
-    function bringOut(name) {
-        putSafe(WHO_KEY, JSON.stringify({ name, loading: true }));      // from here on both sets are aside
-        for (const k of charKeys) {
-            const v = localStorage.getItem(aside(k, name));
-            localStorage.removeItem(k);
-            if (v !== null) putSafe(k, v);
-        }
-        putSafe(WHO_KEY, JSON.stringify({ name }));
-        for (const k of charKeys) localStorage.removeItem(aside(k, name));
-    }
-    function finishMove() {
-        const o = owner();
-        if (!o) return;
-        if (o.loading) bringOut(o.name); else for (const k of charKeys) localStorage.removeItem(aside(k, o.name));
-    }
-    function withSettings(k, kept, now) {
-        const read = t => { try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };
-        const from = read(now), to = kept === null ? {} : read(kept);
-        if (!from || !to) return kept;
-        for (const f of kept === null ? ['trackerVersion', ...CHAR_KEYS[k]] : CHAR_KEYS[k]) if (from[f] !== undefined) to[f] = from[f];
-        return JSON.stringify(to);
-    }
-    function changeTo(name) {
-        const from = whose(), now = {}, was = {};
-        for (const k of charKeys) { now[k] = localStorage.getItem(k); was[k] = localStorage.getItem(aside(k, name)); }
+      const t = Date.now();
+      if (Math.abs(t - saveRead) < 100) return game;
+      saveRead = t;
+      const text = localStorage.getItem(GAME_KEY);
+      if (text !== saveText) {
+        saveText = text;
         try {
-            for (const k of charKeys) if (now[k] === null) localStorage.removeItem(aside(k, from)); else putSafe(aside(k, from), now[k]);
-            for (const k of charKeys) { const v = withSettings(k, was[k], now[k]); if (v !== null) putSafe(aside(k, name), v); }
-            bringOut(name);
+          saveData = JSON.parse(text);
         } catch (e) {
-            // Everything back as it was. What is given back was there before, so there is room for it.
-            for (const k of charKeys) { localStorage.removeItem(aside(k, name)); if (now[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, now[k]); }
-            for (const k of charKeys) if (was[k] !== null) localStorage.setItem(aside(k, name), was[k]);
-            localStorage.setItem(WHO_KEY, JSON.stringify({ name: from }));
-            for (const k of charKeys) localStorage.removeItem(aside(k, from));
-            throw e;
+          saveData = null;
         }
+      }
+      return checkSave(saveData, t);
     }
 
-    // Is someone else playing than the one these totals belong to? Then nothing counts until
-    // theirs are out. The name has to stay the same for two seconds first.
-    let newName = '', newAt = 0, moving = false, takenAt = 0, waiting = null;
-    function otherPlayer(name, data, t) {
-        let o = owner();
-        if (!name) return !!o && t - Math.max(titleAt, loadedAt) < 10000;       // it will be there in a moment
-        if (!recording || /^((sign|log) ?(in|up)|account)$/i.test(name) || charParts.some(p => p.state === 'old')) return false;
-        if (!o) {
-            // Totals from before this was kept belong to whoever played here last.
-            const all = lastAll(), last = Object.keys(all).sort((a, b) => all[b].at - all[a].at)[0];
-            const some = charKeys.some(k => localStorage.getItem(k) !== null);
-            try { belongsTo(some && last || name); } catch (e) { return false; }
-            o = owner();
-        }
-        if (o.name === name) { newName = ''; return false; }
-        // The same game going on under another name, without a sign-out: they renamed.
-        if (game && gameName === o.name && titleAt < takenAt && data && !wentDown(game, data) && killsIn(data) - killsIn(game) <= 20 && xpIn(data) - xpIn(game) <= 20000 && !others().includes(name)) {
-            try { belongsTo(name); gameName = name; newName = ''; return false; } catch (e) { return true; }
-        }
-        if (newName !== name) { newName = name; newAt = t; }
-        if (t - newAt >= 2000 && !moving && !waiting) { moving = true; setTimeout(() => change(name), 0); }
-        return true;
+    // ------------------------------------------------------------
+    // Character totals
+    // ------------------------------------------------------------
+    const CHAR_KEYS = {
+      'idlevale-kill-tracker-v1': [
+        'lootGroup',
+        'lootGlow',
+        'lootIcons',
+        'lootOptsOpen',
+        'lootSort',
+        'monsterSort',
+        'alertTier',
+        'alertSoundUser',
+        'alertSound',
+        'rarityOverrides',
+        'suppliesShown',
+        'fights',
+        'muted',
+        'unlisted',
+        'quiet',
+        'welcomed',
+        'backupNever',
+        'position',
+        'minimized',
+      ],
+      'idlevale-skilling-tracker-v1': ['prices', 'basis', 'runeCost'],
+    };
+    const WHO_KEY = 'idlevale-aio-owner',
+      charKeys = Object.keys(CHAR_KEYS),
+      aside = (k, name) => k + '@' + name;
+    const charParts = parts.filter(p => p.keys.some(k => k in CHAR_KEYS));
+    const asideKeys = () =>
+      Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+        .filter(k => k !== null)
+        .filter(k => charKeys.some(c => k.startsWith(c + '@') && k.length > c.length + 1));
+    const others = () =>
+      [...new Set(asideKeys().map(k => k.slice(k.indexOf('@') + 1)))].filter(n => n !== whose()).sort();
+
+    function owner() {
+      try {
+        const o = JSON.parse(localStorage.getItem(WHO_KEY));
+        return o && typeof o.name === 'string' && o.name ? o : null;
+      } catch (e) {
+        return null;
+      }
     }
-    function change(name) {
-        const on = charParts.filter(p => p.state === 'on'), from = whose(), first = !others().includes(name);
-        for (const p of on) stop(p);              // each takes a last look, still at the last character's save
-        moving = false;
-        newName = '';
-        if (nameShown() !== name || !recording) { for (const p of on) start(p); return; }
-        if (first) { const now = pluginData(); within(5000, withStore(store => keepCopy(store, 'char', now))).catch(() => { /* one more copy, not needed */ }); }
-        try { changeTo(name); } catch (e) {
-            waiting = on;
-            notice('There is no room in this site’s storage to keep ' + name + '’s totals apart from ' + from + '’s, so nothing is counted for ' + name + ' now. ' + from + '’s totals are safe. Error: ' + why(e), [RELOAD, CLOSE]);
-            paint();
-            return;
+
+    const whose = () => {
+      const o = owner();
+      return o ? o.name : '';
+    };
+
+    function putSafe(k, v) {
+      localStorage.setItem(k, v);
+      if (localStorage.getItem(k) !== v) throw new Error('It did not read back the same.');
+    }
+
+    function belongsTo(name) {
+      putSafe(WHO_KEY, JSON.stringify({ name }));
+      for (const p of charParts) p.who = name;
+    }
+
+    function bringOut(name) {
+      putSafe(WHO_KEY, JSON.stringify({ name, loading: true }));
+      for (const k of charKeys) {
+        const v = localStorage.getItem(aside(k, name));
+        localStorage.removeItem(k);
+        if (v !== null) putSafe(k, v);
+      }
+      putSafe(WHO_KEY, JSON.stringify({ name }));
+      for (const k of charKeys) localStorage.removeItem(aside(k, name));
+    }
+
+    function finishMove() {
+      const o = owner();
+      if (!o) return;
+      if (o.loading) bringOut(o.name);
+      else for (const k of charKeys) localStorage.removeItem(aside(k, o.name));
+    }
+
+    function withSettings(k, kept, now) {
+      const read = t => {
+        try {
+          const v = JSON.parse(t);
+          return v && typeof v === 'object' ? v : null;
+        } catch (e) {
+          return null;
         }
-        game = null;
-        entered = false;
-        oddAt = heldAt = seenAt = saveRead = 0;
-        trustLast();
+      };
+      const from = read(now),
+        to = kept === null ? {} : read(kept);
+      if (!from || !to) return kept;
+      for (const f of kept === null ? ['trackerVersion', ...CHAR_KEYS[k]] : CHAR_KEYS[k])
+        if (from[f] !== undefined) to[f] = from[f];
+      return JSON.stringify(to);
+    }
+
+    function changeTo(name) {
+      const from = whose(),
+        now = {},
+        was = {};
+      for (const k of charKeys) {
+        now[k] = localStorage.getItem(k);
+        was[k] = localStorage.getItem(aside(k, name));
+      }
+      try {
+        for (const k of charKeys)
+          if (now[k] === null) localStorage.removeItem(aside(k, from));
+          else putSafe(aside(k, from), now[k]);
+        for (const k of charKeys) {
+          const v = withSettings(k, was[k], now[k]);
+          if (v !== null) putSafe(aside(k, name), v);
+        }
+        bringOut(name);
+      } catch (e) {
+        for (const k of charKeys) {
+          localStorage.removeItem(aside(k, name));
+          if (now[k] === null) localStorage.removeItem(k);
+          else localStorage.setItem(k, now[k]);
+        }
+        for (const k of charKeys) if (was[k] !== null) localStorage.setItem(aside(k, name), was[k]);
+        localStorage.setItem(WHO_KEY, JSON.stringify({ name: from }));
+        for (const k of charKeys) localStorage.removeItem(aside(k, from));
+        throw e;
+      }
+    }
+
+    // Detects a change of character.
+    let newName = '',
+      newAt = 0,
+      moving = false,
+      takenAt = 0,
+      waiting = null;
+
+    function otherPlayer(name, data, t) {
+      let o = owner();
+      if (!name) return !!o && t - Math.max(titleAt, loadedAt) < 10000;
+      if (!recording || /^((sign|log) ?(in|up)|account)$/i.test(name) || charParts.some(p => p.state === 'old'))
+        return false;
+      if (!o) {
+        // The character these totals belong to.
+        const all = lastAll(),
+          last = Object.keys(all).sort((a, b) => all[b].at - all[a].at)[0];
+        const some = charKeys.some(k => localStorage.getItem(k) !== null);
+        try {
+          belongsTo((some && last) || name);
+        } catch (e) {
+          return false;
+        }
+        o = owner();
+      }
+      if (o.name === name) {
+        newName = '';
+        return false;
+      }
+      if (
+        game &&
+        gameName === o.name &&
+        titleAt < takenAt &&
+        data &&
+        !wentDown(game, data) &&
+        killsIn(data) - killsIn(game) <= 20 &&
+        xpIn(data) - xpIn(game) <= 20000 &&
+        !others().includes(name)
+      ) {
+        try {
+          belongsTo(name);
+          gameName = name;
+          newName = '';
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
+      if (newName !== name) {
+        newName = name;
+        newAt = t;
+      }
+      if (t - newAt >= 2000 && !moving && !waiting) {
+        moving = true;
+        setTimeout(() => change(name), 0);
+      }
+      return true;
+    }
+
+    function change(name) {
+      const on = charParts.filter(p => p.state === 'on'),
+        from = whose(),
+        first = !others().includes(name);
+      for (const p of on) stop(p);
+      moving = false;
+      newName = '';
+      if (nameShown() !== name || !recording) {
         for (const p of on) start(p);
+        return;
+      }
+      if (first) {
+        const now = pluginData();
+        within(
+          5000,
+          withStore(store => keepCopy(store, 'char', now)),
+        ).catch(() => {});
+      }
+      try {
+        changeTo(name);
+      } catch (e) {
+        waiting = on;
+        notice(
+          'There is no room in this site’s storage to keep ' +
+            name +
+            '’s totals apart from ' +
+            from +
+            '’s, so nothing is counted for ' +
+            name +
+            ' now. ' +
+            from +
+            '’s totals are safe. Error: ' +
+            why(e),
+          [RELOAD, CLOSE],
+        );
         paint();
-        if (first) setTimeout(() => {
-            const last = lastAll()[from];
-            if (whose() !== name || !game || !last || !last.data || isNew(last.data) || wentDown(last.data, game)) return;
-            notice(name + ' is new here, so its totals start at zero. ' + from + '’s are kept. Is ' + name + ' the new name of ' + from + '?',
-                [['Yes, I renamed it', () => moveTotals(from).catch(moveFailed)], ['No, another character']]);
+        return;
+      }
+      game = null;
+      entered = false;
+      oddAt = heldAt = seenAt = saveRead = 0;
+      trustLast();
+      for (const p of on) start(p);
+      paint();
+      if (first)
+        setTimeout(() => {
+          const last = lastAll()[from];
+          if (whose() !== name || !game || !last || !last.data || isNew(last.data) || wentDown(last.data, game)) return;
+          notice(
+            name +
+              ' is new here, so its totals start at zero. ' +
+              from +
+              '’s are kept. Is ' +
+              name +
+              ' the new name of ' +
+              from +
+              '?',
+            [['Yes, I renamed it', () => moveTotals(from).catch(moveFailed)], ['No, another character']],
+          );
         }, 4000);
     }
-    // After a new name: the totals under the old one take the place of those of who plays now.
-    async function moveTotals(from) {
-        const data = {}, gone = charKeys.map(k => aside(k, from)), name = whose();
-        for (const k of charKeys) { const v = localStorage.getItem(aside(k, from)); if (v !== null) data[k] = v; }
-        if (!Object.keys(data).length) return;
-        await restore(data, () => {
-            for (const k of gone) localStorage.removeItem(k);
-            const all = lastAll();                // what came since they were last counted still counts
-            if (all[from]) all[name] = { at: Date.now(), data: { ...all[from].data, lastAway: game ? report(game) : all[from].data.lastAway } }; else delete all[name];
-            const away = awayAll();
-            if (away[from]) { away[name] = [...away[from], ...(away[name] || [])].slice(-50); delete away[from]; localStorage.setItem(AWAY_KEY, JSON.stringify(away)); }
-            delete all[from];
-            localStorage.setItem(LAST_KEY, JSON.stringify(all));
-        });
-    }
-    const moveFailed = e => notice('Moving the totals didn’t work, and your data is as it was before. Reload the page to go on. Reason: ' + why(e), [RELOAD]);
 
-    // Signing out leaves an empty save on the title screen, and signing in puts everything
-    // back, or another character's save, all without loading the page. A part that compares
-    // two saves would count a whole lifetime as new. So nothing on the title screen counts,
-    // and neither does a save that isn't the last one played further: its number (saveNo) is
-    // another one then, and the parts begin afresh from it. The same character coming back
-    // goes on where it was.
-    let gameNo = 0, gameName = '', oddAt = 0, titleAt = 0;
-    const saveNos = new WeakMap(), saveNo = data => saveNos.get(data) || 0;
-    const nameShown = () => { const e = document.querySelector('#top-r .acct'); return e ? e.textContent.replace(/[^\p{L}\p{N} _-]/gu, '').trim() : ''; };
+    async function moveTotals(from) {
+      const data = {},
+        gone = charKeys.map(k => aside(k, from)),
+        name = whose();
+      for (const k of charKeys) {
+        const v = localStorage.getItem(aside(k, from));
+        if (v !== null) data[k] = v;
+      }
+      if (!Object.keys(data).length) return;
+      await restore(data, () => {
+        for (const k of gone) localStorage.removeItem(k);
+        const all = lastAll();
+        if (all[from])
+          all[name] = {
+            at: Date.now(),
+            data: { ...all[from].data, lastAway: game ? report(game) : all[from].data.lastAway },
+          };
+        else delete all[name];
+        const away = awayAll();
+        if (away[from]) {
+          away[name] = [...away[from], ...(away[name] || [])].slice(-50);
+          delete away[from];
+          localStorage.setItem(AWAY_KEY, JSON.stringify(away));
+        }
+        delete all[from];
+        localStorage.setItem(LAST_KEY, JSON.stringify(all));
+      });
+    }
+
+    const moveFailed = e =>
+      notice(
+        'Moving the totals didn’t work, and your data is as it was before. Reload the page to go on. Reason: ' + why(e),
+        [RELOAD],
+      );
+
+    let gameNo = 0,
+      gameName = '',
+      oddAt = 0,
+      titleAt = 0;
+    const saveNos = new WeakMap(),
+      saveNo = data => saveNos.get(data) || 0;
+    const nameShown = () => {
+      const e = document.querySelector('#top-r .acct');
+      return e ? e.textContent.replace(/[^\p{L}\p{N} _-]/gu, '').trim() : '';
+    };
     const killsIn = d => Number(d.stats && d.stats.kills) || 0;
     const xpIn = d => Object.values(d.xp || {}).reduce((a, n) => a + (Number(n) || 0), 0);
     const isNew = d => killsIn(d) === 0 && xpIn(d) < 5000;
+
     function wentDown(a, b) {
-        if (killsIn(b) < killsIn(a)) return true;
-        const less = (x, y) => { for (const k in x || {}) if ((Number(y && y[k]) || 0) < (Number(x[k]) || 0) - 0.5) return true; return false; };
-        return less(a.c && a.c.kills, b.c && b.c.kills) || less(a.xp, b.xp);
-    }
-    function checkSave(data, t) {
-        if (heldAt && t - heldAt < 1500) return game;
-        heldAt = 0;
-        const title = document.body.classList.contains('titling'), away = document.getElementById('away');
-        if (title) titleAt = t;
-        if (away && away.querySelector('.aw-h')) windowAt = t;
-        const early = title || t - titleAt < 1000;
-        if (early ? !game && owner() : otherPlayer(nameShown(), data, t)) return game;
-        if (!entered && data && typeof data === 'object' && !title && t - titleAt >= 1000 && nameShown()) {
-            entered = true;
-            const last = recording && lastSeen(nameShown(), data);
-            // Only a reload: what came in those seconds counts like any other.
-            if (last && t - last.at <= 60000 && last.data.lastAway === report(data)) { takeSave(last.data, true, false, true); seenAt = last.at; heldAt = t; return game; }
-            if (last) noteAway(last.at, last.data, data);
-        }
-        if (!data || typeof data !== 'object' || data === game) { oddAt = 0; return game; }
-        if (!game) return title && isNew(data) ? null : takeSave(data, true, title);
-        if (title || t - titleAt < 1000) return game;           // the name in the top bar has to be there
-        const name = nameShown(), renamed = !!(name && gameName && name !== gameName);
-        const jumped = isNew(game) && (killsIn(data) - killsIn(game) > 20 || xpIn(data) - xpIn(game) > 20000);
-        if (!jumped && (renamed || wentDown(game, data))) {
-            // It may be the empty save, for the moment until the real one is there.
-            if (!oddAt) oddAt = t;
-            if (t - oddAt < 3000) return game;
-        }
-        entered = true;                                          // from here on gains are counted as they come
-        return takeSave(data, jumped || !!oddAt, false);
+      if (killsIn(b) < killsIn(a)) return true;
+      const less = (x, y) => {
+        for (const k in x || {}) if ((Number(y && y[k]) || 0) < (Number(x[k]) || 0) - 0.5) return true;
+        return false;
+      };
+      return less(a.c && a.c.kills, b.c && b.c.kills) || less(a.xp, b.xp);
     }
 
-    // The last save counted is kept, by character, without anything private. After a reload the
-    // parts get that one first and the real one a moment later, so the seconds in between count
-    // like any other. It can never be counted twice: it is replaced before a newer one is counted.
-    //
-    // What you gained while the game was closed, or what it tells in its "While you were away"
-    // window, is not counted for now (the user, 2026-12-25): that comes later, in full, with the
-    // window's own numbers. Until then it is only written down in AWAY_KEY, so that it can still
-    // be added. The parts begin afresh from the save after it. awayGains() is always false now,
-    // and what the parts do with it waits for that version.
-    const AWAY_KEY = 'idlevale-aio-away';
-    const awayAll = () => { try { const v = JSON.parse(localStorage.getItem(AWAY_KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
-    function noteAway(from, a, b) {
-        const name = nameShown() || gameName, more = (x, y) => { const out = {}; for (const k in y || {}) { const d = (Number(y[k]) || 0) - (Number(x && x[k]) || 0); if (d > 0) out[k] = Math.round(d); } return out; };
-        const some = o => Object.keys(o).length > 0, loot = {}, raids = {};
-        for (const k in b.loot || {}) { const d = more(a.loot && a.loot[k], b.loot[k]); if (some(d)) loot[k] = d; }
-        for (const k of ['raid', 'raid2']) { const d = (Number(b[k] && b[k].done) || 0) - (Number(a[k] && a[k].done) || 0); if (d > 0) raids[k] = d; }
-        const e = { from, to: Date.now(), kills: more(a.c && a.c.kills, b.c && b.c.kills), xp: more(a.xp, b.xp), loot, raids };
-        if (!name || !recording || ![e.kills, e.xp, loot, raids].some(some)) return;
-        const all = awayAll(), list = Array.isArray(all[name]) ? all[name] : [];
-        all[name] = [...list, e].slice(-50);
-        try { localStorage.setItem(AWAY_KEY, JSON.stringify(all)); } catch (x) { /* storage full: not kept */ }
+    function checkSave(data, t) {
+      if (heldAt && t - heldAt < 1500) return game;
+      heldAt = 0;
+      const title = document.body.classList.contains('titling'),
+        away = document.getElementById('away');
+      if (title) titleAt = t;
+      if (away && away.querySelector('.aw-h')) windowAt = t;
+      const early = title || t - titleAt < 1000;
+      if (early ? !game && owner() : otherPlayer(nameShown(), data, t)) return game;
+      if (!entered && data && typeof data === 'object' && !title && t - titleAt >= 1000 && nameShown()) {
+        entered = true;
+        const last = recording && lastSeen(nameShown(), data);
+        if (last && t - last.at <= 60000 && last.data.lastAway === report(data)) {
+          takeSave(last.data, true, false, true);
+          seenAt = last.at;
+          heldAt = t;
+          return game;
+        }
+        if (last) noteAway(last.at, last.data, data);
+      }
+      if (!data || typeof data !== 'object' || data === game) {
+        oddAt = 0;
+        return game;
+      }
+      if (!game) return title && isNew(data) ? null : takeSave(data, true, title);
+      if (title || t - titleAt < 1000) return game;
+      const name = nameShown(),
+        renamed = !!(name && gameName && name !== gameName);
+      const jumped = isNew(game) && (killsIn(data) - killsIn(game) > 20 || xpIn(data) - xpIn(game) > 20000);
+      if (!jumped && (renamed || wentDown(game, data))) {
+        if (!oddAt) oddAt = t;
+        if (t - oddAt < 3000) return game;
+      }
+      entered = true;
+      return takeSave(data, jumped || !!oddAt, false);
     }
+
+    // Keeps the last counted save of each character.
+    const AWAY_KEY = 'idlevale-aio-away';
+    const awayAll = () => {
+      try {
+        const v = JSON.parse(localStorage.getItem(AWAY_KEY));
+        return v && typeof v === 'object' ? v : {};
+      } catch (e) {
+        return {};
+      }
+    };
+
+    function noteAway(from, a, b) {
+      const name = nameShown() || gameName,
+        more = (x, y) => {
+          const out = {};
+          for (const k in y || {}) {
+            const d = (Number(y[k]) || 0) - (Number(x && x[k]) || 0);
+            if (d > 0) out[k] = Math.round(d);
+          }
+          return out;
+        };
+      const some = o => Object.keys(o).length > 0,
+        loot = {},
+        raids = {};
+      for (const k in b.loot || {}) {
+        const d = more(a.loot && a.loot[k], b.loot[k]);
+        if (some(d)) loot[k] = d;
+      }
+      for (const k of ['raid', 'raid2']) {
+        const d = (Number(b[k] && b[k].done) || 0) - (Number(a[k] && a[k].done) || 0);
+        if (d > 0) raids[k] = d;
+      }
+      const e = {
+        from,
+        to: Date.now(),
+        kills: more(a.c && a.c.kills, b.c && b.c.kills),
+        xp: more(a.xp, b.xp),
+        loot,
+        raids,
+      };
+      if (!name || !recording || ![e.kills, e.xp, loot, raids].some(some)) return;
+      const all = awayAll(),
+        list = Array.isArray(all[name]) ? all[name] : [];
+      all[name] = [...list, e].slice(-50);
+      try {
+        localStorage.setItem(AWAY_KEY, JSON.stringify(all));
+      } catch (x) {}
+    }
+
     const LAST_KEY = 'idlevale-aio-last';
-    const LAST_FIELDS = ['stats', 'xp', 'loot', 'raid', 'raid2', 'bank', 'bag', 'pack', 'belt', 'pouch', 'eq', 'ammo', 'coalBag'];
-    let entered = false, heldAt = 0, seenAt = 0, windowAt = 0, trusted = false;
+    const LAST_FIELDS = [
+      'stats',
+      'xp',
+      'loot',
+      'raid',
+      'raid2',
+      'bank',
+      'bag',
+      'pack',
+      'belt',
+      'pouch',
+      'eq',
+      'ammo',
+      'coalBag',
+    ];
+    let entered = false,
+      heldAt = 0,
+      seenAt = 0,
+      windowAt = 0,
+      trusted = false;
     const awayGains = () => false;
     const report = d => JSON.stringify(d.lastAway) || '';
-    // An older version, or a Loot Tracker of its own, may have counted since: it drops this mark.
-    const trustLast = () => { try { trusted = JSON.parse(localStorage.getItem('idlevale-kill-tracker-v1')).aio === 1; } catch (e) { trusted = false; } };
-    const lastAll = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY)) || {}; } catch (e) { return {}; } };
+    const trustLast = () => {
+      try {
+        trusted = JSON.parse(localStorage.getItem('idlevale-kill-tracker-v1')).aio === 1;
+      } catch (e) {
+        trusted = false;
+      }
+    };
+    const lastAll = () => {
+      try {
+        return JSON.parse(localStorage.getItem(LAST_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    };
+
     function lastSeen(name, data) {
-        const all = lastAll(), last = trusted && Object.hasOwn(all, name) ? all[name] : null;
-        return last && last.data && last.at <= Date.now() && !isNew(last.data) && !isNew(data) && !wentDown(last.data, data) ? last : null;
+      const all = lastAll(),
+        last = trusted && Object.hasOwn(all, name) ? all[name] : null;
+      return last &&
+        last.data &&
+        last.at <= Date.now() &&
+        !isNew(last.data) &&
+        !isNew(data) &&
+        !wentDown(last.data, data)
+        ? last
+        : null;
     }
+
     function keepLast(data) {
-        const all = lastAll(), d = { c: { kills: data.c && data.c.kills }, lastAway: report(data) };
-        for (const k of LAST_FIELDS) d[k] = data[k];
-        for (const k of ['raid', 'raid2']) if (d[k] && d[k].last) d[k] = { ...d[k], last: { ...d[k].last, log: undefined } };
-        all[gameName] = { at: Date.now(), data: d };
-        for (const n of Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(3)) delete all[n];
-        // An old one left behind could be counted twice, so then rather none.
-        try { localStorage.setItem(LAST_KEY, JSON.stringify(all)); } catch (e) { try { localStorage.removeItem(LAST_KEY); } catch (x) { /* nothing more to do */ } }
+      const all = lastAll(),
+        d = { c: { kills: data.c && data.c.kills }, lastAway: report(data) };
+      for (const k of LAST_FIELDS) d[k] = data[k];
+      for (const k of ['raid', 'raid2'])
+        if (d[k] && d[k].last) d[k] = { ...d[k], last: { ...d[k].last, log: undefined } };
+      all[gameName] = { at: Date.now(), data: d };
+      for (const n of Object.keys(all)
+        .sort((a, b) => all[b].at - all[a].at)
+        .slice(3))
+        delete all[n];
+      try {
+        localStorage.setItem(LAST_KEY, JSON.stringify(all));
+      } catch (e) {
+        try {
+          localStorage.removeItem(LAST_KEY);
+        } catch (x) {}
+      }
     }
+
     function takeSave(data, fresh, title, kept) {
-        if (!kept && !fresh && game) {
-            const was = typeof game.lastAway === 'string' ? game.lastAway : report(game), now = report(data);
-            if (seenAt ? Date.now() - seenAt > 60000 || was !== now : was !== now && Date.now() - windowAt < 120000) { noteAway(takenAt, game, data); fresh = true; }
-            seenAt = 0;
+      if (!kept && !fresh && game) {
+        const was = typeof game.lastAway === 'string' ? game.lastAway : report(game),
+          now = report(data);
+        if (seenAt ? Date.now() - seenAt > 60000 || was !== now : was !== now && Date.now() - windowAt < 120000) {
+          noteAway(takenAt, game, data);
+          fresh = true;
         }
-        if (fresh) { gameNo++; gameName = ''; }
-        if (!title) gameName = nameShown() || gameName;
-        saveNos.set(data, gameNo);
-        oddAt = 0;
-        takenAt = Date.now();
-        game = data;
-        if (!kept && !title && entered && gameName && recording && !isNew(data)) keepLast(data);
-        return game;
+        seenAt = 0;
+      }
+      if (fresh) {
+        gameNo++;
+        gameName = '';
+      }
+      if (!title) gameName = nameShown() || gameName;
+      saveNos.set(data, gameNo);
+      oddAt = 0;
+      takenAt = Date.now();
+      game = data;
+      if (!kept && !title && entered && gameName && recording && !isNew(data)) keepLast(data);
+      return game;
     }
 
-    // How many the player has of each item in `names`, added up over the places they can be
-    // in, so that moving one doesn't look like using it. The backpack is read in every way
-    // it could be written, because only an empty one has been seen.
     function countItems(data, names) {
-        const held = {}, known = k => typeof k === 'string' && Object.hasOwn(names, k);
-        const add = (k, n) => { if (Number.isFinite(n)) held[k] = (held[k] || 0) + n; };
-        const quantity = o => { for (const k of ['n', 'q', 'qty', 'count', 'amount', 'c', 'num']) if (typeof o[k] === 'number') return o[k]; return null; };
-        const walk = v => {
-            if (known(v)) add(v, 1);
-            if (!v || typeof v !== 'object') return;
-            if (Array.isArray(v)) { if (v.length === 2 && known(v[0]) && typeof v[1] === 'number') add(v[0], v[1]); else v.forEach(walk); return; }
-            const id = ['id', 'item', 'i', 'k', 'key'].find(k => known(v[k]));
-            if (id) { add(v[id], quantity(v) ?? 1); return; }
-            for (const k in v) {
-                const e = v[k];
-                if (typeof e === 'number') { if (known(k)) add(k, e); } else if (known(k) && e && typeof e === 'object' && quantity(e) !== null) add(k, quantity(e)); else walk(e);
-            }
-        };
-        for (const place of ['bank', 'bag', 'pack', 'belt', 'pouch']) walk(data[place]);
-        if (data.eq && known(data.eq.ammo)) add(data.eq.ammo, data.ammo);     // equipped arrows or bolts
-        return held;
+      const held = {},
+        known = k => typeof k === 'string' && Object.hasOwn(names, k);
+      const add = (k, n) => {
+        if (Number.isFinite(n)) held[k] = (held[k] || 0) + n;
+      };
+      const quantity = o => {
+        for (const k of ['n', 'q', 'qty', 'count', 'amount', 'c', 'num']) if (typeof o[k] === 'number') return o[k];
+        return null;
+      };
+      const walk = v => {
+        if (known(v)) add(v, 1);
+        if (!v || typeof v !== 'object') return;
+        if (Array.isArray(v)) {
+          if (v.length === 2 && known(v[0]) && typeof v[1] === 'number') add(v[0], v[1]);
+          else v.forEach(walk);
+          return;
+        }
+        const id = ['id', 'item', 'i', 'k', 'key'].find(k => known(v[k]));
+        if (id) {
+          add(v[id], quantity(v) ?? 1);
+          return;
+        }
+        for (const k in v) {
+          const e = v[k];
+          if (typeof e === 'number') {
+            if (known(k)) add(k, e);
+          } else if (known(k) && e && typeof e === 'object' && quantity(e) !== null) add(k, quantity(e));
+          else walk(e);
+        }
+      };
+      for (const place of ['bank', 'bag', 'pack', 'belt', 'pouch']) walk(data[place]);
+      if (data.eq && known(data.eq.ammo)) add(data.eq.ammo, data.ammo); // Equipped arrows or bolts
+      return held;
     }
 
-    // --------------------------------------------------------- the game's chat
-    // Whoever asks gets every new line that is the player's own, once, oldest first and
-    // without its time. The game puts its newest line first, keeps 50, and may draw them
-    // all again: for another tab, or with the times shown or hidden.
+    // ------------------------------------------------------------
+    // Game chat
+    // ------------------------------------------------------------
     const chatFns = new Set();
-    let chatBox = null, chatWatch = null, chatDue = 0;
-    let chatSeen = new WeakSet();                 // line elements already looked at
-    let chatOld = null;                           // the player's own lines at the last look, newest first
-    let chatAway = false;                         // one of the game's other tabs is open, with only some of the lines
+    let chatBox = null,
+      chatWatch = null,
+      chatDue = 0;
+    let chatSeen = new WeakSet(); // Line elements already looked at
+    let chatOld = null;
+    let chatAway = false;
     const loadedAt = Date.now();
 
-    // Chat, private messages, announcements and anything with a name or a world on it
-    // belong to others, whatever they say.
     function ownLine(n) {
-        if (/(^|\s)(ann\w*|pub|pm|pmsys|world|help|cmdl|votel)(\s|$)/.test(n.className) || n.querySelector(':scope > .wtag, :scope > .who')) return null;
-        const ts = n.querySelector(':scope > .ts');
-        let text = '';
-        for (const c of n.childNodes) if (c !== ts) text += c.textContent;
-        text = text.replace(/\s+/g, ' ').replace(/^ ?\d{1,2}:\d{2} ?[AP]M/i, '').trim();
-        return { text, full: (ts ? ts.textContent : '') + '|' + text };
-    }
-    // How many of the lines in `now` are newer than all of `old` (both newest first):
-    // the fewest that make the rest fit. With their times if possible, else without.
-    function newCount(now, old) {
-        const n = now.length;
-        for (const key of ['full', 'text']) {
-            const fits = k => k < n && old.length > 0 && now.slice(k).every((l, i) => i >= old.length || l[key] === old[i][key]);
-            for (const k of [Math.max(0, n - old.length), ...now.keys()]) if (fits(k)) return k;
-        }
-        return n;
-    }
-    // Is "4:51 PM" on a line within two minutes of now?
-    function justNow(l) {
-        const m = l.full.match(/^ *(\d{1,2}):(\d{2}) *([AP])?/i), t = new Date();
-        if (!m) return false;
-        const at = (m[3] ? Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0) : Number(m[1])) * 60 + Number(m[2]);
-        const off = Math.abs(t.getHours() * 60 + t.getMinutes() - at);
-        return Math.min(off, 1440 - off) <= 2;
-    }
-    function readChat() {
-        const nodes = [...chatBox.children], fresh = new Set(nodes.filter(n => !chatSeen.has(n)));
-        if (!fresh.size) return;
-        for (const n of fresh) chatSeen.add(n);
-        const tab = document.querySelector('.ctab.on[data-v]'), away = !!tab && tab.dataset.v !== 'all';
-        const whole = fresh.size === nodes.length || (chatAway && !away);
-        if (whole) chatAway = away;
-        if (chatAway) return;                     // caught up with when the All tab is back
-        const lines = nodes.map(n => [n, ownLine(n)]).filter(l => l[1]), now = lines.map(l => l[1]), old = chatOld;
-        chatOld = now;
-        if (!old) return;                         // what was there before is not news
-        let news = whole ? now.slice(0, newCount(now, old)) : lines.filter(l => fresh.has(l[0])).map(l => l[1]);
-        // Just after loading, the game may still be filling in its history.
-        if (whole && nodes.length > 1 && news.length === now.length && Date.now() - loadedAt < 10000) news = news.filter(justNow);
-        for (const l of news.reverse()) for (const fn of [...chatFns]) fn(l.text);
-    }
-    function watchChat() {
-        if (!chatFns.size) {
-            if (chatWatch) chatWatch.disconnect();
-            chatBox = chatWatch = chatOld = null;
-            return;
-        }
-        const box = document.querySelector('.chat-b');
-        if (!box || box === chatBox) return;
-        if (chatWatch) chatWatch.disconnect();
-        chatBox = box;
-        chatWatch = new MutationObserver(() => { chatDue = chatDue || setTimeout(() => { chatDue = 0; if (chatBox) readChat(); }, 50); });
-        chatWatch.observe(box, { childList: true });
-        if (chatOld || box.children.length) readChat(); else chatOld = [];
+      if (
+        /(^|\s)(ann\w*|pub|pm|pmsys|world|help|cmdl|votel)(\s|$)/.test(n.className) ||
+        n.querySelector(':scope > .wtag, :scope > .who')
+      )
+        return null;
+      const ts = n.querySelector(':scope > .ts');
+      let text = '';
+      for (const c of n.childNodes) if (c !== ts) text += c.textContent;
+      text = text
+        .replace(/\s+/g, ' ')
+        .replace(/^ ?\d{1,2}:\d{2} ?[AP]M/i, '')
+        .trim();
+      return { text, full: (ts ? ts.textContent : '') + '|' + text };
     }
 
-    // ------------------------------------------------------ copies of the data
+    function newCount(now, old) {
+      const n = now.length;
+      for (const key of ['full', 'text']) {
+        const fits = k =>
+          k < n && old.length > 0 && now.slice(k).every((l, i) => i >= old.length || l[key] === old[i][key]);
+        for (const k of [Math.max(0, n - old.length), ...now.keys()]) if (fits(k)) return k;
+      }
+      return n;
+    }
+
+    // Whether a chat time is within two minutes of now.
+    function justNow(l) {
+      const m = l.full.match(/^ *(\d{1,2}):(\d{2}) *([AP])?/i),
+        t = new Date();
+      if (!m) return false;
+      const at = (m[3] ? (Number(m[1]) % 12) + (/p/i.test(m[3]) ? 12 : 0) : Number(m[1])) * 60 + Number(m[2]);
+      const off = Math.abs(t.getHours() * 60 + t.getMinutes() - at);
+      return Math.min(off, 1440 - off) <= 2;
+    }
+
+    function readChat() {
+      const nodes = [...chatBox.children],
+        fresh = new Set(nodes.filter(n => !chatSeen.has(n)));
+      if (!fresh.size) return;
+      for (const n of fresh) chatSeen.add(n);
+      const tab = document.querySelector('.ctab.on[data-v]'),
+        away = !!tab && tab.dataset.v !== 'all';
+      const whole = fresh.size === nodes.length || (chatAway && !away);
+      if (whole) chatAway = away;
+      if (chatAway) return;
+      const lines = nodes.map(n => [n, ownLine(n)]).filter(l => l[1]),
+        now = lines.map(l => l[1]),
+        old = chatOld;
+      chatOld = now;
+      if (!old) return;
+      let news = whole ? now.slice(0, newCount(now, old)) : lines.filter(l => fresh.has(l[0])).map(l => l[1]);
+      if (whole && nodes.length > 1 && news.length === now.length && Date.now() - loadedAt < 10000)
+        news = news.filter(justNow);
+      for (const l of news.reverse()) for (const fn of [...chatFns]) fn(l.text);
+    }
+
+    function watchChat() {
+      if (!chatFns.size) {
+        if (chatWatch) chatWatch.disconnect();
+        chatBox = chatWatch = chatOld = null;
+        return;
+      }
+      const box = document.querySelector('.chat-b');
+      if (!box || box === chatBox) return;
+      if (chatWatch) chatWatch.disconnect();
+      chatBox = box;
+      chatWatch = new MutationObserver(() => {
+        chatDue =
+          chatDue ||
+          setTimeout(() => {
+            chatDue = 0;
+            if (chatBox) readChat();
+          }, 50);
+      });
+      chatWatch.observe(box, { childList: true });
+      if (chatOld || box.children.length) readChat();
+      else chatOld = [];
+    }
+
+    // ------------------------------------------------------------
+    // Automatic copies and backups
+    // ------------------------------------------------------------
     const dataKeys = parts.flatMap(p => p.keys);
+
     function pluginData() {
-        const data = {};
-        for (const k of [...dataKeys, WHO_KEY, AWAY_KEY, ...asideKeys()]) {
-            const v = localStorage.getItem(k);
-            if (v !== null) data[k] = v;
-        }
-        return data;
+      const data = {};
+      for (const k of [...dataKeys, WHO_KEY, AWAY_KEY, ...asideKeys()]) {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      }
+      return data;
     }
-    const done = req => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
+
+    const done = req =>
+      new Promise((ok, no) => {
+        req.onsuccess = () => ok(req.result);
+        req.onerror = () => no(req.error);
+      });
+
     async function withStore(work) {
-        const req = indexedDB.open(DB, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'at' });
-        const db = await done(req);
-        try { return await work(mode => db.transaction(STORE, mode).objectStore(STORE)); } finally { db.close(); }
+      const req = indexedDB.open(DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'at' });
+      const db = await done(req);
+      try {
+        return await work(mode => db.transaction(STORE, mode).objectStore(STORE));
+      } finally {
+        db.close();
+      }
     }
-    // The first copy is never deleted: it is the data as the separate scripts left it.
+
+    // Stores an automatic copy and removes the oldest ones, except the first.
     async function keepCopy(store, reason, data) {
-        const keys = await done(store('readonly').getAllKeys());
-        const at = Math.max(Date.now(), keys.length ? keys[keys.length - 1] + 1 : 0);
-        await done(store('readwrite').put({ at, version: VERSION, reason, data }));
-        const back = await done(store('readonly').get(at));
-        if (!back || JSON.stringify(back.data) !== JSON.stringify(data)) throw new Error('The copy did not read back the same.');
-        const old = keys.slice(1, Math.max(1, keys.length + 1 - KEEP));
-        if (old.length) {
-            const box = store('readwrite');
-            for (const k of old) box.delete(k);
-        }
+      const keys = await done(store('readonly').getAllKeys());
+      const at = Math.max(Date.now(), keys.length ? keys[keys.length - 1] + 1 : 0);
+      await done(store('readwrite').put({ at, version: VERSION, reason, data }));
+      const back = await done(store('readonly').get(at));
+      if (!back || JSON.stringify(back.data) !== JSON.stringify(data))
+        throw new Error('The copy did not read back the same.');
+      const old = keys.slice(1, Math.max(1, keys.length + 1 - KEEP));
+      if (old.length) {
+        const box = store('readwrite');
+        for (const k of old) box.delete(k);
+      }
     }
+
     async function backup() {
-        const data = pluginData();
-        if (!Object.keys(data).length) return;              // a new player: nothing to copy yet
-        await withStore(async store => {
-            const keys = await done(store('readonly').getAllKeys());
-            const last = keys.length ? await done(store('readonly').get(keys[keys.length - 1])) : null;
-            const update = !!last && last.version !== VERSION;
-            if (last && !update && Math.abs(Date.now() - last.at) < DAY) return;
-            await keepCopy(store, update ? 'version' : 'day', data);
-        });
+      const data = pluginData();
+      if (!Object.keys(data).length) return;
+      await withStore(async store => {
+        const keys = await done(store('readonly').getAllKeys());
+        const last = keys.length ? await done(store('readonly').get(keys[keys.length - 1])) : null;
+        const update = !!last && last.version !== VERSION;
+        if (last && !update && Math.abs(Date.now() - last.at) < DAY) return;
+        await keepCopy(store, update ? 'version' : 'day', data);
+      });
     }
+
     const wait = ms => new Promise(ok => setTimeout(ok, ms));
-    const within = (ms, work) => Promise.race([work, new Promise((ok, no) => setTimeout(() => no(new Error('It took too long.')), ms))]);
+    const within = (ms, work) =>
+      Promise.race([work, new Promise((ok, no) => setTimeout(() => no(new Error('It took too long.')), ms))]);
 
     function saveFile() {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: HOST_ID, format: 1, version: VERSION, at: Date.now(), data: pluginData() })], { type: 'application/json' }));
-        a.download = 'idlevale-toolkit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    }
-    // Only this plugin's own keys, and only text that holds an object, gets through.
-    function cleanData(raw) {
-        const data = {};
-        const known = k => dataKeys.includes(k) || k === WHO_KEY || k === AWAY_KEY || charKeys.some(c => k.startsWith(c + '@'));
-        if (raw && typeof raw === 'object') for (const k of Object.keys(raw).filter(known)) {
-            if (typeof raw[k] !== 'string') continue;
-            try { const v = JSON.parse(raw[k]); if (v && typeof v === 'object' && !Array.isArray(v)) data[k] = raw[k]; } catch (e) { /* damaged: left out */ }
-        }
-        return data;
-    }
-    function describe(data) {
-        const read = k => { try { return JSON.parse(data[k]) || {}; } catch (e) { return {}; } }, size = o => Object.keys(o || {}).length;
-        const count = (n, one) => n.toLocaleString() + ' ' + one + (n === 1 ? '' : 's'), out = [];
-        for (const p of parts) if (data[p.keys[0]] !== undefined) {
-            const d = read(p.keys[0]);
-            out.push(p.id === 'loot' ? 'Loot: ' + count(size(d.lootItems), 'item') : p.id === 'skilling' ? 'Skilling: ' + count(size(d.skills), 'skill') : 'Style: ' + count((d.layouts || []).length, 'layout'));
-        }
-        const more = new Set(Object.keys(data).filter(k => k.includes('@')).map(k => k.slice(k.indexOf('@') + 1))).size;
-        if (more) out.push(count(more + 1, 'character'));
-        return out.join(' · ') || 'Empty';
-    }
-    // Puts a copy back. Parts it doesn't hold keep the data they have now.
-    async function restore(data, after) {
-        halt();                                   // nothing may save over it, here or in another tab
-        tell({ hold: true });
-        await wait(300);
-        const now = pluginData();
-        // A copy that belongs to another character: who plays now keeps their totals, aside.
-        if (data[WHO_KEY] && whose() && JSON.parse(data[WHO_KEY]).name !== whose()) {
-            const own = {};
-            for (const k of charKeys) if (now[k] !== undefined && data[aside(k, whose())] === undefined) own[aside(k, whose())] = now[k];
-            data = { ...own, ...data };
-        }
-        try { await within(5000, withStore(store => keepCopy(store, 'restore', now))); } catch (e) { tell({ go: {} }); throw e; }
-        const put = from => { for (const k in data) if (from[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, from[k]); };
-        try {
-            put(data);
-            for (const k in data) if (localStorage.getItem(k) !== data[k]) throw new Error('It did not read back the same.');
-        } catch (e) {
-            put(now);
-            tell({ go: {} });
-            throw e;
-        }
-        if (after) try { after(); } catch (e) { /* only tidying up */ }
-        tell({ go: data });
-        location.reload();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ app: HOST_ID, format: 1, version: VERSION, at: Date.now(), data: pluginData() })], {
+          type: 'application/json',
+        }),
+      );
+      a.download = 'idlevale-toolkit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      savedAt = Date.now();
+      saveOff();
     }
 
-    // --------------------------------------------------------------- the parts
+    // Converts single-tool backup files.
+    function fromSingle(raw) {
+      if (raw.app === 'idlevale-ui-chat' && raw.data && Array.isArray(raw.data.layouts))
+        return { 'idlevale-ui-chat-v1': JSON.stringify(raw.data) };
+      if (
+        raw.app !== 'idlevale-kill-tracker' ||
+        !raw.tracker ||
+        typeof raw.tracker !== 'object' ||
+        !Object.keys(raw.tracker).length
+      )
+        return {};
+      const key = 'idlevale-kill-tracker-v1';
+      let now = {};
+      try {
+        now = JSON.parse(localStorage.getItem(key)) || {};
+      } catch (e) {}
+      const { quiet, muted, unlisted, ...rest } = { ...now, lastDrop: {}, lastRare: {}, ...raw.tracker, cardBase: {} };
+      const lists = raw.tracker.quiet === undefined ? {} : { quiet, muted, unlisted };
+      return {
+        [key]: JSON.stringify({ ...rest, ...lists, trackerVersion: Math.max(1.8, Number(now.trackerVersion) || 0) }),
+      };
+    }
+
+    // Keeps only known keys with valid data.
+    function cleanData(raw) {
+      const data = {};
+      const known = k =>
+        dataKeys.includes(k) || k === WHO_KEY || k === AWAY_KEY || charKeys.some(c => k.startsWith(c + '@'));
+      if (raw && typeof raw === 'object')
+        for (const k of Object.keys(raw).filter(known)) {
+          if (typeof raw[k] !== 'string') continue;
+          try {
+            const v = JSON.parse(raw[k]);
+            if (v && typeof v === 'object' && !Array.isArray(v)) data[k] = raw[k];
+          } catch (e) {}
+        }
+      return data;
+    }
+
+    function describe(data) {
+      const read = k => {
+          try {
+            return JSON.parse(data[k]) || {};
+          } catch (e) {
+            return {};
+          }
+        },
+        size = o => Object.keys(o || {}).length;
+      const count = (n, one) => n.toLocaleString() + ' ' + one + (n === 1 ? '' : 's'),
+        out = [];
+      for (const p of parts)
+        if (data[p.keys[0]] !== undefined) {
+          const d = read(p.keys[0]);
+          out.push(
+            p.id === 'loot'
+              ? 'Loot: ' + count(size(d.lootItems), 'item')
+              : p.id === 'skilling'
+                ? 'XP Tracker: ' + count(size(d.skills), 'skill')
+                : 'Style: ' + count((d.layouts || []).length, 'layout'),
+          );
+        }
+      const more = new Set(
+        Object.keys(data)
+          .filter(k => k.includes('@'))
+          .map(k => k.slice(k.indexOf('@') + 1)),
+      ).size;
+      if (more) out.push(count(more + 1, 'character'));
+      return out.join(' · ') || 'Empty';
+    }
+
+    // Restores a copy.
+    async function restore(data, after) {
+      halt();
+      tell({ hold: true });
+      await wait(300);
+      const now = pluginData();
+      if (data[WHO_KEY] && whose() && JSON.parse(data[WHO_KEY]).name !== whose()) {
+        const own = {};
+        for (const k of charKeys)
+          if (now[k] !== undefined && data[aside(k, whose())] === undefined) own[aside(k, whose())] = now[k];
+        data = { ...own, ...data };
+      }
+      try {
+        await within(
+          5000,
+          withStore(store => keepCopy(store, 'restore', now)),
+        );
+      } catch (e) {
+        tell({ go: {} });
+        throw e;
+      }
+      const put = from => {
+        for (const k in data)
+          if (from[k] === undefined) localStorage.removeItem(k);
+          else localStorage.setItem(k, from[k]);
+      };
+      try {
+        put(data);
+        for (const k in data)
+          if (localStorage.getItem(k) !== data[k]) throw new Error('It did not read back the same.');
+      } catch (e) {
+        put(now);
+        tell({ go: {} });
+        throw e;
+      }
+      if (after)
+        try {
+          after();
+        } catch (e) {}
+      tell({ go: data });
+      location.reload();
+    }
+
+    // ------------------------------------------------------------
+    // Parts
+    // ------------------------------------------------------------
     const copies = part => document.querySelectorAll('#' + part.host).length;
-    const errors = [];                            // newest last, for the details box
+    const errors = []; // Newest last
 
     function failed(part, e, doing) {
-        const t = Date.now();
-        errors.push({ t, part: part.name, doing, text: why(e), stack: String(e && e.stack || '').slice(0, 1500) });
-        if (errors.length > 20) errors.shift();
-        part.failures = [...(part.failures || []).filter(x => t - x < ERROR_SPAN), t];
-        if (part.failures.length < MAX_ERRORS && doing !== 'start') return;
-        part.blocked = true;                      // it may not save what a broken part made up
-        stop(part);
-        part.state = 'error';
-        notice(part.name + (doing === 'start' ? ' could not start.' : ' was stopped because it kept running into errors.') + ' The other parts are not affected, and its saved data is still there.',
-            [['Start it again', () => { start(part); paint(); }], DETAILS, CLOSE]);
-        paint();
+      const t = Date.now();
+      errors.push({ t, part: part.name, doing, text: why(e), stack: String((e && e.stack) || '').slice(0, 1500) });
+      if (errors.length > 20) errors.shift();
+      part.failures = [...(part.failures || []).filter(x => t - x < ERROR_SPAN), t];
+      if (part.failures.length < MAX_ERRORS && doing !== 'start') return;
+      part.blocked = true;
+      stop(part);
+      part.state = 'error';
+      notice(
+        part.name +
+          (doing === 'start' ? ' could not start.' : ' was stopped because it kept running into errors.') +
+          ' The other parts are not affected, and its saved data is still there.',
+        [
+          [
+            'Start it again',
+            () => {
+              start(part);
+              paint();
+            },
+          ],
+          DETAILS,
+          CLOSE,
+        ],
+      );
+      paint();
     }
 
-    // A size that changes while sizes are being measured makes the browser report an error,
-    // which the game shows in chat as "Something went wrong". So what follows a new size
-    // waits for the next frame.
-    const later = fn => { let due = 0; return () => { due = due || requestAnimationFrame(() => { due = 0; fn(); }); }; };
+    const later = fn => {
+      let due = 0;
+      return () => {
+        due =
+          due ||
+          requestAnimationFrame(() => {
+            due = 0;
+            fn();
+          });
+      };
+    };
 
-    // What a part gets in place of the browser's own functions. Everything it sets
-    // going is written down, so all of it can be stopped, and an error in it is
-    // caught here. It can read all storage but only ever write its own data: never
-    // the game's save.
+    // Guarded versions of the browser functions for one part.
     function toolsFor(part) {
-        const undo = part.undo = [], timers = new Set(), frames = new Set(), watchers = new Set();
-        const guard = (fn, doing) => function (...args) {
-            try { return fn.apply(this, args); } catch (e) { failed(part, e, doing); }
+      const undo = (part.undo = []),
+        timers = new Set(),
+        frames = new Set(),
+        watchers = new Set();
+      const guard = (fn, doing) =>
+        function (...args) {
+          try {
+            return fn.apply(this, args);
+          } catch (e) {
+            failed(part, e, doing);
+          }
         };
-        const listen = target => (type, fn, options) => {
-            const safe = guard(fn, type);
-            target.addEventListener(type, safe, options);
-            undo.push(() => {
-                if (type === 'pagehide' && !part.blocked) safe();    // its last save, as when the page closes
-                target.removeEventListener(type, safe, options);
+      const listen = target => (type, fn, options) => {
+        const safe = guard(fn, type);
+        target.addEventListener(type, safe, options);
+        undo.push(() => {
+          if (type === 'pagehide' && !part.blocked) safe();
+          target.removeEventListener(type, safe, options);
+        });
+      };
+      const watcher = Real =>
+        function (fn) {
+          const safe = guard(fn, 'page change');
+          const o = new Real(
+              Real === MutationObserver
+                ? safe
+                : later(() => {
+                    if (watchers.has(o)) safe();
+                  }),
+            ),
+            end = o.disconnect;
+          o.disconnect = () => {
+            watchers.delete(o);
+            end.call(o);
+          };
+          watchers.add(o);
+          return o;
+        };
+      undo.push(() => {
+        timers.forEach(id => clearTimeout(id));
+        frames.forEach(id => cancelAnimationFrame(id));
+        watchers.forEach(o => o.disconnect());
+      });
+      const mine = k =>
+        !part.blocked &&
+        part.keys.includes(k) &&
+        (recording || !part.solo.includes(k)) &&
+        (!(k in CHAR_KEYS) || part.who === whose());
+      return {
+        gameSave,
+        saveNo,
+        awayGains,
+        countItems,
+        alerts: () => alerts,
+        alarm,
+        canCall,
+        newCount,
+        saveCopy: reason =>
+          within(
+            5000,
+            withStore(store => keepCopy(store, reason, pluginData())),
+          ),
+        backups: {
+          save: saveFile,
+          last: () => savedAt,
+          open() {
+            setPage(true, part);
+            $('backupH').scrollIntoView();
+          },
+        },
+        onLast(fn) {
+          const safe = guard(fn, 'last look');
+          undo.push(() => {
+            if (!part.blocked) {
+              saveRead = 0;
+              safe();
+            }
+          });
+        },
+        onChat(fn) {
+          const safe = guard(fn, 'chat');
+          chatFns.add(safe);
+          undo.push(() => chatFns.delete(safe));
+          watchChat();
+        },
+        addWindow(spec) {
+          for (const k in spec) if (typeof spec[k] === 'function') spec[k] = guard(spec[k], 'window');
+          const w = addWindow(spec, parts.indexOf(part));
+          undo.push(() => dropWindow(w));
+          return w.handle;
+        },
+        localStorage: {
+          getItem: k => localStorage.getItem(k),
+          setItem(k, v) {
+            if (!mine(k)) return;
+            try {
+              localStorage.setItem(k, v);
+            } catch (e) {
+              if (!part.full)
+                notice(
+                  part.name + ' could not save. This site’s storage in your browser is probably full. Error: ' + why(e),
+                  [CLOSE],
+                );
+              part.full = true;
+              throw e;
+            }
+          },
+          removeItem: k => {
+            if (mine(k)) localStorage.removeItem(k);
+          },
+        },
+        console: { log() {}, error() {}, table: (...a) => console.table(...a) },
+        setInterval(fn, ms) {
+          const id = setInterval(guard(fn, 'timer'), ms);
+          undo.push(() => clearInterval(id));
+          return id;
+        },
+        setTimeout(fn, ms) {
+          const safe = guard(fn, 'timer'),
+            id = setTimeout(() => {
+              timers.delete(id);
+              safe();
+            }, ms);
+          timers.add(id);
+          return id;
+        },
+        clearTimeout(id) {
+          timers.delete(id);
+          clearTimeout(id);
+        },
+        requestAnimationFrame(fn) {
+          const safe = guard(fn, 'drawing'),
+            id = requestAnimationFrame(t => {
+              frames.delete(id);
+              safe(t);
             });
-        };
-        const watcher = Real => function (fn) {
-            const safe = guard(fn, 'page change');
-            const o = new Real(Real === MutationObserver ? safe : later(() => { if (watchers.has(o)) safe(); })), end = o.disconnect;
-            o.disconnect = () => { watchers.delete(o); end.call(o); };
-            watchers.add(o);
-            return o;
-        };
-        undo.push(() => { timers.forEach(id => clearTimeout(id)); frames.forEach(id => cancelAnimationFrame(id)); watchers.forEach(o => o.disconnect()); });
-        const mine = k => !part.blocked && part.keys.includes(k) && (recording || !part.solo.includes(k)) && (!(k in CHAR_KEYS) || part.who === whose());
-        return {
-            gameSave, saveNo, awayGains,
-            countItems,
-            alerts: () => alerts,
-            alarm, canCall,
-            newCount,
-            saveCopy: reason => within(5000, withStore(store => keepCopy(store, reason, pluginData()))),
-            // Runs when the part stops, unless it broke: what was saved since its last look
-            // would be missed otherwise, also by the tab that records next.
-            onLast(fn) {
-                const safe = guard(fn, 'last look');
-                undo.push(() => { if (!part.blocked) { saveRead = 0; safe(); } });
-            },
-            onChat(fn) {
-                const safe = guard(fn, 'chat');
-                chatFns.add(safe);
-                undo.push(() => chatFns.delete(safe));
-                watchChat();
-            },
-            addWindow(spec) {
-                for (const k in spec) if (typeof spec[k] === 'function') spec[k] = guard(spec[k], 'window');
-                const w = addWindow(spec, parts.indexOf(part));
-                undo.push(() => dropWindow(w));
-                return w.handle;
-            },
-            localStorage: {
-                getItem: k => localStorage.getItem(k),
-                setItem(k, v) {
-                    if (!mine(k)) return;
-                    try { localStorage.setItem(k, v); } catch (e) {
-                        if (!part.full) notice(part.name + ' could not save. This site’s storage in your browser is probably full. Error: ' + why(e), [CLOSE]);
-                        part.full = true;
-                        throw e;                  // the part has its own way of dealing with it
-                    }
-                },
-                removeItem: k => { if (mine(k)) localStorage.removeItem(k); }
-            },
-            // One line at the start is all this plugin prints. Failed saves are shown on screen.
-            console: { log() {}, error() {}, table: (...a) => console.table(...a) },
-            setInterval(fn, ms) {
-                const id = setInterval(guard(fn, 'timer'), ms);
-                undo.push(() => clearInterval(id));
-                return id;
-            },
-            setTimeout(fn, ms) {
-                const safe = guard(fn, 'timer'), id = setTimeout(() => { timers.delete(id); safe(); }, ms);
-                timers.add(id);
-                return id;
-            },
-            clearTimeout(id) { timers.delete(id); clearTimeout(id); },
-            requestAnimationFrame(fn) {
-                const safe = guard(fn, 'drawing'), id = requestAnimationFrame(t => { frames.delete(id); safe(t); });
-                frames.add(id);
-                return id;
-            },
-            MutationObserver: watcher(MutationObserver),
-            ResizeObserver: typeof ResizeObserver === 'function' ? watcher(ResizeObserver) : undefined,
-            onWindow: listen(PAGE),
-            onDocument: listen(document)
-        };
+          frames.add(id);
+          return id;
+        },
+        MutationObserver: watcher(MutationObserver),
+        ResizeObserver: typeof ResizeObserver === 'function' ? watcher(ResizeObserver) : undefined,
+        onWindow: listen(PAGE),
+        onDocument: listen(document),
+      };
     }
 
     function start(part) {
-        if (part.state === 'on') return;
-        if (copies(part)) { part.state = 'old'; warnOld([part]); return; }
-        if (!recording && part.solo.includes(part.keys[0])) { part.state = 'other'; return; }
-        Object.assign(part, { blocked: false, full: false, failures: [], who: whose() });
-        const before = new Set([...document.head.children, ...document.body.children]);
-        const tools = toolsFor(part);
-        const remember = () => { part.nodes = [...document.head.children, ...document.body.children].filter(n => !before.has(n)); };
-        try {
-            part.state = 'on';
-            part.run(tools);
-            remember();
-            ensureButtons();
-            addGear(part);
-            dress(document.getElementById(part.host).shadowRoot, part.id);
-        } catch (e) {
-            remember();
-            failed(part, e, 'start');
-        }
-    }
-    // Clears away everything the part set going or put on the page.
-    function stop(part) {
-        if (part.state !== 'on') return;
-        part.state = 'off';
-        for (const fn of part.undo.reverse()) fn();
-        part.undo = [];
-        for (const n of part.nodes || []) n.remove();
-        part.nodes = [];
-        if (part.marks) document.querySelectorAll(part.marks).forEach(n => n.remove());
-        if (part.id === 'loot') delete PAGE.idlevaleTracker;
-        if (part.id === 'ui') {
-            for (const a of ['old', 'n', 'hide', 'kind', 'own']) document.querySelectorAll('[data-ivu-' + a + ']').forEach(n => n.removeAttribute('data-ivu-' + a));
-        }
-    }
-    const halt = () => { for (const p of parts) { p.blocked = true; stop(p); } };
-    function turn(part, on) {
-        off = off.filter(id => id !== part.id);
-        if (!on) off.push(part.id);
-        saveOff();
-        if (on) start(part); else { stop(part); part.state = 'off'; }
-        paint();
+      if (part.state === 'on') return;
+      if (copies(part)) {
+        part.state = 'old';
+        warnOld([part]);
+        return;
+      }
+      if (!recording && part.solo.includes(part.keys[0])) {
+        part.state = 'other';
+        return;
+      }
+      Object.assign(part, { blocked: false, full: false, failures: [], who: whose() });
+      const before = new Set([...document.head.children, ...document.body.children]);
+      const tools = toolsFor(part);
+      const remember = () => {
+        part.nodes = [...document.head.children, ...document.body.children].filter(n => !before.has(n));
+      };
+      try {
+        part.state = 'on';
+        part.run(tools);
+        remember();
+        ensureButtons();
+        addGear(part);
+        dress(document.getElementById(part.host).shadowRoot, part.id);
+      } catch (e) {
+        remember();
+        failed(part, e, 'start');
+      }
     }
 
-    // The way in: a gear in the title bar of every plugin window, beside its ✕.
+    // Stops a part and removes everything it added.
+    function stop(part) {
+      if (part.state !== 'on') return;
+      part.state = 'off';
+      for (const fn of part.undo.reverse()) fn();
+      part.undo = [];
+      for (const n of part.nodes || []) n.remove();
+      part.nodes = [];
+      if (part.marks) document.querySelectorAll(part.marks).forEach(n => n.remove());
+      if (part.id === 'ui') {
+        for (const a of ['old', 'n', 'hide', 'kind', 'own'])
+          document.querySelectorAll('[data-ivu-' + a + ']').forEach(n => n.removeAttribute('data-ivu-' + a));
+      }
+    }
+
+    const halt = () => {
+      for (const p of parts) {
+        p.blocked = true;
+        stop(p);
+      }
+    };
+
+    function turn(part, on) {
+      off = off.filter(id => id !== part.id);
+      if (!on) off.push(part.id);
+      saveOff();
+      if (on) start(part);
+      else {
+        stop(part);
+        part.state = 'off';
+      }
+      paint();
+    }
+
+    // Adds the settings button to a window.
     function addGear(part) {
-        const el = document.getElementById(part.host), x = el && el.shadowRoot && el.shadowRoot.getElementById('close');
-        if (!x) return;
-        const b = make('button', '', x.className);
-        b.type = 'button';
-        b.id = 'aio-gear';
-        b.innerHTML = GEAR;
-        b.title = 'IdleVale Toolkit: parts and backups';
-        b.setAttribute('aria-label', b.title);
-        if (part.id === 'loot') b.style.marginRight = '4px';
-        b.addEventListener('click', () => setPage(true, part));
-        x.before(b);
+      const el = document.getElementById(part.host),
+        x = el && el.shadowRoot && el.shadowRoot.getElementById('close');
+      if (!x) return;
+      const b = make('button', '', x.className);
+      b.type = 'button';
+      b.id = 'aio-gear';
+      b.innerHTML = GEAR;
+      b.title = 'IdleVale Toolkit: parts and backups';
+      b.setAttribute('aria-label', b.title);
+      if (part.id === 'loot') b.style.marginRight = '4px';
+      b.addEventListener('click', () => setPage(true, part));
+      x.before(b);
     }
 
     const names = list => list.map(p => '"' + p.old + '"').join(' and ');
+
     function warnOld(list) {
-        notice('Still switched on in Tampermonkey: ' + names(list) + '. Turn ' + (list.length > 1 ? 'them' : 'it') +
-            ' off there and reload this page. Until then the old script keeps working and the same part of IdleVale Toolkit stays off, so nothing is recorded twice.', [RELOAD, CLOSE]);
+      notice(
+        'Still switched on in Tampermonkey: ' +
+          names(list) +
+          '. Turn ' +
+          (list.length > 1 ? 'them' : 'it') +
+          ' off there and reload this page. Until then the old script keeps working and the same part of IdleVale Toolkit stays off, so nothing is recorded twice.',
+        [RELOAD, CLOSE],
+      );
     }
 
-    // Starts everything that belongs in this tab.
+    // Starts the parts that run in this tab.
     function run() {
-        const wanted = parts.filter(p => !off.includes(p.id)), old = wanted.filter(copies);
-        for (const p of parts) p.state = old.includes(p) ? 'old' : 'off';
-        for (const p of wanted) if (!old.includes(p)) start(p);
-        if (old.length) warnOld(old);
-        corner();
-        paint();
-        return wanted.every(p => p.state === 'on' || p.state === 'other');
+      const wanted = parts.filter(p => !off.includes(p.id)),
+        old = wanted.filter(copies);
+      for (const p of parts) p.state = old.includes(p) ? 'old' : 'off';
+      for (const p of wanted) if (!old.includes(p)) start(p);
+      if (old.length) warnOld(old);
+      corner();
+      paint();
+      return wanted.every(p => p.state === 'on' || p.state === 'other');
     }
+
     function startAll() {
-        started = true;
-        if (run()) console.log('[IdleVale Toolkit] v' + VERSION + ' started successfully.');
+      started = true;
+      if (run()) console.log('[IdleVale Toolkit] v' + VERSION + ' started successfully.');
 
-        // An old script that loads later than this one: ours steps aside, so the two
-        // never write over each other.
-        let checks = 0;
-        const watch = setInterval(() => {
-            const late = parts.filter(p => p.state === 'on' && copies(p) > 1);
-            for (const p of late) { p.blocked = true; stop(p); p.state = 'old'; }
-            if (late.length) { warnOld(late); paint(); }
-            if (++checks >= 30) clearInterval(watch);
-        }, 1000);
-        setInterval(tick, 1000);
-        setInterval(yieldToOther, 250);
+      let checks = 0;
+      const watch = setInterval(() => {
+        const late = parts.filter(p => p.state === 'on' && copies(p) > 1);
+        for (const p of late) {
+          p.blocked = true;
+          stop(p);
+          p.state = 'old';
+        }
+        if (late.length) {
+          warnOld(late);
+          paint();
+        }
+        if (++checks >= 30) clearInterval(watch);
+      }, 1000);
+      setInterval(tick, 1000);
+      setInterval(yieldToOther, 250);
     }
 
-    // -------------------------------------------------------- one tab records
-    // All tabs see the same save and the same plugin data, so only one may count.
-    // The browser's own lock decides which: the tab that holds it. When that tab
-    // closes or crashes, the lock passes on by itself. The others run only what
-    // doesn't record, and none of them may write a part's `solo` keys.
+    // ------------------------------------------------------------
+    // Recording tab
+    // ------------------------------------------------------------
     let canLock = !!(navigator.locks && typeof BroadcastChannel === 'function');
     const channel = canLock ? new BroadcastChannel(HOST_ID) : null;
-    const tell = message => { if (channel) channel.postMessage(message); };
-    let recording = true, started = false;
-    let asking = null;                            // this tab's place in the queue for the lock
-    let freeLock = null;                          // set while this tab holds the lock
-    let onLock = null;                            // only while starting up
-    let held = 0;                                 // set while another tab restores a copy
-    let forcing = 0;                              // runs while another tab was asked to let go
+    const tell = message => {
+      if (channel) channel.postMessage(message);
+    };
+    let recording = true,
+      started = false;
+    let asking = null; // Queue for the lock
+    let freeLock = null; // Set while this tab holds the lock
+    let onLock = null; // Only while starting up
+    let held = 0; // Another tab is restoring a copy
+    let forcing = 0; // Waiting for another tab to let go
 
-    // Survives a reload of this tab, so that recording comes back to it.
+    // Remembers the recording tab across reloads.
     const FLAG = HOST_ID + '-recording';
-    const wasRecording = () => { try { return sessionStorage.getItem(FLAG) === '1'; } catch (e) { return false; } };
-    const flag = on => { try { if (on) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG); } catch (e) { /* not kept */ } };
+    const wasRecording = () => {
+      try {
+        return sessionStorage.getItem(FLAG) === '1';
+      } catch (e) {
+        return false;
+      }
+    };
+    const flag = on => {
+      try {
+        if (on) sessionStorage.setItem(FLAG, '1');
+        else sessionStorage.removeItem(FLAG);
+      } catch (e) {}
+    };
 
-    // how: 'free' asks only whether the lock is free right now, 'steal' takes it,
-    // and nothing means waiting in line for it.
     function queue(how) {
-        if (asking) asking.abort();
-        const mine = asking = how ? null : new AbortController();
-        const options = how === 'free' ? { ifAvailable: true } : how === 'steal' ? { steal: true } : { signal: mine.signal };
-        navigator.locks.request(HOST_ID, options, lock => {
-            if (!lock) { if (onLock) onLock(); return null; }
-            asking = null;
-            clearTimeout(forcing);
-            // The other tab's last saves may need a moment to arrive here.
-            if (onLock) onLock(); else setTimeout(() => { if (freeLock && !held) become(true); }, 300);
-            return new Promise(free => { freeLock = free; });
-        }).catch(() => {
-            if (mine && mine.signal.aborted) return;                   // replaced by a newer request
-            if (freeLock) { freeLock = null; become(false); queue(); return; }  // another tab took it
-            canLock = false;                                           // locks don't work here: record, as before
-            if (onLock) onLock(); else become(true);
+      if (asking) asking.abort();
+      const mine = (asking = how ? null : new AbortController());
+      const options =
+        how === 'free' ? { ifAvailable: true } : how === 'steal' ? { steal: true } : { signal: mine.signal };
+      navigator.locks
+        .request(HOST_ID, options, lock => {
+          if (!lock) {
+            if (onLock) onLock();
+            return null;
+          }
+          asking = null;
+          clearTimeout(forcing);
+          if (onLock) onLock();
+          else
+            setTimeout(() => {
+              if (freeLock && !held) become(true);
+            }, 300);
+          return new Promise(free => {
+            freeLock = free;
+          });
+        })
+        .catch(() => {
+          if (mine && mine.signal.aborted) return;
+          if (freeLock) {
+            freeLock = null;
+            become(false);
+            queue();
+            return;
+          }
+          canLock = false;
+          if (onLock) onLock();
+          else become(true);
         });
     }
-    // Recording starts or ends in this tab: everything starts afresh from what is saved.
+
+    // Starts or stops recording in this tab.
     function become(role) {
-        for (const p of parts) stop(p);           // while it still may save, if it was recording
-        recording = role;
-        flag(role);
-        if (role) settleMove();
-        if (started) run();
+      for (const p of parts) stop(p);
+      recording = role;
+      flag(role);
+      if (role) settleMove();
+      if (started) run();
     }
+
     function settleMove() {
-        try { finishMove(); } catch (e) { notice('Your characters’ totals could not be put in place, but they are all still there. Make room in this site’s storage and reload the page. Error: ' + why(e), [RELOAD]); }
+      try {
+        finishMove();
+      } catch (e) {
+        notice(
+          'Your characters’ totals could not be put in place, but they are all still there. Make room in this site’s storage and reload the page. Error: ' +
+            why(e),
+          [RELOAD],
+        );
+      }
     }
+
     function letGo() {
-        const free = freeLock;
-        become(false);
-        freeLock = null;
-        free();
-        queue();
+      const free = freeLock;
+      become(false);
+      freeLock = null;
+      free();
+      queue();
     }
+
     function takeOver() {
-        tell({ want: true });
-        clearTimeout(forcing);
-        forcing = setTimeout(() => { if (canLock && !freeLock) queue('steal'); }, 3000);    // the other tab doesn't answer
+      tell({ want: true });
+      clearTimeout(forcing);
+      forcing = setTimeout(() => {
+        if (canLock && !freeLock) queue('steal');
+      }, 3000);
     }
+
     async function findRole() {
-        if (!canLock) return;
-        const answer = new Promise(ok => { onLock = () => ok(true); queue('free'); }).catch(() => false);
-        if (!await Promise.race([answer, wait(3000)])) canLock = false;              // no answer: record, as before
-        if (canLock && !freeLock) {
-            const got = new Promise(ok => { onLock = ok; });
-            queue();
-            if (wasRecording() || playing()) {
-                takeOver();
-                await Promise.race([got, wait(1500)]);
-                await wait(300);
-            }
+      if (!canLock) return;
+      const answer = new Promise(ok => {
+        onLock = () => ok(true);
+        queue('free');
+      }).catch(() => false);
+      if (!(await Promise.race([answer, wait(3000)]))) canLock = false;
+      if (canLock && !freeLock) {
+        const got = new Promise(ok => {
+          onLock = ok;
+        });
+        queue();
+        if (wasRecording() || playing()) {
+          takeOver();
+          await Promise.race([got, wait(1500)]);
+          await wait(300);
         }
-        onLock = null;
-        recording = !!freeLock || !canLock;
-        flag(recording);
+      }
+      onLock = null;
+      recording = !!freeLock || !canLock;
+      flag(recording);
     }
-    if (channel) channel.onmessage = async e => {
+
+    if (channel)
+      channel.onmessage = async e => {
         const m = e.data || {};
-        if (m.want) clearTimeout(forcing);        // the other tab asked last, so it goes first
-        if (m.want) { if (freeLock) letGo(); else if (canLock) queue(); }   // whoever asked is now first in line
-        // Another tab restores a copy: stand still until its data has arrived here,
-        // or for 20 seconds if that tab is never heard from again.
-        const resume = () => { clearTimeout(held); held = 0; become(!!freeLock || !canLock); };
-        if (m.hold && started) { halt(); held = setTimeout(resume, 20000); }
-        if (m.go && held) {
-            for (let i = 0; i < 50 && Object.keys(m.go).some(k => localStorage.getItem(k) !== m.go[k]); i++) await wait(100);
-            if (held) resume();
+        if (m.want) clearTimeout(forcing);
+        if (m.want) {
+          if (freeLock) letGo();
+          else if (canLock) queue();
         }
-    };
+        const resume = () => {
+          clearTimeout(held);
+          held = 0;
+          become(!!freeLock || !canLock);
+        };
+        if (m.hold && started) {
+          halt();
+          held = setTimeout(resume, 20000);
+        }
+        if (m.go && held) {
+          for (let i = 0; i < 50 && Object.keys(m.go).some(k => localStorage.getItem(k) !== m.go[k]); i++)
+            await wait(100);
+          if (held) resume();
+        }
+      };
 
-    // The game runs in one tab at a time. Opening another moves it there and pauses the
-    // old one behind "You're playing in another tab", with a "Play here" button. Recording
-    // follows it: when this tab gets into the game, when Play here is clicked, and, in
-    // case neither was noticed, when saves change without the browser reporting them from
-    // another tab, because then they were written here.
+    // Follows the tab that the game is played in.
     const playing = () => !!moreButton() && !document.body.classList.contains('titling');
-    let inGame = false, here = 0, hereText = null;
-    function followGame() {
-        const was = inGame;
-        inGame = playing();
-        if (recording || !parts.some(p => p.state === 'other')) { here = 0; return; }
-        if (inGame && !was) { takeOver(); return; }
-        const text = localStorage.getItem(GAME_KEY);
-        if (text === hereText) return;
-        if (hereText !== null) here++;
-        hereText = text;
-        if (here >= 2) { here = 0; takeOver(); }
-    }
-    document.addEventListener('click', e => {
-        const t = e.composedPath()[0];
-        if (started && !recording && t && t.textContent && t.textContent.length < 40 && t.textContent.trim() === 'Play here') takeOver();
-    }, true);
+    let inGame = false,
+      here = 0,
+      hereText = null;
 
-    // Settings changed in another tab: use them here too, so that this tab doesn't
-    // put the old ones back.
+    function followGame() {
+      const was = inGame;
+      inGame = playing();
+      if (recording || !parts.some(p => p.state === 'other')) {
+        here = 0;
+        return;
+      }
+      if (inGame && !was) {
+        takeOver();
+        return;
+      }
+      const text = localStorage.getItem(GAME_KEY);
+      if (text === hereText) return;
+      if (hereText !== null) here++;
+      hereText = text;
+      if (here >= 2) {
+        here = 0;
+        takeOver();
+      }
+    }
+
+    document.addEventListener(
+      'click',
+      e => {
+        const t = e.composedPath()[0];
+        if (
+          started &&
+          !recording &&
+          t &&
+          t.textContent &&
+          t.textContent.length < 40 &&
+          t.textContent.trim() === 'Play here'
+        )
+          takeOver();
+      },
+      true,
+    );
+
     let refreshing = 0;
     PAGE.addEventListener('storage', e => {
-        if (!started) return;
-        if (e.key === GAME_KEY) { here = 0; hereText = e.newValue; }   // written by the other tab
-        if (e.key === OWN_KEY) {
-            readOff();
-            if (seen === VERSION) unnote(newsText);          // read in another tab
-            for (const p of parts) {
-                if (!off.includes(p.id)) { if (p.state === 'off') start(p); } else if (p.state !== 'off') { stop(p); p.state = 'off'; }
-            }
-            corner();
-            paint();
+      if (!started) return;
+      if (e.key === GAME_KEY) {
+        here = 0;
+        hereText = e.newValue;
+      }
+      if (e.key === OWN_KEY) {
+        readOff();
+        if (seen === VERSION) unnote(newsText);
+        for (const p of parts) {
+          if (!off.includes(p.id)) {
+            if (p.state === 'off') start(p);
+          } else if (p.state !== 'off') {
+            stop(p);
+            p.state = 'off';
+          }
         }
-        const part = parts.find(p => p.keys.includes(e.key) && !p.solo.includes(e.key));
-        if (part) {
-            clearTimeout(refreshing);
-            refreshing = setTimeout(() => { if (part.state === 'on') { stop(part); start(part); } }, 500);
-        }
+        corner();
+        paint();
+      }
+      const part = parts.find(p => p.keys.includes(e.key) && !p.solo.includes(e.key));
+      if (part) {
+        clearTimeout(refreshing);
+        refreshing = setTimeout(() => {
+          if (part.state === 'on') {
+            stop(part);
+            start(part);
+          }
+        }, 500);
+      }
     });
 
-    // --------------------------------------------------- the bar and the windows
-    // One place makes the plugin's buttons in the game's bar and puts them back when
-    // the game redraws it, keeps one window open at a time, the game's own included,
-    // and places every window. A window is:
-    //   el              what to place; show(on) shows or hides it
-    //   label, name     its button's name for the game and for saved layouts, and the
-    //                   word under the icon. None: a window without a button
-    //   mark, icon      the button's data attribute, and what draws its icon
-    //   onButton, onBar told about a new button, and about a new bar
-    //   anchor          what to open beside when that isn't the bar
-    //   typing          Escape is left alone while typing in one of its fields
-    const wins = [];                              // in bar order
-    let current = null;                           // the one that is open
-    let stuck = false;                            // a game window that wouldn't close for it
-    let bar = null, barWatch = null, barSize = null;
+    // ------------------------------------------------------------
+    // Bar and windows
+    // ------------------------------------------------------------
+    const wins = []; // In bar order
+    let current = null; // Open window
+    let stuck = false;
+    let bar = null,
+      barWatch = null,
+      barSize = null;
     const shown = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-    const moreButton = () => { const b = document.querySelector('.dock-b[data-v="more"]'); return b && b.parentElement ? b : null; };
+    const moreButton = () => {
+      const b = document.querySelector('.dock-b[data-v="more"]');
+      return b && b.parentElement ? b : null;
+    };
 
-    let shape = {};                               // from Style: h height on screen, z size in percent
+    let shape = {};
+
     function addWindow(spec, at) {
-        const w = Object.assign(spec, { at, button: null, bar: null, lost: null, flashes: {} });
-        w.handle = {
-            set: on => setWindow(w, on),
-            place,
-            shape(o) { shape = { ...o, by: w }; place(); },
-            buttons: () => buttonsOf(w),
-            flash: (kind, color, words) => flash(w, kind, color, words)
-        };
-        wins.push(w);
-        wins.sort((a, b) => a.at - b.at);
-        w.el.style.width = 'min(380px, calc(100vw - 20px))';
-        return w;
+      const w = Object.assign(spec, { at, button: null, bar: null, lost: null, flashes: {} });
+      w.handle = {
+        set: on => setWindow(w, on),
+        place,
+        shape(o) {
+          shape = { ...o, by: w };
+          place();
+        },
+        buttons: () => buttonsOf(w),
+        flash: (kind, color, words) => flash(w, kind, color, words),
+      };
+      wins.push(w);
+      wins.sort((a, b) => a.at - b.at);
+      w.el.style.width = 'min(380px, calc(100vw - 20px))';
+      return w;
     }
+
     function dropWindow(w) {
-        if (current === w) current = null;
-        if (wins.includes(w)) wins.splice(wins.indexOf(w), 1);
-        if (w.button) w.button.remove();
-        if (w.lost) w.lost.remove();
-        if (shape.by === w) shape = {};
+      if (current === w) current = null;
+      if (wins.includes(w)) wins.splice(wins.indexOf(w), 1);
+      if (w.button) w.button.remove();
+      if (w.lost) w.lost.remove();
+      if (shape.by === w) shape = {};
     }
 
-    // A copy of the game's More button, so its tile, label, hover and size are the
-    // game's own. Without its data attributes, the game never sees a click on it.
+    // Copies the game's More button, to match its look.
     function makeButton(w, more) {
-        const b = more.cloneNode(true);
-        for (const a of [...b.attributes]) if (/^(data-|on)/i.test(a.name) || a.name === 'id') b.removeAttribute(a.name);
-        b.title = w.label;
-        b.setAttribute('aria-label', w.label);
-        b.setAttribute(w.mark, 'dock');
-        const old = b.querySelector('img, svg'), art = w.icon(old, more.parentElement);
-        if (art) { if (old) old.replaceWith(art); else b.prepend(art); }
-        const text = b.querySelector('.dock-n'), dot = b.querySelector('.dot');
-        if (text) text.textContent = w.name;
-        if (dot) dot.remove();                    // More's own notification mark
-        b.addEventListener('click', () => setWindow(w, current !== w));
-        return b;
-    }
-    function showLit(w) {
-        if (!w.button) return;
-        w.button.classList.toggle('on', current === w);
-        w.button.setAttribute('aria-pressed', String(current === w));
-    }
-    function ensureButtons() {
-        const more = moreButton(), row = more && more.parentElement;
-        if (row && row !== bar) {
-            bar = row;
-            if (barWatch) { barWatch.disconnect(); barSize.disconnect(); }
-            barWatch = new MutationObserver(ensureButtons);
-            barWatch.observe(bar, { childList: true });
-            barSize = new ResizeObserver(later(place));
-            barSize.observe(bar);
-        }
-        let made = false;
-        for (const w of [...wins]) {
-            if (!row || !w.label) continue;
-            if (!(w.button && w.button.isConnected)) {
-                const next = wins.slice(wins.indexOf(w) + 1).find(v => v.button && v.button.parentElement === row);
-                w.button = makeButton(w, more);
-                if (!wins.includes(w)) continue;                       // its part just failed and was stopped
-                row.insertBefore(w.button, next ? next.button : more);
-                showLit(w);
-                if (w.onButton) w.onButton(w.button);
-                made = true;
-            }
-            if (w.bar !== row) { w.bar = row; if (w.onBar) w.onBar(row); }
-        }
-        if (made) place();
-        lostButtons();
-    }
-    // The game's bar can't be found, 10 seconds after loading: plain buttons in the
-    // corner instead, so that no window is ever out of reach.
-    function lostButtons() {
-        const lost = !moreButton() && Date.now() - loadedAt > 10000;
-        for (const w of wins) {
-            if (!w.label || w.anchor) continue;   // that part has a corner button of its own
-            if (lost && !w.lost) {
-                w.lost = make('button', w.name);
-                w.lost.setAttribute('aria-label', w.label);
-                w.lost.addEventListener('click', () => setWindow(w, current !== w));
-                $('lost').append(w.lost);
-            } else if (!lost && w.lost) { w.lost.remove(); w.lost = null; }
-        }
-        if ($('lost').hidden !== !lost) $('lost').hidden = !lost;
+      const b = more.cloneNode(true);
+      for (const a of [...b.attributes]) if (/^(data-|on)/i.test(a.name) || a.name === 'id') b.removeAttribute(a.name);
+      b.title = w.title || w.label;
+      b.setAttribute('aria-label', w.label);
+      b.setAttribute(w.mark, 'dock');
+      const old = b.querySelector('img, svg'),
+        art = w.icon(old, more.parentElement);
+      if (art) {
+        if (old) old.replaceWith(art);
+        else b.prepend(art);
+      }
+      const text = b.querySelector('.dock-n'),
+        dot = b.querySelector('.dot');
+      if (text) text.textContent = w.name;
+      if (dot) dot.remove();
+      b.addEventListener('click', () => setWindow(w, current !== w));
+      return b;
     }
 
-    // ---------------------------------------------------------------- alerts
-    // A button can flash for several reasons at once and shows the first of these. The
-    // class and the color's name are what Style looks for: it passes the flash of a hidden
-    // button on. A rare drop ends when Loot says so, the others with a click anywhere.
+    function showLit(w) {
+      if (!w.button) return;
+      w.button.classList.toggle('on', current === w);
+      w.button.setAttribute('aria-pressed', String(current === w));
+    }
+
+    function ensureButtons() {
+      const more = moreButton(),
+        row = more && more.parentElement;
+      if (row && row !== bar) {
+        bar = row;
+        if (barWatch) {
+          barWatch.disconnect();
+          barSize.disconnect();
+        }
+        barWatch = new MutationObserver(ensureButtons);
+        barWatch.observe(bar, { childList: true });
+        barSize = new ResizeObserver(later(place));
+        barSize.observe(bar);
+      }
+      let made = false;
+      for (const w of [...wins]) {
+        if (!row || !w.label) continue;
+        if (!(w.button && w.button.isConnected)) {
+          const next = wins.slice(wins.indexOf(w) + 1).find(v => v.button && v.button.parentElement === row);
+          w.button = makeButton(w, more);
+          if (!wins.includes(w)) continue;
+          row.insertBefore(w.button, next ? next.button : more);
+          showLit(w);
+          if (w.onButton) w.onButton(w.button);
+          made = true;
+        }
+        if (w.bar !== row) {
+          w.bar = row;
+          if (w.onBar) w.onBar(row);
+        }
+      }
+      if (made) place();
+      lostButtons();
+    }
+
+    function lostButtons() {
+      const lost = !moreButton() && Date.now() - loadedAt > 10000;
+      for (const w of wins) {
+        if (!w.label || w.anchor) continue;
+        if (lost && !w.lost) {
+          w.lost = make('button', w.name);
+          w.lost.setAttribute('aria-label', w.label);
+          w.lost.addEventListener('click', () => setWindow(w, current !== w));
+          $('lost').append(w.lost);
+        } else if (!lost && w.lost) {
+          w.lost.remove();
+          w.lost = null;
+        }
+      }
+      if ($('lost').hidden !== !lost) $('lost').hidden = !lost;
+    }
+
+    // ------------------------------------------------------------
+    // Alerts
+    // ------------------------------------------------------------
     const FLASHES = ['raid', 'stop', 'goal', 'rare', 'low'];
     const buttonsOf = w => [w.button, w.lost].filter(Boolean);
+
     function flash(w, kind, color, words) {
-        if (color) w.flashes[kind] = { color, words: words || '' }; else delete w.flashes[kind];
-        drawFlash(w);
+      if (color) w.flashes[kind] = { color, words: words || '' };
+      else delete w.flashes[kind];
+      drawFlash(w);
     }
+
     function drawFlash(w) {
-        const f = FLASHES.map(k => w.flashes[k]).find(Boolean), title = w.label + (f && f.words ? '\n' + f.words : '');
-        for (const b of buttonsOf(w)) {
-            if (f && b.style.getPropertyValue('--ivt-flash') !== f.color) b.style.setProperty('--ivt-flash', f.color);
-            if (b.classList.contains('ivt-flash') !== !!f) b.classList.toggle('ivt-flash', !!f);
-            if (w.label && b.title !== title) b.title = title;
-        }
+      const f = FLASHES.map(k => w.flashes[k]).find(Boolean),
+        title = (w.title || w.label) + (f && f.words ? '\n' + f.words : '');
+      for (const b of buttonsOf(w)) {
+        if (f && b.style.getPropertyValue('--ivt-flash') !== f.color) b.style.setProperty('--ivt-flash', f.color);
+        if (b.classList.contains('ivt-flash') !== !!f) b.classList.toggle('ivt-flash', !!f);
+        if (w.label && b.title !== title) b.title = title;
+      }
     }
+
     let audio = null;
     const sound = () => {
-        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        if (audio.state === 'suspended') audio.resume();
-        return audio;
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      return audio;
     };
+
     function chime(notes) {
-        try {
-            notes.forEach((hz, i) => {
-                const a = sound(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.16;
-                o.type = 'sine';
-                o.frequency.value = hz;
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-                o.connect(g).connect(a.destination);
-                o.start(t);
-                o.stop(t + 0.32);
-            });
-        } catch (e) { /* no sound here */ }
+      try {
+        notes.forEach((hz, i) => {
+          const a = sound(),
+            o = a.createOscillator(),
+            g = a.createGain(),
+            t = a.currentTime + i * 0.16;
+          o.type = 'sine';
+          o.frequency.value = hz;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+          o.connect(g).connect(a.destination);
+          o.start(t);
+          o.stop(t + 0.32);
+        });
+      } catch (e) {}
     }
 
-    // Outside the page, for when the game isn't in front: only Tampermonkey can do this.
-    // `highlight` brings this tab forward in its window and asks for the window as well.
-    // While you are busy in another program, Windows flashes its button instead. When
-    // another tab of the same window is in use, that would pull you out of it, so then it
-    // is a notification. A page can't ask which of the two it is, only see how you left:
-    // the mouse out over the top, where the tabs are, or Ctrl, and then hidden.
     const canCall = typeof GM_notification === 'function';
-    let overTop = false, ctrlAt = 0, otherTab = document.hidden;
+    let overTop = false,
+      ctrlAt = 0,
+      otherTab = document.hidden;
     if (canCall) {
-        const root = document.documentElement;
-        root.addEventListener('mouseleave', e => { overTop = e.clientY <= 5; }, { passive: true });
-        root.addEventListener('mouseenter', () => { overTop = false; }, { passive: true });
-        document.addEventListener('keydown', e => { if (e.key === 'Control' || e.ctrlKey) ctrlAt = Date.now(); }, { capture: true, passive: true });
-        document.addEventListener('visibilitychange', () => { otherTab = document.hidden && (overTop || Date.now() - ctrlAt < 1500); });
-    }
-    function callOut(text, how) {
-        const { taskbar, notify } = how || alerts;
-        if (!canCall || document.hasFocus()) return;
-        const minimized = PAGE.screenX < -30000, instead = otherTab && document.hidden && !minimized;
-        const front = () => { try { GM_notification({ highlight: true }); } catch (e) { /* not possible here */ } };
-        if (taskbar && !instead) front();
-        if (notify || (taskbar && instead)) try {
-            GM_notification({ title: 'IdleVale', text, tag: HOST_ID, silent: true, timeout: 20000, onclick: front });
-        } catch (e) { /* not possible here */ }
-    }
-    // how: {taskbar, notify}, if not as set for the others. After a raid you are idle, and
-    // one message about that is enough.
-    let raidTold = 0;
-    function alarm(kind, text, notes, how) {
-        const t = Date.now();
-        if (kind === 'raid') raidTold = t; else if (kind === 'stop' && t - raidTold < 60000) return;
-        if (notes && alerts.sound) chime(notes);
-        if (kind !== 'rare' || alerts.rare) callOut(text, how);
+      const root = document.documentElement;
+      root.addEventListener(
+        'mouseleave',
+        e => {
+          overTop = e.clientY <= 5;
+        },
+        { passive: true },
+      );
+      root.addEventListener(
+        'mouseenter',
+        () => {
+          overTop = false;
+        },
+        { passive: true },
+      );
+      document.addEventListener(
+        'keydown',
+        e => {
+          if (e.key === 'Control' || e.ctrlKey) ctrlAt = Date.now();
+        },
+        { capture: true, passive: true },
+      );
+      document.addEventListener('visibilitychange', () => {
+        otherTab = document.hidden && (overTop || Date.now() - ctrlAt < 1500);
+      });
     }
 
-    // You were doing something, and now you aren't: the status box says "Idle", or the game
-    // said "Out of materials" and nothing in the box has moved since. Not when you clicked
-    // since the work ended or just before, because then you stopped it yourself or walked on.
-    const IDLE_MS = 8000, OUT_MS = 10000, WORK_MS = 20000, CLICK_MS = 3000;
-    let clickAt = 0, work = '', workSince = 0, workAt = 0, fighting = false, idleSince = 0, outAt = 0, rowText = '', rowAt = 0;
-    document.addEventListener('pointerdown', e => {
+    function callOut(text, how) {
+      const { taskbar, notify } = how || alerts;
+      if (!canCall || document.hasFocus()) return;
+      const minimized = PAGE.screenX < -30000,
+        instead = otherTab && document.hidden && !minimized;
+      const front = () => {
+        try {
+          GM_notification({ highlight: true });
+        } catch (e) {}
+      };
+      if (taskbar && !instead) front();
+      if (notify || (taskbar && instead))
+        try {
+          GM_notification({ title: 'IdleVale', text, tag: HOST_ID, silent: true, timeout: 20000, onclick: front });
+        } catch (e) {}
+    }
+
+    // Shows an alert as a flash, sound, taskbar highlight or notification.
+    let raidTold = 0;
+
+    function alarm(kind, text, notes, how) {
+      const t = Date.now();
+      if (kind === 'raid') raidTold = t;
+      else if (kind === 'stop' && t - raidTold < 60000) return;
+      if (notes && alerts.sound) chime(notes);
+      if (kind !== 'rare' || alerts.rare) callOut(text, how);
+    }
+
+    const IDLE_MS = 8000,
+      OUT_MS = 10000,
+      WORK_MS = 20000,
+      CLICK_MS = 3000;
+    let clickAt = 0,
+      work = '',
+      workSince = 0,
+      workAt = 0,
+      fighting = false,
+      idleSince = 0,
+      outAt = 0,
+      rowText = '',
+      rowAt = 0;
+    document.addEventListener(
+      'pointerdown',
+      e => {
         if (!e.isTrusted) return;
         clickAt = Date.now();
-        if (alerts.sound) try { sound(); } catch (x) { /* no sound here */ }   // browsers want a click first
+        if (alerts.sound)
+          try {
+            sound();
+          } catch (x) {}
         for (const w of wins) for (const k in w.flashes) if (k !== 'rare') flash(w, k);
-    }, { capture: true, passive: true });
-    chatFns.add(line => { if (/^out of (materials|supplies)\b/i.test(line)) outAt = Date.now(); });
+      },
+      { capture: true, passive: true },
+    );
+    chatFns.add(line => {
+      if (/^out of (materials|supplies)\b/i.test(line)) outAt = Date.now();
+    });
+
     function watchWork() {
-        const t = Date.now(), d = doing();
-        if (!alerts.stop || !recording || !playing()) { work = ''; workSince = idleSince = outAt = 0; return; }
-        if (!d.what) return;
-        const row = document.querySelector('#status .st-row').textContent;
-        if (row !== rowText) { rowText = row; rowAt = t; }
-        if (!/^idle\b/i.test(d.what)) {
-            idleSince = 0;
-            if (!/^(walk|runn|travel|approach|teleport|wait|rest)/i.test(d.what)) {
-                if (!workSince) workSince = t;
-                workAt = t;
-                work = d.what;
-                fighting = d.fight;
-            }
-            if (outAt && (clickAt > outAt || rowAt > outAt + 3000)) outAt = 0;      // it goes on
-            if (work && outAt && t - outAt >= OUT_MS) stopped(t, 'Out of materials. ');
-            return;
+      const t = Date.now(),
+        d = doing();
+      if (!alerts.stop || !recording || !playing()) {
+        work = '';
+        workSince = idleSince = outAt = 0;
+        return;
+      }
+      if (!d.what) return;
+      const row = document.querySelector('#status .st-row').textContent;
+      if (row !== rowText) {
+        rowText = row;
+        rowAt = t;
+      }
+      if (!/^idle\b/i.test(d.what)) {
+        idleSince = 0;
+        if (!/^(walk|runn|travel|approach|teleport|wait|rest)/i.test(d.what)) {
+          if (!workSince) workSince = t;
+          workAt = t;
+          work = d.what;
+          fighting = d.fight;
         }
-        if (!idleSince) idleSince = t;
-        if (t - idleSince < IDLE_MS) return;
-        const own = clickAt > workAt - CLICK_MS, long = workAt - workSince >= WORK_MS;
-        if (work && long && !own) stopped(idleSince, outAt ? 'Out of materials. ' : '');
-        work = '';
-        workSince = outAt = 0;
-    }
-    function stopped(at, reason) {
-        const w = wins.find(v => v.label === (fighting ? 'Loot Tracker' : 'Skilling Tracker')) || wins.find(v => v.label);
-        const time = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        const text = 'You stopped at ' + time + '. ' + reason + 'Last: ' + work;
-        if (w) flash(w, 'stop', '#ff6b6b', text);
-        alarm('stop', text, [587, 440]);
-        work = '';
-        workSince = outAt = 0;
+        if (outAt && (clickAt > outAt || rowAt > outAt + 3000)) outAt = 0;
+        if (work && outAt && t - outAt >= OUT_MS) stopped(t, 'Out of materials. ');
+        return;
+      }
+      if (!idleSince) idleSince = t;
+      if (t - idleSince < IDLE_MS) return;
+      const own = clickAt > workAt - CLICK_MS,
+        long = workAt - workSince >= WORK_MS;
+      if (work && long && !own) stopped(idleSince, outAt ? 'Out of materials. ' : '');
+      work = '';
+      workSince = outAt = 0;
     }
 
-    // ---- one at a time
+    function stopped(at, reason) {
+      const w = wins.find(v => v.label === (fighting ? 'Loot Tracker' : 'Skilling Tracker')) || wins.find(v => v.label);
+      const time = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const text = 'You stopped at ' + time + '. ' + reason + 'Last: ' + work;
+      if (w) flash(w, 'stop', '#ff6b6b', text);
+      alarm('stop', text, [587, 440]);
+      work = '';
+      workSince = outAt = 0;
+    }
+
+    // ------------------------------------------------------------
+    // One open window at a time
+    // ------------------------------------------------------------
     const mine = b => wins.some(w => w.button === b);
-    const gameWindow = () => { const w = document.getElementById('window'); return shown(w) ? w : null; };
+    const gameWindow = () => {
+      const w = document.getElementById('window');
+      return shown(w) ? w : null;
+    };
     const otherOpen = () => [...document.querySelectorAll('.dock-b.on')].some(b => !mine(b)) || !!gameWindow();
+
     function closeGame() {
-        for (const b of document.querySelectorAll('.dock-b')) if (!mine(b) && (b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true')) b.click();
-        // The bank and other places you walk to have no button on the bar.
-        const w = gameWindow(), x = w && w.querySelector('[data-act="close"]');
-        if (x) x.click();
+      for (const b of document.querySelectorAll('.dock-b'))
+        if (!mine(b) && (b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true')) b.click();
+      // Closes the game's open window.
+      const w = gameWindow(),
+        x = w && w.querySelector('[data-act="close"]');
+      if (x) x.click();
     }
+
     function setWindow(w, on) {
-        if (on === (current === w) || !wins.includes(w)) return;
-        if (current) shut();
-        if (!on) return;
-        closeGame();
-        ensureButtons();                          // closing a panel can make the game redraw its bar
-        stuck = otherOpen();                      // one that won't close must not close this
-        current = w;
-        showLit(w);
-        w.show(true);
-        place();
-        follow(900);
+      if (on === (current === w) || !wins.includes(w)) return;
+      if (current) shut();
+      if (!on) return;
+      closeGame();
+      ensureButtons();
+      stuck = otherOpen();
+      current = w;
+      showLit(w);
+      w.show(true);
+      place();
+      follow(900);
     }
+
     function shut() {
-        const w = current;
-        current = null;
-        showLit(w);
-        w.show(false);
+      const w = current;
+      current = null;
+      showLit(w);
+      w.show(false);
     }
+
     function yieldToOther() {
-        if (!current) return;
-        if (stuck && !otherOpen()) stuck = false;
-        else if (!stuck && otherOpen()) shut();
+      if (!current) return;
+      if (stuck && !otherOpen()) stuck = false;
+      else if (!stuck && otherOpen()) shut();
     }
-    // The click itself is left alone, so the game still gets it.
-    document.addEventListener('click', e => {
+
+    document.addEventListener(
+      'click',
+      e => {
         const b = current && e.target && e.target.closest ? e.target.closest('.dock-b') : null;
         if (b && b !== current.button) shut();
-    }, true);
+      },
+      true,
+    );
     document.addEventListener('keydown', e => {
-        if (!current) return;
-        const t = e.composedPath()[0];
-        if (e.key !== 'Escape') setTimeout(yieldToOther, 60);          // a window opened by hotkey
-        else if (!(current.typing && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) shut();
+      if (!current) return;
+      const t = e.composedPath()[0];
+      if (e.key !== 'Escape')
+        setTimeout(yieldToOther, 60); // Opened by hotkey
+      else if (!(current.typing && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) shut();
     });
 
-    // ---- beside the bar, on the side with more room, wherever the bar is
-    // The box drawn around the buttons. It is the bar itself today, but could be
-    // something larger around the row they are in.
+    // ------------------------------------------------------------
+    // Window placement
+    // ------------------------------------------------------------
     function drawnBar(row) {
-        for (let e = row, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) {
-            const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || [], h = e.getBoundingClientRect().height;
-            if (c.length >= 3 && (c.length === 3 || c[3] > .3) && h > 20 && h < 240) return e;
-        }
-        return row;
+      for (let e = row, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) {
+        const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || [],
+          h = e.getBoundingClientRect().height;
+        if (c.length >= 3 && (c.length === 3 || c[3] > 0.3) && h > 20 && h < 240) return e;
+      }
+      return row;
     }
-    // The rectangle to open beside, or null, and whether it is a bar on its side.
-    function anchorOf(w) {
-        const other = w && w.anchor ? w.anchor() : null, row = document.getElementById('dock') || (bar && bar.isConnected ? bar : null), e = other || (row && drawnBar(row));
-        const r = e && e.isConnected ? e.getBoundingClientRect() : null;
-        return r && r.width ? [r, !other && /^column/.test(getComputedStyle(e).flexDirection)] : [null, false];
-    }
-    function spot([r, column], gap, height) {
-        const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, px = n => Math.round(n) + 'px';
-        const s = { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' };
-        if (!r) return [Object.assign(s, { right: px(EDGE), bottom: '64px' }), vh - 64 - EDGE];
-        const side = r.left + r.width / 2 > vw / 2 ? 'right' : 'left';
-        if (column) {
-            const top = Math.round(Math.max(EDGE, Math.min(r.top, vh - height - EDGE)));
-            return [Object.assign(s, { [side]: px(side === 'right' ? vw - r.left + 6 : r.right + 6), top: px(top) }), vh - top - EDGE];
-        }
-        const above = r.top + r.height / 2 > vh / 2;
-        return [Object.assign(s, { [side]: px(Math.max(EDGE, side === 'right' ? vw - r.right : r.left)), [above ? 'bottom' : 'top']: px((above ? vh - r.top : r.bottom) + gap) }),
-            Math.round(above ? r.top : vh - r.bottom) - 14];
-    }
-    function place() {
-        if (!current) return;
-        // Compact: the whole window is drawn smaller, so its own sizes count in smaller pixels.
-        // Bigger or smaller by Style works the same way, and leaves the height alone.
-        const can = CSS.supports('zoom', '0.8'), small = can && alerts.compact ? 0.8 : 1, z = +(small * (can && shape.z || 100) / 100).toFixed(3);
-        const want = (shape.h || HEIGHT) * small, [s, room] = spot(anchorOf(current), 4, want);
-        for (const k in s) if (s[k] !== 'auto') s[k] = Math.round(parseFloat(s[k]) / z) + 'px';
-        Object.assign(current.el.style, s, { zoom: z === 1 ? '' : String(z), height: Math.round(Math.max(200, Math.min(want, room) / z)) + 'px' });
-    }
-    // Stays on the bar while the game redraws or animates it.
-    let followUntil = 0, following = false;
-    function follow(ms) {
-        followUntil = Math.max(followUntil, performance.now() + ms);
-        if (following) return;
-        following = true;
-        const step = () => {
-            if (!current || performance.now() > followUntil) { following = false; return; }
-            place();
-            requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-    }
-    PAGE.addEventListener('resize', () => { place(); follow(300); corner(); });
 
-    // ---------------------------------------------------------------- the page
-    const page = addWindow({
+    // Position and direction of the bar.
+    function anchorOf(w) {
+      const other = w && w.anchor ? w.anchor() : null,
+        row = document.getElementById('dock') || (bar && bar.isConnected ? bar : null),
+        e = other || (row && drawnBar(row));
+      const r = e && e.isConnected ? e.getBoundingClientRect() : null;
+      return r && r.width ? [r, !other && /^column/.test(getComputedStyle(e).flexDirection)] : [null, false];
+    }
+
+    function spot([r, column], gap, height) {
+      const vw = document.documentElement.clientWidth || innerWidth,
+        vh = innerHeight,
+        px = n => Math.round(n) + 'px';
+      const s = { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' };
+      if (!r) return [Object.assign(s, { right: px(EDGE), bottom: '64px' }), vh - 64 - EDGE];
+      const side = r.left + r.width / 2 > vw / 2 ? 'right' : 'left';
+      if (column) {
+        const top = Math.round(Math.max(EDGE, Math.min(r.top, vh - height - EDGE)));
+        return [
+          Object.assign(s, { [side]: px(side === 'right' ? vw - r.left + 6 : r.right + 6), top: px(top) }),
+          vh - top - EDGE,
+        ];
+      }
+      const above = r.top + r.height / 2 > vh / 2;
+      return [
+        Object.assign(s, {
+          [side]: px(Math.max(EDGE, side === 'right' ? vw - r.right : r.left)),
+          [above ? 'bottom' : 'top']: px((above ? vh - r.top : r.bottom) + gap),
+        }),
+        Math.round(above ? r.top : vh - r.bottom) - 14,
+      ];
+    }
+
+    function place() {
+      if (!current) return;
+      // Scale of compact windows.
+      const can = CSS.supports('zoom', '0.8'),
+        small = can && alerts.compact ? 0.8 : 1,
+        z = +((small * ((can && shape.z) || 100)) / 100).toFixed(3);
+      const want = (shape.h || HEIGHT) * small,
+        [s, room] = spot(anchorOf(current), 4, want);
+      for (const k in s) if (s[k] !== 'auto') s[k] = Math.round(parseFloat(s[k]) / z) + 'px';
+      Object.assign(current.el.style, s, {
+        zoom: z === 1 ? '' : String(z),
+        height: Math.round(Math.max(200, Math.min(want, room) / z)) + 'px',
+      });
+    }
+
+    // Follows the bar while it moves.
+    let followUntil = 0,
+      following = false;
+
+    function follow(ms) {
+      followUntil = Math.max(followUntil, performance.now() + ms);
+      if (following) return;
+      following = true;
+      const step = () => {
+        if (!current || performance.now() > followUntil) {
+          following = false;
+          return;
+        }
+        place();
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    PAGE.addEventListener('resize', () => {
+      place();
+      follow(300);
+      corner();
+    });
+
+    // ------------------------------------------------------------
+    // Settings page
+    // ------------------------------------------------------------
+    const page = addWindow(
+      {
         el: $('panel'),
         show(on) {
-            $('panel').hidden = !on;
-            corner();
-            if (!on && hello && sheet === 'hello') { hello = false; seen = VERSION; saveOff(); }
-            if (!on) return;
-            picked = null;
-            said('');
-            $('reportT').hidden = true;
-            openSheet(sheetNext);
-            paint();
-            listCopies();
-        }
-    }, parts.length);
-    // Two pages of its own in place of the settings: the welcome page and what's new. A new
-    // player gets the first one by itself, once in the game and with nothing else open.
-    let sheet = '', sheetNext = '', byItself = false;
+          $('panel').hidden = !on;
+          corner();
+          if (!on && hello && sheet === 'hello') {
+            hello = false;
+            seen = VERSION;
+            saveOff();
+          }
+          if (!on) return;
+          picked = null;
+          said('');
+          $('reportT').hidden = true;
+          openSheet(sheetNext);
+          paint();
+          listCopies();
+        },
+      },
+      parts.length,
+    );
+    // Shows the welcome page or the release notes.
+    let sheet = '',
+      sheetNext = '',
+      byItself = false;
     const ABOUT = {
-        loot: ['Loot', 'counts your kills and loot, with drop odds, raids, supplies used and what you’re still missing.'],
-        skilling: ['Tracker', 'shows XP per hour and time to the next level for every skill, combat too, and profit for the rest.'],
-        ui: ['Style', 'moves, hides and recolors the game’s interface, and adds chat tabs and hotkeys.']
+      loot: ['Loot', 'counts your kills and loot, with drop odds, raids, supplies used and what you’re still missing.'],
+      skilling: [
+        'XP Tracker',
+        'shows XP per hour and time to the next level for every skill, combat too, and profit for the rest.',
+      ],
+      ui: ['Style', 'moves, hides and recolors the game’s interface, and adds chat tabs and hotkeys.'],
     };
     const icons = {};
+
     function openSheet(kind) {
-        sheet = kind;
-        sheetNext = '';
-        $('sheet').hidden = !kind;
-        $('main').hidden = !!kind;
-        if (kind) drawSheet();
-        else byItself = false;
-        showBack();
+      sheet = kind;
+      sheetNext = '';
+      $('sheet').hidden = !kind;
+      $('main').hidden = !!kind;
+      if (kind) drawSheet();
+      else byItself = false;
+      showBack();
     }
+
     function drawSheet() {
-        const box = $('sheet'), focus = shadow.activeElement && shadow.activeElement.dataset.part, go = make('button', byItself ? 'Got it' : 'Back to settings', 'go');
-        go.addEventListener('click', () => { if (byItself) { byItself = false; setPage(false); } else { openSheet(''); drawn = ''; paint(); } });
-        if (sheet === 'news') {
-            box.replaceChildren(...NEWS.flatMap(([v, lines]) => [make('h3', 'v' + v), list(lines)]), go);
-            return;
+      const box = $('sheet'),
+        focus = shadow.activeElement && shadow.activeElement.dataset.part,
+        go = make('button', byItself ? 'Got it' : 'Back to settings', 'go');
+      go.addEventListener('click', () => {
+        if (byItself) {
+          byItself = false;
+          setPage(false);
+        } else {
+          openSheet('');
+          drawn = '';
+          paint();
         }
-        box.replaceChildren(make('h3', 'Welcome to IdleVale Toolkit'), make('p', 'Three tools in one. Each has its own button on the game’s bar.'),
-            ...parts.map(p => {
-                const w = wins.find(x => x.at === parts.indexOf(p)), art = w && w.button && [...w.button.children].find(c => !c.matches('.dock-n, .dot')), [button, about] = ABOUT[p.id];
-                if (art) icons[p.id] = art;
-                const on = p.state === 'on' || p.state === 'other', row = line('hello-' + p.id, p.name, 'The ' + button + ' button ' + about, on, () => { turn(p, !on); drawSheet(); });
-                if (icons[p.id]) { const pic = make('span', '', 'pic'); pic.append(icons[p.id].cloneNode(true)); row.prepend(pic); }
-                row.children[icons[p.id] ? 1 : 0].className = 't';
-                return row;
-            }),
-            make('p', 'Turn off what you don’t want. The gear in any of these windows opens the settings, with these switches, alerts and backups.'),
-            make('p', 'It only reads your game: it never changes your save and sends nothing anywhere. Your totals are kept in this browser, so save a backup file now and then.'), go);
-        if (focus) { const b = box.querySelector('[data-part=' + focus + ']'); if (b) b.focus(); }
+      });
+      if (sheet === 'news') {
+        box.replaceChildren(...NEWS.flatMap(([v, lines]) => [make('h3', 'v' + v), list(lines)]), go);
+        return;
+      }
+      box.replaceChildren(
+        make('h3', 'Welcome to IdleVale Toolkit'),
+        make('p', 'Three tools in one. Each has its own button on the game’s bar.'),
+        ...parts.map(p => {
+          const w = wins.find(x => x.at === parts.indexOf(p)),
+            art = w && w.button && [...w.button.children].find(c => !c.matches('.dock-n, .dot')),
+            [button, about] = ABOUT[p.id];
+          if (art) icons[p.id] = art;
+          const on = p.state === 'on' || p.state === 'other',
+            row = line('hello-' + p.id, p.name, 'The ' + button + ' button ' + about, on, () => {
+              turn(p, !on);
+              drawSheet();
+            });
+          if (icons[p.id]) {
+            const pic = make('span', '', 'pic');
+            pic.append(icons[p.id].cloneNode(true));
+            row.prepend(pic);
+          }
+          row.children[icons[p.id] ? 1 : 0].className = 't';
+          return row;
+        }),
+        make(
+          'p',
+          'Turn off what you don’t want. The gear in any of these windows opens the settings, with these switches, alerts and backups.',
+        ),
+        make(
+          'p',
+          'It only reads your game: it never changes your save and sends nothing anywhere. Your totals are kept in this browser, so save a backup file now and then.',
+        ),
+        go,
+      );
+      if (focus) {
+        const b = box.querySelector('[data-part=' + focus + ']');
+        if (b) b.focus();
+      }
     }
-    function list(lines) { const ul = make('ul'); ul.append(...lines.map(t => make('li', t))); return ul; }
+
+    function list(lines) {
+      const ul = make('ul');
+      ul.append(...lines.map(t => make('li', t)));
+      return ul;
+    }
     $('news').addEventListener('click', () => openSheet('news'));
     $('hello').addEventListener('click', () => openSheet('hello'));
-    // The game's own tutorial goes first.
+
+    // Shows the welcome page to new players.
     function greet() {
-        if (!hello || current || !playing() || otherOpen() || shown(document.getElementById('guide'))) return;
-        byItself = true;
-        sheetNext = 'hello';
-        setPage(true);
-    }
-    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-    let newsText = '';
-    function tellNews() {
-        if (hello || seen === VERSION) return;
-        // Updated from before this was kept: only the newest.
-        const some = seen ? NEWS.filter(n => newer(n[0], seen)) : NEWS.slice(0, 1).filter(n => n[0] === VERSION);
-        const done = () => { seen = VERSION; saveOff(); };
-        newsText = 'New in v' + VERSION + '\n' + some.flatMap(n => n[1]).slice(0, 5).map(t => '• ' + t).join('\n');
-        if (!some.length) { done(); return; }
-        notice(newsText, [['Got it', done]]);
+      if (!hello || current || !playing() || otherOpen() || shown(document.getElementById('guide'))) return;
+      byItself = true;
+      sheetNext = 'hello';
+      setPage(true);
     }
 
-    // For when something doesn't work. What is in it is listed here and nothing else goes in:
-    // no names, no chat, nothing out of the game's save but whether it can be read.
-    function reportText() {
-        const yes = v => (v ? 'yes' : 'no'), kb = n => Math.round(n / 1024) + ' KB', size = k => (localStorage.getItem(k) || '').length;
-        let handler = 'not known', style = 'not readable';
-        try { handler = GM_info.scriptHandler + ' ' + GM_info.version; } catch (e) { /* not given */ }
-        try {
-            const s = JSON.parse(localStorage.getItem('idlevale-ui-chat-v1')), l = s && s.layouts && s.layouts[s.active];
-            style = l ? JSON.stringify({ hide: l.hide, off: l.off, vertical: l.vertical, size: l.size, pos: l.pos, look: l.look, win: l.win, thru: l.thru }) : 'original game';
-        } catch (e) { /* as it says */ }
-        const all = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)), bar = moreButton(), r = bar && bar.parentElement.getBoundingClientRect();
-        let text = [
-            'IdleVale Toolkit v' + VERSION + ' problem report, ' + new Date().toLocaleString('en-US'),
-            'Browser: ' + navigator.userAgent, 'Script manager: ' + handler,
-            'Window: ' + innerWidth + ' x ' + innerHeight + ', scale ' + devicePixelRatio, 'Loaded: ' + Math.round((Date.now() - loadedAt) / 60000) + ' min ago',
-            'Parts: ' + parts.map(p => p.name + ' ' + (p.state === 'other' ? 'on in another tab' : p.state === 'old' ? 'off, the old script is on' : p.state)).join(', '),
-            'Records here: ' + yes(recording) + ', in the game: ' + yes(playing()) + ', characters: ' + (whose() ? others().length + 1 : 0),
-            'Found: bar ' + (r ? [r.left, r.top, r.width, r.height].map(Math.round).join(',') : 'no') + ', status box ' + yes(document.querySelector('#status .st-row')) + ', chat ' + yes(document.querySelector('.chat-b')) + ', name ' + yes(nameShown()) + ', save ' + yes(game),
-            'Storage: ' + kb(all.reduce((a, k) => a + k.length + size(k), 0)) + ' in all, ' + kb(all.filter(k => /^idlevale-/.test(k)).reduce((a, k) => a + size(k), 0)) + ' from this plugin, game save ' + kb(size(GAME_KEY)),
-            'Alerts: ' + JSON.stringify(alerts), 'Layout: ' + style,
-            errors.length ? 'Errors:\n' + errors.map(e => new Date(e.t).toLocaleTimeString('en-US') + ' ' + e.part + ', ' + e.doing + ': ' + e.text + '\n' + e.stack).join('\n') : 'Errors: none'
-        ].join('\n');
-        for (const n of new Set([whose(), nameShown(), ...others()])) if (n) text = text.split(n).join('(name)');
-        return text;
+    const newer = (a, b) => {
+      const x = a.split('.').map(Number),
+        y = b.split('.').map(Number);
+      for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+      return false;
+    };
+    let newsText = '';
+
+    function tellNews() {
+      if (hello || seen === VERSION) return;
+      const some = seen ? NEWS.filter(n => newer(n[0], seen)) : NEWS.slice(0, 1).filter(n => n[0] === VERSION);
+      const done = () => {
+        seen = VERSION;
+        saveOff();
+      };
+      newsText =
+        'New in v' +
+        VERSION +
+        '\n' +
+        some
+          .flatMap(n => n[1])
+          .slice(0, 5)
+          .map(t => '• ' + t)
+          .join('\n');
+      if (!some.length) {
+        done();
+        return;
+      }
+      notice(newsText, [['Got it', done]]);
     }
+
+    // Builds the problem report. It holds no names, chat or save data.
+    function reportText() {
+      const yes = v => (v ? 'yes' : 'no'),
+        kb = n => Math.round(n / 1024) + ' KB',
+        size = k => (localStorage.getItem(k) || '').length;
+      let handler = 'not known',
+        style = 'not readable';
+      try {
+        handler = GM_info.scriptHandler + ' ' + GM_info.version;
+      } catch (e) {}
+      try {
+        const s = JSON.parse(localStorage.getItem('idlevale-ui-chat-v1')),
+          l = s && s.layouts && s.layouts[s.active];
+        style = l
+          ? JSON.stringify({
+              hide: l.hide,
+              off: l.off,
+              vertical: l.vertical,
+              size: l.size,
+              pos: l.pos,
+              look: l.look,
+              win: l.win,
+              thru: l.thru,
+            })
+          : 'original game';
+      } catch (e) {}
+      const all = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)),
+        bar = moreButton(),
+        r = bar && bar.parentElement.getBoundingClientRect();
+      let text = [
+        'IdleVale Toolkit v' + VERSION + ' problem report, ' + new Date().toLocaleString('en-US'),
+        'Browser: ' + navigator.userAgent,
+        'Script manager: ' + handler,
+        'Window: ' + innerWidth + ' x ' + innerHeight + ', scale ' + devicePixelRatio,
+        'Loaded: ' + Math.round((Date.now() - loadedAt) / 60000) + ' min ago',
+        'Parts: ' +
+          parts
+            .map(
+              p =>
+                p.name +
+                ' ' +
+                (p.state === 'other' ? 'on in another tab' : p.state === 'old' ? 'off, the old script is on' : p.state),
+            )
+            .join(', '),
+        'Records here: ' +
+          yes(recording) +
+          ', in the game: ' +
+          yes(playing()) +
+          ', characters: ' +
+          (whose() ? others().length + 1 : 0),
+        'Found: bar ' +
+          (r ? [r.left, r.top, r.width, r.height].map(Math.round).join(',') : 'no') +
+          ', status box ' +
+          yes(document.querySelector('#status .st-row')) +
+          ', chat ' +
+          yes(document.querySelector('.chat-b')) +
+          ', name ' +
+          yes(nameShown()) +
+          ', save ' +
+          yes(game),
+        'Storage: ' +
+          kb(all.reduce((a, k) => a + k.length + size(k), 0)) +
+          ' in all, ' +
+          kb(all.filter(k => /^idlevale-/.test(k)).reduce((a, k) => a + size(k), 0)) +
+          ' from this plugin, game save ' +
+          kb(size(GAME_KEY)),
+        'Alerts: ' + JSON.stringify(alerts),
+        'Layout: ' + style,
+        errors.length
+          ? 'Errors:\n' +
+            errors
+              .map(
+                e =>
+                  new Date(e.t).toLocaleTimeString('en-US') +
+                  ' ' +
+                  e.part +
+                  ', ' +
+                  e.doing +
+                  ': ' +
+                  e.text +
+                  '\n' +
+                  e.stack,
+              )
+              .join('\n')
+          : 'Errors: none',
+      ].join('\n');
+      for (const n of new Set([whose(), nameShown(), ...others()])) if (n) text = text.split(n).join('(name)');
+      return text;
+    }
+
     $('report').addEventListener('click', async () => {
-        const text = $('reportT').value = reportText();
-        $('reportT').hidden = false;
-        let ok = false;
-        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { $('reportT').focus(); $('reportT').select(); }
-        $('reportS').textContent = ok ? 'Copied. This is all that’s in it. Paste it in a new issue at github.com/IndicudPlug/idlevale-toolkit/issues' : 'Press Ctrl+C to copy this, then paste it in a new issue at github.com/IndicudPlug/idlevale-toolkit/issues';
-        $('reportT').scrollIntoView({ block: 'nearest' });
+      const text = ($('reportT').value = reportText());
+      $('reportT').hidden = false;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (e) {
+        $('reportT').focus();
+        $('reportT').select();
+      }
+      $('reportS').textContent = ok
+        ? 'Copied. This is all that’s in it. Paste it in a new issue at github.com/IndicudPlug/idlevale-toolkit/issues'
+        : 'Press Ctrl+C to copy this, then paste it in a new issue at github.com/IndicudPlug/idlevale-toolkit/issues';
+      $('reportT').scrollIntoView({ block: 'nearest' });
     });
 
-    // Back leads to the window whose gear was clicked, for as long as that part is on.
+    // Window that the Back button returns to.
     let cameFrom = null;
-    const backTo = () => (cameFrom && cameFrom.state === 'on' && wins.find(w => w.at === parts.indexOf(cameFrom))) || null;
-    function setPage(on, from) {
-        cameFrom = from || null;
-        setWindow(page, on);
-        showBack();
-    }
-    function showBack() {
-        const w = sheet ? null : backTo();
-        $('back').hidden = !w;
-        if (w) $('back').title = 'Back to ' + cameFrom.name;
-    }
-    $('back').addEventListener('click', () => { const w = backTo(); if (w) setWindow(w, true); });
+    const backTo = () =>
+      (cameFrom && cameFrom.state === 'on' && wins.find(w => w.at === parts.indexOf(cameFrom))) || null;
 
-    // With no plugin window left to hold the gear, a small button stays on screen.
+    function setPage(on, from) {
+      cameFrom = from || null;
+      setWindow(page, on);
+      showBack();
+    }
+
+    function showBack() {
+      const w = sheet ? null : backTo();
+      $('back').hidden = !w;
+      if (w) $('back').title = 'Back to ' + cameFrom.name;
+    }
+
+    $('back').addEventListener('click', () => {
+      const w = backTo();
+      if (w) setWindow(w, true);
+    });
+
+    // Corner button, for when no window is available.
     function corner() {
-        const gone = current === page || parts.some(p => p.state === 'on');
-        if ($('corner').hidden !== gone) $('corner').hidden = gone;
-        if (!gone) Object.assign($('corner').style, spot(anchorOf(), 10, 40)[0]);
+      const gone = current === page || parts.some(p => p.state === 'on');
+      if ($('corner').hidden !== gone) $('corner').hidden = gone;
+      if (!gone) Object.assign($('corner').style, spot(anchorOf(), 10, 40)[0]);
     }
+
     function tick() {
-        followGame();
-        greet();
-        if (waiting && nameShown() === whose()) { const back = waiting; waiting = null; for (const p of back) start(p); paint(); }
-        watchChat();
-        ensureButtons();
-        watchWork();
-        wins.forEach(drawFlash);
-        place();
-        corner();
+      followGame();
+      greet();
+      if (waiting && nameShown() === whose()) {
+        const back = waiting;
+        waiting = null;
+        for (const p of back) start(p);
+        paint();
+      }
+      watchChat();
+      ensureButtons();
+      watchWork();
+      wins.forEach(drawFlash);
+      place();
+      corner();
     }
+
     $('close').addEventListener('click', () => setPage(false));
     $('corner').addEventListener('click', () => setPage(true));
 
-    const STATES = { on: 'On', off: 'Off', other: 'On, in the tab you’re playing in', old: 'Off: the old script is still on in Tampermonkey', error: 'Stopped after errors' };
+    const STATES = {
+      on: 'On',
+      off: 'Off',
+      other: 'On, in the tab you’re playing in',
+      old: 'Off: the old script is still on in Tampermonkey',
+      error: 'Stopped after errors',
+    };
     let drawn = '';
     const TRY = 'Try the taskbar and notification';
     const ALERTS = [
-        ['stop', 'When you stop', 'A button flashes red when you go idle or run out of materials.'],
-        ['low', 'Supplies running low', 'The Loot button flashes orange in a fight when food, potions, runes or ammunition run low.'],
-        ['sound', 'Sound', 'A short chime with these alerts.'],
-        ...(canCall ? [
-            ['taskbar', 'Flash the Windows taskbar', 'When you are in another program. In another tab of this browser you get a notification instead.'],
-            ['notify', 'Windows notification', 'Says what happened, in the corner of your screen, when the game isn’t in front.'],
-            ['rare', 'Rare drops too', 'Flashes or notifies for rare drops as well, by the alert level set in Loot.']
-        ] : [])
+      ['stop', 'When you stop', 'A button flashes red when you go idle or run out of materials.'],
+      [
+        'low',
+        'Supplies running low',
+        'The Loot button flashes orange in a fight when food, potions, runes or ammunition run low.',
+      ],
+      ['sound', 'Sound', 'A short chime with these alerts.'],
+      ...(canCall
+        ? [
+            [
+              'taskbar',
+              'Flash the Windows taskbar',
+              'When you are in another program. In another tab of this browser you get a notification instead.',
+            ],
+            [
+              'notify',
+              'Windows notification',
+              'Says what happened, in the corner of your screen, when the game isn’t in front.',
+            ],
+            ['rare', 'Rare drops too', 'Flashes or notifies for rare drops as well, by the alert level set in Loot.'],
+          ]
+        : []),
     ];
-    // Two of its own, because this one is often wanted without the others.
+
+    // Single-raid notifications.
     function raidRow() {
-        const row = make('div', '', 'part'), text = make('div');
-        text.append(make('b', 'At the end of every raid'), make('small', 'Cleared or not. For one raid only, use the buttons on its card in Loot.'));
-        row.append(text, ...[['raidNotify', 'Notify'], ['raidFlash', 'Flash']].map(([k, name]) => {
-            const b = make('button', name, 'pick');
-            b.setAttribute('aria-pressed', String(alerts[k]));
-            b.setAttribute('aria-label', name + ' at the end of every raid');
-            b.dataset.part = 'alert-' + k;
-            b.addEventListener('click', () => { alerts[k] = !alerts[k]; saveOff(); paint(); });
-            return b;
-        }));
-        return row;
+      const row = make('div', '', 'part'),
+        text = make('div');
+      text.append(
+        make('b', 'At the end of every raid'),
+        make('small', 'Cleared or not. For one raid only, use the buttons on its card in Loot.'),
+      );
+      row.append(
+        text,
+        ...[
+          ['raidNotify', 'Notify'],
+          ['raidFlash', 'Flash'],
+        ].map(([k, name]) => {
+          const b = make('button', name, 'pick');
+          b.setAttribute('aria-pressed', String(alerts[k]));
+          b.setAttribute('aria-label', name + ' at the end of every raid');
+          b.dataset.part = 'alert-' + k;
+          b.addEventListener('click', () => {
+            alerts[k] = !alerts[k];
+            saveOff();
+            paint();
+          });
+          return b;
+        }),
+      );
+      return row;
     }
+
     let trying = 0;
     $('try').hidden = !canCall;
     $('try').addEventListener('click', () => {
-        clearTimeout(trying);
-        $('try').textContent = 'Now switch to another program…';
-        trying = setTimeout(() => { $('try').textContent = TRY; callOut('This is a test. It works.'); }, 6000);
+      clearTimeout(trying);
+      $('try').textContent = 'Now switch to another program…';
+      trying = setTimeout(() => {
+        $('try').textContent = TRY;
+        callOut('This is a test. It works.');
+      }, 6000);
     });
-    function line(id, name, about, on, flip, cls) {
-        const row = make('div', '', 'part'), text = make('div'), b = make('button', '', 'switch');
-        text.append(make('b', name), make('small', about, cls || ''));
-        b.setAttribute('role', 'switch');
-        b.setAttribute('aria-checked', String(on));
-        b.setAttribute('aria-label', name);
-        b.dataset.part = id;
-        b.append(make('i'));
-        b.addEventListener('click', flip);
-        row.append(text, b);
-        return row;
-    }
-    function paint() {
-        if (current !== page) return;
-        showBack();
-        if (sheet) return;
-        const sig = JSON.stringify([parts.map(p => p.state), errors.length, alerts, whose(), others()]);
-        if (sig === drawn && $('parts').children.length) return;
-        drawn = sig;
-        const focus = shadow.activeElement && shadow.activeElement.dataset.part;
-        $('parts').replaceChildren(...parts.map(p => {
-            const on = p.state === 'on' || p.state === 'other';
-            return line(p.id, p.name, STATES[p.state], on, () => turn(p, !on), p.state === 'error' || p.state === 'old' ? 'bad' : '');
-        }));
-        drawChars();
-        const flip = k => () => { alerts[k] = !alerts[k]; saveOff(); if (k === 'sound' && alerts.sound) chime([587, 440]); paint(); };
-        $('alerts').replaceChildren(...ALERTS.map(([k, name, about]) => line('alert-' + k, name, about, alerts[k], flip(k))), ...(canCall ? [raidRow()] : []));
-        $('sizes').replaceChildren(line('alert-compact', 'Compact windows', 'Everything in this plugin’s windows a fifth smaller, for small screens.', alerts.compact, () => { flip('compact')(); place(); }));
-        $('mins').value = String(alerts.mins);
-        if (focus) { const b = shadow.querySelector('[data-part=' + focus + ']'); if (b) b.focus(); }
-        $('elsewhere').hidden = !parts.some(p => p.state === 'other');
-        $('errBox').hidden = !errors.length;
-        $('errText').value = ['IdleVale Toolkit ' + VERSION, ...errors.map(e => new Date(e.t).toLocaleString() + ' · ' + e.part + ' · ' + e.doing + ' · ' + e.text + '\n' + e.stack)].join('\n\n');
-    }
-    function drawChars() {
-        const list = others(), me = whose();
-        $('chars').hidden = !me || !list.length;
-        const row = (name, about) => { const e = make('div', '', 'copy'), text = make('div'); text.append(make('b', name), make('small', about)); e.append(text); return e; };
-        $('charList').replaceChildren(...me ? [row(me, 'These totals are in use now')] : [], ...list.map(name => {
-            const data = {};
-            for (const k of charKeys) { const v = localStorage.getItem(aside(k, name)); if (v !== null) data[k] = v; }
-            const e = row(name, describe(data)), b = make('button', 'Move');
-            b.setAttribute('aria-label', 'Move ' + name + '’s totals to ' + me);
-            asks(b, e.firstChild, () => name, 'Puts ' + name + '’s totals in place of ' + me + '’s and reloads the page. What you have now is kept as a copy.', moveTotals);
-            e.append(b);
-            return e;
-        }));
-    }
-    $('mins').addEventListener('change', () => { alerts.mins = Number($('mins').value) || 10; saveOff(); });
-    $('here').addEventListener('click', takeOver);
-    $('errShow').addEventListener('click', () => { $('errText').hidden = false; $('errText').focus(); $('errText').select(); $('errText').scrollTop = 0; });
 
-    // ---- backups
-    let picked = null;
-    function said(text) { $('said').textContent = text; $('said').hidden = !text; $('picked').hidden = !picked; }
-    const when = at => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-    // Two clicks, and the data as it was is kept as a copy of its own.
-    function asks(button, text, data, about, work) {
-        let timer = 0;
-        const label = button.textContent;
-        const warning = make('small', about || 'This replaces the data you have now and reloads the page. What you have now is kept as a copy.', 'warn');
-        const calm = () => { clearTimeout(timer); timer = 0; button.textContent = label; button.classList.remove('sure'); warning.remove(); };
-        button.addEventListener('click', () => {
-            const d = data();
-            if (!d) return;
-            if (!timer) {
-                button.textContent = 'Click again';
-                button.classList.add('sure');
-                text.append(warning);
-                warning.scrollIntoView({ block: 'nearest' });
-                timer = setTimeout(calm, 6000);
-                return;
-            }
-            calm();
-            button.disabled = true;
-            if (work) work(d).catch(moveFailed); else restore(d).catch(e => notice('The restore didn’t work, and your data is as it was before. Reload the page to go on. Reason: ' + why(e), [RELOAD]));
-        });
+    function line(id, name, about, on, flip, cls) {
+      const row = make('div', '', 'part'),
+        text = make('div'),
+        b = make('button', '', 'switch');
+      text.append(make('b', name), make('small', about, cls || ''));
+      b.setAttribute('role', 'switch');
+      b.setAttribute('aria-checked', String(on));
+      b.setAttribute('aria-label', name);
+      b.dataset.part = id;
+      b.append(make('i'));
+      b.addEventListener('click', flip);
+      row.append(text, b);
+      return row;
     }
+
+    function paint() {
+      if (current !== page) return;
+      showBack();
+      if (sheet) return;
+      const sig = JSON.stringify([parts.map(p => p.state), errors.length, alerts, whose(), others()]);
+      if (sig === drawn && $('parts').children.length) return;
+      drawn = sig;
+      const focus = shadow.activeElement && shadow.activeElement.dataset.part;
+      $('parts').replaceChildren(
+        ...parts.map(p => {
+          const on = p.state === 'on' || p.state === 'other';
+          return line(
+            p.id,
+            p.name,
+            STATES[p.state],
+            on,
+            () => turn(p, !on),
+            p.state === 'error' || p.state === 'old' ? 'bad' : '',
+          );
+        }),
+      );
+      drawChars();
+      const flip = k => () => {
+        alerts[k] = !alerts[k];
+        saveOff();
+        if (k === 'sound' && alerts.sound) chime([587, 440]);
+        paint();
+      };
+      $('alerts').replaceChildren(
+        ...ALERTS.map(([k, name, about]) => line('alert-' + k, name, about, alerts[k], flip(k))),
+        ...(canCall ? [raidRow()] : []),
+      );
+      $('sizes').replaceChildren(
+        line(
+          'alert-compact',
+          'Compact windows',
+          'Everything in this plugin’s windows a fifth smaller, for small screens.',
+          alerts.compact,
+          () => {
+            flip('compact')();
+            place();
+          },
+        ),
+      );
+      $('mins').value = String(alerts.mins);
+      if (focus) {
+        const b = shadow.querySelector('[data-part=' + focus + ']');
+        if (b) b.focus();
+      }
+      $('elsewhere').hidden = !parts.some(p => p.state === 'other');
+      $('errBox').hidden = !errors.length;
+      $('errText').value = [
+        'IdleVale Toolkit ' + VERSION,
+        ...errors.map(
+          e => new Date(e.t).toLocaleString() + ' · ' + e.part + ' · ' + e.doing + ' · ' + e.text + '\n' + e.stack,
+        ),
+      ].join('\n\n');
+    }
+
+    function drawChars() {
+      const list = others(),
+        me = whose();
+      $('chars').hidden = !me || !list.length;
+      const row = (name, about) => {
+        const e = make('div', '', 'copy'),
+          text = make('div');
+        text.append(make('b', name), make('small', about));
+        e.append(text);
+        return e;
+      };
+      $('charList').replaceChildren(
+        ...(me ? [row(me, 'These totals are in use now')] : []),
+        ...list.map(name => {
+          const data = {};
+          for (const k of charKeys) {
+            const v = localStorage.getItem(aside(k, name));
+            if (v !== null) data[k] = v;
+          }
+          const e = row(name, describe(data)),
+            b = make('button', 'Move');
+          b.setAttribute('aria-label', 'Move ' + name + '’s totals to ' + me);
+          asks(
+            b,
+            e.firstChild,
+            () => name,
+            'Puts ' +
+              name +
+              '’s totals in place of ' +
+              me +
+              '’s and reloads the page. What you have now is kept as a copy.',
+            moveTotals,
+          );
+          e.append(b);
+          return e;
+        }),
+      );
+    }
+
+    $('mins').addEventListener('change', () => {
+      alerts.mins = Number($('mins').value) || 10;
+      saveOff();
+    });
+    $('here').addEventListener('click', takeOver);
+    $('errShow').addEventListener('click', () => {
+      $('errText').hidden = false;
+      $('errText').focus();
+      $('errText').select();
+      $('errText').scrollTop = 0;
+    });
+
+    // ------------------------------------------------------------
+    // Backups
+    // ------------------------------------------------------------
+    let picked = null;
+    function said(text) {
+      $('said').textContent = text;
+      $('said').hidden = !text;
+      $('picked').hidden = !picked;
+    }
+    const when = at =>
+      new Date(at).toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+
+    // Button that asks for a second click before it runs.
+    function asks(button, text, data, about, work) {
+      let timer = 0;
+      const label = button.textContent;
+      const warning = make(
+        'small',
+        about || 'This replaces the data you have now and reloads the page. What you have now is kept as a copy.',
+        'warn',
+      );
+      const calm = () => {
+        clearTimeout(timer);
+        timer = 0;
+        button.textContent = label;
+        button.classList.remove('sure');
+        warning.remove();
+      };
+      button.addEventListener('click', () => {
+        const d = data();
+        if (!d) return;
+        if (!timer) {
+          button.textContent = 'Click again';
+          button.classList.add('sure');
+          text.append(warning);
+          warning.scrollIntoView({ block: 'nearest' });
+          timer = setTimeout(calm, 6000);
+          return;
+        }
+        calm();
+        button.disabled = true;
+        if (work) work(d).catch(moveFailed);
+        else
+          restore(d).catch(e =>
+            notice(
+              'The restore didn’t work, and your data is as it was before. Reload the page to go on. Reason: ' + why(e),
+              [RELOAD],
+            ),
+          );
+      });
+    }
+
     asks($('restore'), $('pickT').parentElement, () => picked);
+
     async function listCopies() {
-        let list = [];
-        try { list = await within(5000, withStore(store => done(store('readonly').getAll()))); } catch (e) { $('copies').replaceChildren(make('p', 'The automatic copies can’t be read. Reason: ' + why(e))); return; }
-        const REASONS = { version: 'Before v', day: 'Daily copy', restore: 'Before a restore', wipe: 'Before a full Loot reset', char: 'Before a new character' };
-        $('copies').replaceChildren(...list.map((c, i) => {
-            const row = make('div', '', 'copy'), text = make('div'), b = make('button', 'Restore'), data = cleanData(c.data);
-            const label = i === 0 ? 'First copy' : c.reason === 'version' ? REASONS.version + c.version : REASONS[c.reason] || 'Daily copy';
+      let list = [];
+      try {
+        list = await within(
+          5000,
+          withStore(store => done(store('readonly').getAll())),
+        );
+      } catch (e) {
+        $('copies').replaceChildren(make('p', 'The automatic copies can’t be read. Reason: ' + why(e)));
+        return;
+      }
+      const REASONS = {
+        version: 'Before v',
+        day: 'Daily copy',
+        restore: 'Before a restore',
+        wipe: 'Before a full Loot reset',
+        char: 'Before a new character',
+      };
+      $('copies').replaceChildren(
+        ...list
+          .map((c, i) => {
+            const row = make('div', '', 'copy'),
+              text = make('div'),
+              b = make('button', 'Restore'),
+              data = cleanData(c.data);
+            const label =
+              i === 0
+                ? 'First copy'
+                : c.reason === 'version'
+                  ? REASONS.version + c.version
+                  : REASONS[c.reason] || 'Daily copy';
             text.append(make('b', label), make('small', when(c.at)), make('small', describe(data)));
             b.setAttribute('aria-label', 'Restore: ' + label + ', ' + when(c.at));
             asks(b, text, () => data);
             row.append(text, b);
             return row;
-        }).reverse());
-        if (!list.length) $('copies').append(make('p', 'None yet. The first is made the next time the page loads.'));
+          })
+          .reverse(),
+      );
+      if (!list.length) $('copies').append(make('p', 'None yet. The first is made the next time the page loads.'));
     }
-    $('out').addEventListener('click', () => { saveFile(); said('Backup file saved.'); });
+
+    $('out').addEventListener('click', () => {
+      saveFile();
+      said('Backup file saved.');
+    });
     $('in').addEventListener('click', () => $('file').click());
     $('file').addEventListener('change', () => {
-        const f = $('file').files[0];
-        $('file').value = '';
-        if (!f) return;
-        f.text().then(t => {
-            const raw = JSON.parse(t), data = raw && raw.app === HOST_ID ? cleanData(raw.data) : {};
-            if (raw && raw.app === 'idlevale-kill-tracker') throw new Error('That is a Loot Tracker backup. Load it in Loot, on the Data tab.');
-            if (raw && raw.app === 'idlevale-ui-chat') throw new Error('That is a layout backup. Load it in Style, on the Layouts page.');
-            if (!Object.keys(data).length) throw new Error('');
-            picked = data;
-            $('pickT').textContent = f.name;
-            $('pickS').textContent = 'Saved ' + when(raw.at) + ' · ' + describe(data);
-            said('');
-        }).catch(e => { picked = null; said(/^That is/.test(e.message) ? e.message : 'That file isn’t an IdleVale Toolkit backup.'); });
+      const f = $('file').files[0];
+      $('file').value = '';
+      if (!f) return;
+      f.text()
+        .then(t => {
+          const raw = JSON.parse(t) || {},
+            data = raw.app === HOST_ID ? cleanData(raw.data) : cleanData(fromSingle(raw));
+          if (!Object.keys(data).length) throw new Error('Nothing in it.');
+          picked = data;
+          $('pickT').textContent = f.name;
+          const at = raw.at || Date.parse(raw.exportedAt);
+          $('pickS').textContent = (at ? 'Saved ' + when(at) + ' · ' : '') + describe(data);
+          said('');
+        })
+        .catch(e => {
+          picked = null;
+          said('That file isn’t an IdleVale Toolkit backup.');
+        });
     });
 
-    // Nothing of this plugin here yet: a new player.
-    if (!seen && !hello && localStorage.getItem(OWN_KEY) === null && localStorage.getItem(LAST_KEY) === null && !Object.keys(pluginData()).length) { hello = true; saveOff(); }
-    const begin = () => findRole().then(() => { if (recording) settleMove(); trustLast(); startAll(); tellNews(); });
+    if (
+      !seen &&
+      !hello &&
+      localStorage.getItem(OWN_KEY) === null &&
+      localStorage.getItem(LAST_KEY) === null &&
+      !Object.keys(pluginData()).length
+    ) {
+      hello = true;
+      saveOff();
+    }
+    const begin = () =>
+      findRole().then(() => {
+        if (recording) settleMove();
+        trustLast();
+        startAll();
+        tellNews();
+      });
     within(5000, backup()).then(begin, e => {
-        notice('The automatic backup of your plugin data didn’t work, so nothing was started. Your data has not been touched. Reason: ' + why(e),
-            [['Save a backup file', saveFile, true], ['Start anyway', begin]]);
+      notice(
+        'The automatic backup of your plugin data didn’t work, so nothing was started. Your data has not been touched. Reason: ' +
+          why(e),
+        [
+          ['Save a backup file', saveFile, true],
+          ['Start anyway', begin],
+        ],
+      );
     });
-})(PARTS);
+  })(PARTS);
 })();
