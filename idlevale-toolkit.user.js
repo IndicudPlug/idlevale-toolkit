@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.5.12
+// @version      1.6.2
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -256,6 +256,7 @@ option { background: var(--w-solid, #14181f); }
     solo: ['idlevale-kill-tracker-v1', 'idlevale-kill-tracker-wiki'],
     marks: '',
     run({
+      onStop,
       gameSave,
       saveNo,
       awayBetween,
@@ -7346,6 +7347,7 @@ option { background: var(--w-solid, #14181f); }
     solo: ['idlevale-skilling-tracker-v1'],
     marks: '',
     run({
+      onStop,
       gameSave,
       saveNo,
       awayBetween,
@@ -9282,6 +9284,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
     solo: ['idlevale-ui-chat-log-v1'],
     marks: '[data-ivu-tab], .ivu-log',
     run({
+      onStop,
       gameSave,
       saveNo,
       awayBetween,
@@ -9312,6 +9315,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       const LOG_MAX = 50; // Lines kept per tab
       const HOST_ID = 'idlevale-ui-chat';
       const UNDO_MS = 8000;
+      const BASE = '#1c2029'; // The game's own panel color
       const EDGE = 10; // Margin around panels
       const PHONE = '(max-width: 700px)';
 
@@ -9421,7 +9425,11 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
           };
           for (const k in INKS) if (/^#[0-9a-f]{6}$/i.test(c[k])) l.font.c[k] = c[k].toLowerCase();
         }
-        for (const k of ['own', 'game']) {
+        for (const k of [
+          'own',
+          'game',
+          ...Object.keys(raw.win && typeof raw.win === 'object' ? raw.win : {}).filter(k => /^x\d{1,4}$/.test(k)),
+        ]) {
           const o = raw.win && raw.win[k],
             w = {};
           if (!o || typeof o !== 'object') continue;
@@ -9430,7 +9438,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
             ['a', 1, 100],
             ['r', 0, 30],
             ['z', 80, 130],
-            ['h', 300, 3000],
+            ['h', k.charAt(0) === 'x' ? 60 : 300, 3000],
           ])
             if (Number.isFinite(o[f])) w[f] = num(o[f], min, max, min);
           if (Object.keys(w).length) l.win[k] = w;
@@ -9502,7 +9510,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         const boss = blank('Bossing');
         boss.hide = ['map', 'chunk', 'top'];
         boss.off = ['skills', 'perks', 'map', 'collection'];
-        return { layouts: [blank('AFK'), boss], active: 0, chat: chatDefaults(), keys: {}, v: 3 }; // -1 is the original game
+        return { layouts: [blank('AFK'), boss], active: 0, chat: chatDefaults(), keys: {}, others: {}, v: 3 }; // -1 is the original game
       }
 
       function cleanAll(raw) {
@@ -9516,6 +9524,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         s.chat = cleanChat(raw && raw.chat);
         if (raw && !(raw.v >= 3) && s.chat.gap === 1) s.chat.gap = 5;
         s.keys = cleanKeys(raw && raw.keys);
+        s.others = cleanOthers(raw && raw.others);
         return s;
       }
 
@@ -9534,7 +9543,8 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       const locked = () => store.active < 0;
 
       let open = false,
-        editing = false;
+        editing = false,
+        picking = false;
 
       // ------------------------------------------------------------
       // Bar buttons
@@ -9570,7 +9580,8 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       // ------------------------------------------------------------
       const pageStyle = document.createElement('style');
       const spotStyle = document.createElement('style');
-      document.head.append(pageStyle, spotStyle);
+      const otherSheet = document.createElement('style');
+      document.head.append(pageStyle, spotStyle, otherSheet);
       const put = (style, text) => {
         if (style.textContent !== text) style.textContent = text;
       };
@@ -9622,7 +9633,6 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       // ------------------------------------------------------------
       // Color and fading
       // ------------------------------------------------------------
-      const BASE = '#1c2029'; // The game's own panel color
       const fadeOf = k => (k === 'chat' ? 8 : 0); // Default transparency
       const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
       const mix = (c, to, n) => rgb(c).map((v, i) => Math.round(v + (to[i] - v) * n));
@@ -9681,7 +9691,8 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       }
 
       // Window look: c color, a transparency, r corners, z size, h height.
-      const popOf = (l, k) => ({ c: '', a: 0, r: 16, z: 100, h: 0, ...(l.win && l.win[k]) });
+      const cornersOf = k => (otherOf(k) ? otherOf(k).r : 16);
+      const popOf = (l, k) => ({ c: '', a: 0, r: cornersOf(k), z: 100, h: 0, ...(l.win && l.win[k]) });
 
       function popColors(o) {
         const c = o.c || BASE,
@@ -9788,6 +9799,445 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         }
         return css;
       }
+
+      // ------------------------------------------------------------
+      // Windows of other plugins
+      // ------------------------------------------------------------
+      const STATE =
+        /^(?:is|has)-|^(?:open|opened|closed|active|visible|shown|show|hidden|hide|on|off|dragging|moving|collapsed|expanded|min|minimi[sz]ed|selected|focus|focused|hover|dark|light)$/i;
+      const steady = s => /^[A-Za-z_][\w-]{0,59}$/.test(s) && !/\d{4}/.test(s) && !STATE.test(s);
+      const KNOWN = '#window, #dock, #chat, #hud-top, #status, #top-c, #mini, #chip';
+
+      function cleanOthers(raw) {
+        const out = {};
+        if (raw && typeof raw === 'object')
+          for (const id of Object.keys(raw)
+            .filter(k => /^\d{1,4}$/.test(k))
+            .slice(0, 20)) {
+            const o = raw[id];
+            if (
+              !o ||
+              !Array.isArray(o.path) ||
+              !o.path.length ||
+              o.path.length > 5 ||
+              !o.path.every(s => typeof s === 'string' && /^[\w#.>:() -]{1,300}$/.test(s))
+            )
+              continue;
+            out[id] = {
+              name: String(o.name || 'Window').slice(0, 30),
+              path: o.path.slice(),
+              c: /^#[0-9a-f]{6}$/.test(o.c) ? o.c : BASE,
+              ink: /^#[0-9a-f]{6}$/.test(o.ink) ? o.ink : '#e6eaf2',
+              r: num(o.r, 0, 30, 0),
+              h: num(o.h, 40, 3000, 300),
+              flow: o.flow === true,
+              btn: typeof o.btn === 'string' && o.btn.length < 60 ? o.btn : '',
+            };
+          }
+        return out;
+      }
+
+      const otherOf = k => (k.charAt(0) === 'x' ? store.others[k.slice(1)] : null);
+      const kinds = () => ['own', 'game', ...Object.keys(store.others).map(id => 'x' + id)];
+
+      function findOther(o) {
+        let root = document,
+          e = null;
+        for (const sel of o.path) {
+          e = root && root.querySelector(sel);
+          if (!e) return null;
+          root = e.shadowRoot;
+        }
+        return e;
+      }
+
+      const parse = c => {
+        const m = String(c).match(/[\d.]+/g);
+        return m && m.length >= 3
+          ? [Number(m[0]), Number(m[1]), Number(m[2]), m.length > 3 ? Number(m[3]) : 1]
+          : [0, 0, 0, 0];
+      };
+      const hex = v =>
+        '#' +
+        v
+          .slice(0, 3)
+          .map(n => Math.round(n).toString(16).padStart(2, '0'))
+          .join('');
+      const FRAMES = /^(?:IFRAME|EMBED|OBJECT)$/;
+
+      // Something with a box of its own, large enough for a window, that doesn't cover the screen.
+      function isBox(e) {
+        const r = e.getBoundingClientRect(),
+          c = getComputedStyle(e);
+        if (
+          r.width < 60 ||
+          r.height < 30 ||
+          (r.width > innerWidth * 0.97 && r.height > innerHeight * 0.97) ||
+          c.visibility === 'hidden'
+        )
+          return false;
+        return (
+          FRAMES.test(e.tagName) ||
+          parse(c.backgroundColor)[3] > 0.05 ||
+          c.backgroundImage !== 'none' ||
+          parseFloat(c.borderTopWidth) > 0
+        );
+      }
+
+      const covers = (e, x, y) => {
+        const r = e.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      };
+
+      function boxInside(root, x, y) {
+        let row = [...root.children];
+        for (let deep = 0; row.length && deep < 12; deep++) {
+          const hit = row.filter(e => covers(e, x, y) && isBox(e)).pop();
+          if (hit) return hit;
+          row = row.flatMap(e => [...(e.shadowRoot || e).children]);
+        }
+        return null;
+      }
+
+      function windowAt(x, y) {
+        const top = document.elementsFromPoint(x, y).find(e => e !== host);
+        if (!top || top === document.body || top === document.documentElement) return { why: 'Point at a window.' };
+        if (top.closest(OWN_WINDOWS))
+          return { key: 'own', e: boxInside(top.closest(OWN_WINDOWS).shadowRoot, x, y), name: 'This plugin' };
+        if (top.closest('#window')) return { key: 'game', e: top.closest('#window'), name: 'The game’s pop-ups' };
+        if (top.closest(KNOWN) || top.id === 'game' || (top.tagName === 'CANVAS' && top.closest('#game')))
+          return { why: 'That’s part of the game’s screen. Use Move & Edit Things for it.' };
+        let e = null;
+        for (let n = top; n && n !== document.body && n.id !== 'game'; n = n.parentElement) if (isBox(n)) e = n;
+        if (!e)
+          for (let n = top; n && n !== document.body && !e; n = n.parentElement)
+            if (n.shadowRoot) e = boxInside(n.shadowRoot, x, y);
+        if (!e) return { why: 'This window can’t be reached.' };
+        const key = kinds().find(k => otherOf(k) && findOther(otherOf(k)) === e);
+        return key ? { key, e, name: otherOf(key).name } : { e, name: nameOf(e) };
+      }
+
+      function nameOf(e) {
+        const head = [...e.querySelectorAll('h1, h2, h3, h4, [class*="title" i], [class*="head" i] b, b, strong')]
+          .map(n => squash(n.textContent))
+          .find(t => t.length > 1 && t.length <= 30);
+        const root = e.getRootNode(),
+          id = [e.id, root.host && root.host.id, e.classList[0]].find(s => s && steady(s));
+        return (
+          head ||
+          (id
+            ? id
+                .replace(/[-_]+/g, ' ')
+                .replace(/^./, c => c.toUpperCase())
+                .slice(0, 30)
+            : 'Window')
+        );
+      }
+
+      // A selector for this element alone. '' when nothing about it is sure to stay.
+      function wayTo(e, root) {
+        const only = s => root.querySelectorAll(s).length === 1,
+          tag = e.tagName.toLowerCase();
+        const mark = n => {
+          if (n.id && steady(n.id) && only('#' + n.id)) return '#' + n.id;
+          const cls = [...n.classList]
+            .filter(steady)
+            .slice(0, 4)
+            .map(c => '.' + c)
+            .join('');
+          return cls && only(n.tagName.toLowerCase() + cls) ? n.tagName.toLowerCase() + cls : '';
+        };
+        if (mark(e)) return mark(e);
+        if (!/^[a-z][a-z0-9-]*$/.test(tag)) return '';
+        const steps = [];
+        for (let n = e; n && steps.length < 6; n = n.parentElement) {
+          if (n !== e && mark(n)) return [mark(n), ...steps].join(' > ');
+          if (n === document.body) return '';
+          const same = n.parentNode ? [...n.parentNode.children].filter(o => o.tagName === n.tagName) : [n];
+          steps.unshift(n.tagName.toLowerCase() + ':nth-of-type(' + (same.indexOf(n) + 1) + ')');
+        }
+        return root !== document && steps.length < 6 && only(steps.join(' > ')) ? steps.join(' > ') : '';
+      }
+
+      function pathOf(e) {
+        const path = [];
+        for (let n = e; n;) {
+          const root = n.getRootNode(),
+            s = wayTo(n, root);
+          if (!s) return null;
+          path.unshift(s);
+          n = root.host;
+        }
+        return path;
+      }
+
+      const OURS = ['Loot Tracker', 'Skilling Tracker', 'Style'];
+      let pressed = '';
+
+      function litButton() {
+        const b = [...document.querySelectorAll('.dock-b.on, .dock-b[aria-pressed="true"]')].find(
+          n => !n.dataset.v && !OURS.includes(keyOf(n)),
+        );
+        return b ? keyOf(b) : pressed;
+      }
+
+      const opener = o => (o.btn ? [...document.querySelectorAll('.dock-b')].find(b => keyOf(b) === o.btn) : null);
+      const onScreen = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+
+      function addOther(e) {
+        const path = pathOf(e);
+        if (!path || path.length > 5) {
+          say('This window has nothing Style could know it by after a reload, so it can’t be added.');
+          return '';
+        }
+        if (Object.keys(store.others).length >= 20) {
+          say('20 windows is the most you can add.');
+          return '';
+        }
+        const c = getComputedStyle(e),
+          bg = parse(c.backgroundColor),
+          id = String(Math.max(0, ...Object.keys(store.others).map(Number)) + 1);
+        const paint1 = bg[3] > 0.05 ? bg : parse((c.backgroundImage.match(/rgba?\([^)]*\)/) || [''])[0]);
+        const made = cleanOthers({
+          [id]: {
+            name: nameOf(e),
+            path,
+            c: paint1[3] > 0.05 ? hex(paint1) : BASE,
+            ink: hex(parse(c.color)),
+            r: parseFloat(c.borderTopLeftRadius) || 0,
+            h: e.offsetHeight,
+            flow: c.overflowY === 'visible',
+            btn: litButton(),
+          },
+        });
+        if (!made[id]) {
+          say('This window can’t be added.');
+          return '';
+        }
+        store.others[id] = made[id];
+        return 'x' + id;
+      }
+
+      const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      const gray = v => Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) < 48;
+      const level = v => 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2];
+
+      function inkOf(v, wasBright) {
+        if (gray(v)) return (wasBright ? level(v) < 80 : level(v) > 200) ? 'ink' : 'muted';
+        const [r, g, b] = v;
+        if (r >= g && r > b) return g < r * 0.72 ? 'bad' : 'gold';
+        return g >= b ? 'good' : 'link';
+      }
+
+      const TAG = 'data-ivs';
+
+      function sort(e, o, base, wasBright) {
+        const up = e.parentElement,
+          over = (up && up.getAttribute(TAG)) || '';
+        e.removeAttribute(TAG);
+        const c = getComputedStyle(e),
+          bg = parse(c.backgroundColor),
+          out = [];
+        const kept = /\bkept\b/.test(over),
+          field = /^(?:INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(?:checkbox|radio|range|color)$/.test(e.type);
+        let own = c.backgroundImage !== 'none' && !/url\(/.test(c.backgroundImage);
+        if (!own && bg[3] > 0.05) {
+          if (near(bg, base) < 90 && gray(bg) >= gray(base)) out.push(field ? 'field' : 'tile');
+          else own = true;
+        }
+        if (own || kept) out.push('kept');
+        if (
+          !own &&
+          !kept &&
+          parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth) > 0 &&
+          near(parse(c.borderTopColor), base) < 130 &&
+          gray(parse(c.borderTopColor)) >= gray(base)
+        )
+          out.push('line');
+        const text = parse(c.color),
+          above = up ? parse(getComputedStyle(up).color) : text;
+        if (own && !kept && near(text, above) < 2) out.push('back');
+        else if (!own && !kept)
+          out.push(
+            near(text, above) < 2
+              ? (over.match(/\b(?:muted|good|bad|gold|link)\b/) || ['ink'])[0]
+              : inkOf(text, wasBright),
+          );
+        e.setAttribute(TAG, out.join(' '));
+      }
+
+      const live = new Map();
+
+      function sortAll(e, o, from) {
+        const base = rgb(o.c),
+          was = light(o.c),
+          all = from ? [from, ...from.querySelectorAll('*')] : [...e.querySelectorAll('*')];
+        for (const n of all.slice(0, 3000))
+          if (n !== e && n instanceof Element && !n.closest('svg')) sort(n, o, base, was);
+      }
+
+      function otherStyle(sel, w, o, e) {
+        const at = x => sel + (x ? ' ' + x : ''),
+          line = (x, body) => x + '{' + body.replace(/;/g, '!important;') + '}\n',
+          z = w.z / 100;
+        let css = '';
+        if (w.r !== o.r) css += line(at(''), 'border-radius:' + w.r + 'px;');
+        if (w.h)
+          css += line(
+            at(''),
+            'box-sizing:border-box;min-height:0;height:' +
+              Math.round(w.h / z) +
+              'px;max-height:' +
+              Math.round((innerHeight - 20) / z) +
+              'px;' +
+              (o.flow ? 'overflow-y:auto;' : ''),
+          );
+        if (z !== 1 && e) {
+          // It grows from the edges it is held by, so it stays put and can still be dragged.
+          let x = '',
+            y = '';
+          for (let n = e; n && n.style && (!x || !y); n = n.parentElement) {
+            x =
+              x ||
+              (n.style.left && n.style.left !== 'auto'
+                ? 'left'
+                : n.style.right && n.style.right !== 'auto'
+                  ? 'right'
+                  : '');
+            y =
+              y ||
+              (n.style.top && n.style.top !== 'auto'
+                ? 'top'
+                : n.style.bottom && n.style.bottom !== 'auto'
+                  ? 'bottom'
+                  : '');
+          }
+          const r = e.getBoundingClientRect();
+          css += line(
+            at(''),
+            'scale:' +
+              z +
+              ';transform-origin:' +
+              (x || (r.left + r.right > innerWidth ? 'right' : 'left')) +
+              ' ' +
+              (y || (r.top + r.bottom > innerHeight ? 'bottom' : 'top')) +
+              ';',
+          );
+        }
+        if (w.c || w.a) {
+          const p = popColors({ ...w, c: w.c || o.c }),
+            t = x => at('[' + TAG + '~="' + x + '"]'),
+            turned = p.bright !== light(o.c);
+          if (e && FRAMES.test(e.tagName))
+            return (
+              css +
+              line(
+                at(''),
+                (w.c ? 'background:' + p.bg + ';' : '') + 'opacity:' + Math.max(0.1, 1 - w.a / 100).toFixed(2) + ';',
+              )
+            );
+          css += line(
+            at(''),
+            'background:' +
+              p.bg +
+              ';' +
+              (turned ? 'color:' + p.ink + ';' : '') +
+              (p.glow === 'none' ? '' : 'text-shadow:' + p.glow + ';'),
+          );
+          css +=
+            line(t('tile'), 'background-color:' + p.tile + ';') +
+            line(t('field'), 'background-color:' + p.field + ';') +
+            line(t('line'), 'border-color:' + p.line + ';') +
+            line(at(':is(button, a, [role="button"])[' + TAG + '~="tile"]:hover'), 'background-color:' + p.hover + ';');
+          if (p.glow !== 'none') css += line(t('kept'), 'text-shadow:none;');
+          if (turned)
+            css +=
+              ['ink', 'muted', 'good', 'bad', 'gold', 'link'].map(x => line(t(x), 'color:' + p[x] + ';')).join('') +
+              line(t('back'), 'color:' + o.ink + ';');
+        }
+        return css;
+      }
+
+      function forget(k) {
+        const v = live.get(k);
+        if (!v) return;
+        live.delete(k);
+        v.watch.disconnect();
+        if (v.sheet) v.sheet.remove();
+        for (const n of v.e.querySelectorAll('[' + TAG + ']')) n.removeAttribute(TAG);
+      }
+
+      // Puts the settings of this layout on every picked window that is on screen.
+      function dressOthers() {
+        const l = now();
+        let css = '';
+        for (const k of [...live.keys()]) if (!otherOf(k)) forget(k);
+        for (const id of Object.keys(store.others)) {
+          const k = 'x' + id,
+            o = store.others[id],
+            w = popOf(l, k),
+            e = findOther(o),
+            set = !!(l.win && l.win[k]);
+          let v = live.get(k);
+          if (v && (v.e !== e || !set)) {
+            forget(k);
+            v = null;
+          }
+          const sel = o.path[o.path.length - 1],
+            inShadow = o.path.length > 1;
+          if (!inShadow && set) css += otherStyle('html body ' + sel, w, o, e);
+          if (!e || !set) continue;
+          if (!v) {
+            v = {
+              e,
+              sorted: false,
+              sheet: null,
+              watch: new MutationObserver(list => {
+                if (!v.sorted) return;
+                for (const m of list) {
+                  if (m.type === 'childList') {
+                    for (const n of m.addedNodes)
+                      if (n instanceof Element && n.isConnected && !n.closest('svg')) sortAll(e, o, n);
+                  } else if (
+                    m.target !== e &&
+                    !m.target.closest('svg') &&
+                    (m.attributeName !== 'style' ||
+                      /background|color|border/.test(m.target.getAttribute('style') || ''))
+                  )
+                    sort(m.target, o, rgb(o.c), light(o.c));
+                }
+              }),
+            };
+            live.set(k, v);
+            v.watch.observe(e, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['class', 'style'],
+            });
+          }
+          if ((w.c || w.a) && !v.sorted) {
+            v.sorted = true;
+            sortAll(e, o);
+          }
+          if (inShadow) {
+            const root = e.getRootNode();
+            if (!v.sheet) {
+              v.sheet = document.createElement('style');
+            }
+            if (v.sheet.parentNode !== root) root.append(v.sheet);
+            put(v.sheet, otherStyle(sel, w, o, e));
+          }
+        }
+        put(otherSheet, css);
+      }
+
+      new MutationObserver(() => {
+        if (Object.keys(store.others).length) dressOthers();
+      }).observe(document.body, { childList: true });
+      onStop(() => {
+        for (const k of [...live.keys()]) forget(k);
+      });
 
       function buildStyle(l) {
         let css = '',
@@ -10547,6 +10997,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       function apply() {
         put(pageStyle, buildStyle(now()));
         placeWindows();
+        dressOthers();
       }
 
       // ------------------------------------------------------------
@@ -10868,6 +11319,9 @@ input[type=text] { width: 100%; height: 38px; padding: 0 36px 0 10px; background
 .size:hover { background: #ffd56b; }
 .tools { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: min(340px, calc(100vw - 20px)); padding: 14px 16px 16px; background: #1c2029; border: 2px solid #f2c14e; border-radius: 16px; cursor: move; touch-action: none; max-height: calc(100vh - 20px); overflow-y: auto; }
 .tabs .tab { padding: 0 2px; }
+#pick-layer { cursor: crosshair; outline: none; }
+#pick-box { position: absolute; border: 3px solid #f2c14e; border-radius: 12px; background: rgba(242,193,78,.12); pointer-events: none; }
+#pick-tip { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 20px); padding: 8px 8px 8px 16px; background: #1c2029; border: 2px solid #f2c14e; border-radius: 12px; cursor: default; }
 #w-demo { margin-top: 10px; padding: 12px; background: linear-gradient(135deg, #55663a, #6d5a3c); border-radius: 9px; }
 #w-demo > div { padding: 8px 12px 12px; }
 #w-demo span { display: block; margin: 2px 0 8px; font-size: 13px; }
@@ -10942,6 +11396,9 @@ input[type=color] { background: #262c37; padding: 2px; }
   <div class="body" id="p-pop">
     <p id="w-lock">Pop-up changes are off while Original game is selected.</p>
     <div class="row"><button id="w-s-own">This plugin</button><button id="w-s-game">The game</button></div>
+    <div class="grid" id="w-others" style="margin-top:6px"></div>
+    <button id="w-see" style="width:100%;margin-top:6px">Open it next to Style</button>
+    <button id="w-add" style="width:100%;margin-top:6px" title="Change a window of another plugin">Add a window</button>
     <p id="w-about"></p>
     <div id="w-demo"><div><b>Backpack</b><span>This is how it will look</span><i></i><i></i><i></i><i></i></div></div>
     <h3>Color</h3><div class="swatches" id="w-sw" style="margin-top:0"></div>
@@ -10950,7 +11407,8 @@ input[type=color] { background: #262c37; padding: 2px; }
     <label class="slide"><span class="range"><span>Round corners</span><span id="w-rv"></span></span><input type="range" id="w-r" min="0" max="30"></label>
     <label class="slide"><span class="range"><span>Height</span><span id="w-hv"></span></span><input type="range" id="w-h" min="300" step="10"></label>
     <div class="line" style="margin-top:8px"><span>Text and window size</span><button id="w-less" aria-label="Smaller">−</button><b id="w-zv" style="min-width:52px;text-align:center"></b><button id="w-more" aria-label="Bigger">+</button></div>
-    <div class="row" style="margin-top:10px"><button id="w-reset"></button><button id="w-both">Use for both</button></div>
+    <div class="row" style="margin-top:10px"><button id="w-reset"></button><button id="w-both"></button></div>
+    <button id="w-gone" style="width:100%;margin-top:6px">Remove from this list</button>
     <p>Saved with each layout. A pop-up never gets taller than your screen has room for.</p>
   </div>
   <div class="body" id="p-keys">
@@ -10970,6 +11428,8 @@ input[type=color] { background: #262c37; padding: 2px; }
   </div>
   <div class="msg hidden" id="bar-msg" role="status"><span id="msg"></span><button id="undo">Undo</button></div>
 </section>
+<div class="ui edit hidden" id="pick-layer" tabindex="-1"><div id="pick-box" class="hidden"></div>
+  <div id="pick-tip" role="dialog" aria-label="Add a window"><b id="pick-t"></b><button id="pick-x">Cancel</button></div></div>
 <div class="ui edit hidden" id="edit-layer"><div class="tools" id="tools" role="dialog" aria-label="Move &amp; Edit Things"><b id="edit-t"></b>
   <p>Drag any outlined part, or select it to change its color or use the arrow keys. Hidden parts look faded here.</p>
   <div class="grid"><button id="e-turn"></button><button id="e-home">Reset positions</button><button id="e-undo">Undo</button><button id="e-cancel">Cancel</button></div>
@@ -10988,7 +11448,7 @@ input[type=color] { background: #262c37; padding: 2px; }
       for (const type of ['keydown', 'keyup', 'keypress']) {
         host.addEventListener(type, e => {
           const t = e.composedPath()[0];
-          if (editing || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) e.stopPropagation();
+          if (editing || picking || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) e.stopPropagation();
         });
       }
 
@@ -11213,15 +11673,36 @@ input[type=color] { background: #262c37; padding: 2px; }
             usual = popHeight(),
             most = Math.max(700, Math.floor((innerHeight - 100) / 10) * 10);
           $('w-lock').classList.toggle('hidden', !lock);
+          if (!kinds().includes(pop)) pop = 'own';
+          const other = otherOf(pop),
+            many = kinds().length > 2;
+          list('w-others', [store.others, pop], () =>
+            kinds()
+              .slice(2)
+              .map(k => {
+                const b = make('button', otherOf(k).name, pop === k ? 'on2' : '', () => {
+                  pop = k;
+                  paint();
+                });
+                b.setAttribute('aria-pressed', String(pop === k));
+                return b;
+              }),
+          );
+          $('w-add').disabled = lock;
+          $('w-gone').classList.toggle('hidden', !other);
+          $('w-see').classList.toggle('hidden', !other || onScreen(findOther(other)) || !opener(other));
           for (const k of ['own', 'game']) {
             $('w-s-' + k).classList.toggle('on2', pop === k);
             $('w-s-' + k).setAttribute('aria-pressed', String(pop === k));
           }
-          $('w-about').textContent =
-            pop === 'own'
+          $('w-about').textContent = other
+            ? onScreen(findOther(other))
+              ? 'A window of another plugin. You see it change right away.'
+              : 'A window of another plugin. It isn’t open now.'
+            : pop === 'own'
               ? 'Loot, XP Tracker, Style and the gear page. You see it change right here.'
               : 'Backpack, Gear, Combat and the others on the bar. The map, the bank and other large ones take the colors but keep their size.';
-          $('w-demo').classList.toggle('hidden', pop === 'own');
+          $('w-demo').classList.toggle('hidden', pop !== 'game');
           const c = popColors(o),
             d = $('w-demo').firstChild;
           Object.assign(d.style, {
@@ -11239,11 +11720,13 @@ input[type=color] { background: #262c37; padding: 2px; }
             b.setAttribute('aria-pressed', String(on));
             b.disabled = lock;
           });
-          if (shadow.activeElement !== $('w-c')) $('w-c').value = o.c || BASE;
+          if (shadow.activeElement !== $('w-c')) $('w-c').value = o.c || plainColor();
+          $('w-sw').firstChild.style.background = plainColor();
+          $('w-h').min = other ? Math.min(300, Math.max(60, Math.floor(usual / 20) * 10)) : 300;
           $('w-h').max = most;
           for (const [id, v, text] of [
             ['a', o.a, o.a + '%'],
-            ['r', o.r, o.r === 16 ? 'Default' : o.r + ' px'],
+            ['r', o.r, o.r === cornersOf(pop) ? 'Default' : o.r + ' px'],
             ['h', o.h || usual, o.h ? o.h + ' px' : 'Default'],
           ]) {
             if ($('w-' + id).value !== String(v)) $('w-' + id).value = v;
@@ -11253,7 +11736,12 @@ input[type=color] { background: #262c37; padding: 2px; }
           $('w-less').disabled = lock || o.z <= 80;
           $('w-more').disabled = lock || o.z >= 130;
           for (const id of ['c', 'a', 'r', 'h', 'both']) $('w-' + id).disabled = lock;
-          $('w-reset').textContent = pop === 'own' ? 'Reset this plugin’s' : 'Reset the game’s';
+          $('w-both').textContent = many ? 'Use for all' : 'Use for both';
+          $('w-reset').textContent = other
+            ? 'Reset this window'
+            : pop === 'own'
+              ? 'Reset this plugin’s'
+              : 'Reset the game’s';
           $('w-reset').disabled = lock || !l.win[pop];
         } else if (view === 'keys') {
           $('k-lock').classList.toggle('hidden', !lock);
@@ -11345,7 +11833,9 @@ input[type=color] { background: #262c37; padding: 2px; }
           pop = k;
           paint();
         });
-      const popHeight = () => (pop === 'own' ? 660 : Math.max(300, Math.min(620, innerHeight - 200)));
+      const plainColor = () => (otherOf(pop) ? otherOf(pop).c : BASE);
+      const popHeight = () =>
+        otherOf(pop) ? otherOf(pop).h : pop === 'own' ? 660 : Math.max(300, Math.min(620, innerHeight - 200));
       // Changes a window setting; defaults are not stored.
       const setPop = (f, v, plain) =>
         change(l => {
@@ -11355,9 +11845,9 @@ input[type=color] { background: #262c37; padding: 2px; }
           if (Object.keys(w).length) l.win[pop] = w;
           else delete l.win[pop];
         });
-      $('w-c').addEventListener('input', () => setPop('c', $('w-c').value, BASE));
+      $('w-c').addEventListener('input', () => setPop('c', $('w-c').value, plainColor()));
       $('w-a').addEventListener('input', () => setPop('a', Number($('w-a').value), 0));
-      $('w-r').addEventListener('input', () => setPop('r', Number($('w-r').value), 16));
+      $('w-r').addEventListener('input', () => setPop('r', Number($('w-r').value), cornersOf(pop)));
       $('w-h').addEventListener('input', () => setPop('h', Number($('w-h').value), Math.round(popHeight() / 10) * 10));
       for (const [id, d] of [
         ['less', -5],
@@ -11374,13 +11864,155 @@ input[type=color] { background: #262c37; padding: 2px; }
       $('w-both').addEventListener('click', () =>
         change(
           l => {
-            const to = pop === 'own' ? 'game' : 'own';
-            if (l.win[pop]) l.win[to] = { ...l.win[pop] };
-            else delete l.win[to];
+            for (const to of kinds())
+              if (to !== pop) {
+                if (l.win[pop]) l.win[to] = { ...l.win[pop] };
+                else delete l.win[to];
+              }
           },
-          pop === 'own' ? 'The game’s pop-ups look the same now.' : 'This plugin’s pop-ups look the same now.',
+          kinds().length > 2
+            ? 'All of these windows look the same now.'
+            : pop === 'own'
+              ? 'The game’s pop-ups look the same now.'
+              : 'This plugin’s pop-ups look the same now.',
         ),
       );
+      $('w-gone').addEventListener('click', () => {
+        const k = pop,
+          o = otherOf(k);
+        if (!o) return;
+        const b = copy(store);
+        delete store.others[k.slice(1)];
+        for (const l of store.layouts) delete l.win[k];
+        pop = 'own';
+        done(b, o.name + ' looks like before again.');
+      });
+
+      // Pointing at a window.
+      function endPick(key, e) {
+        stopPick();
+        if (key) pop = key;
+        view = 'pop';
+        if (e && key !== 'own') win.beside(e);
+        else setOpen(true);
+        syncButtons();
+      }
+
+      function stopPick() {
+        picking = false;
+        $('pick-layer').classList.add('hidden');
+      }
+
+      // The bar stays free while pointing, so that a window can be opened with its button.
+      function cutOut() {
+        const bar = el('bar'),
+          r = bar && bar.getBoundingClientRect(),
+          W = innerWidth,
+          H = innerHeight,
+          layer = $('pick-layer'),
+          low = !r || r.top + r.height / 2 > H / 2;
+        layer.style.clipPath =
+          r && r.width
+            ? 'path(evenodd, "M0 0H' +
+              W +
+              'V' +
+              H +
+              'H0Z M' +
+              r.left +
+              ' ' +
+              r.top +
+              'H' +
+              r.right +
+              'V' +
+              r.bottom +
+              'H' +
+              r.left +
+              'Z")'
+            : '';
+        $('pick-tip').style.top = low ? '10px' : 'auto';
+        $('pick-tip').style.bottom = low ? 'auto' : '10px';
+      }
+
+      onDocument(
+        'click',
+        e => {
+          const b = picking && e.target && e.target.closest ? e.target.closest('.dock-b') : null;
+          if (b) {
+            pressed = OURS.includes(keyOf(b)) ? '' : keyOf(b);
+            $('pick-box').classList.add('hidden');
+            $('pick-t').textContent = 'Now click the window you want to change.';
+          }
+        },
+        true,
+      );
+      $('w-see').addEventListener('click', () => {
+        const k = pop,
+          o = otherOf(k),
+          b = o && opener(o);
+        if (!b) return;
+        setOpen(false);
+        b.click();
+        // Some windows are made only when they open.
+        let tries = 0;
+        const wait = () => {
+          const e = findOther(o);
+          if (onScreen(e)) {
+            dressOthers();
+            view = 'pop';
+            pop = k;
+            win.beside(e);
+            return;
+          }
+          if (++tries < 10) setTimeout(wait, 100);
+          else {
+            setOpen(true);
+            say('Its window didn’t open. Click Add a window and open it yourself.');
+          }
+        };
+        wait();
+      });
+
+      function aim(e) {
+        const w = windowAt(e.clientX, e.clientY),
+          r = w.e && w.e.getBoundingClientRect();
+        $('pick-box').classList.toggle('hidden', !r);
+        if (r)
+          Object.assign($('pick-box').style, {
+            left: r.left - 3 + 'px',
+            top: r.top - 3 + 'px',
+            width: r.width + 6 + 'px',
+            height: r.height + 6 + 'px',
+          });
+        $('pick-t').textContent = w.e ? w.name : w.why;
+        return w;
+      }
+
+      $('w-add').addEventListener('click', () => {
+        if (locked()) return;
+        picking = true;
+        pressed = '';
+        setOpen(false);
+        cutOut();
+        $('pick-t').textContent = 'Open the window you want to change with its button on the bar, then click it.';
+        $('pick-box').classList.add('hidden');
+        $('pick-layer').classList.remove('hidden');
+        $('pick-layer').focus();
+        syncButtons();
+      });
+      $('pick-x').addEventListener('click', () => endPick());
+      $('pick-layer').addEventListener('pointermove', e => {
+        if (!e.target.closest('#pick-tip')) aim(e);
+      });
+      $('pick-layer').addEventListener('click', e => {
+        if (e.target.closest('#pick-tip')) return;
+        const w = aim(e);
+        if (!w.e) return;
+        const key = w.key || addOther(w.e),
+          known = otherOf(key || '');
+        if (w.key && known && litButton()) known.btn = litButton();
+        if (known) done();
+        endPick(key, w.e);
+      });
       $('t-chat').addEventListener('click', () => {
         view = 'chat';
         paint();
@@ -11615,6 +12247,13 @@ input[type=color] { background: #262c37; padding: 2px; }
           e.stopImmediatePropagation();
           swallowed.add(e.code);
         };
+        if (picking) {
+          if (e.key === 'Escape') {
+            stop();
+            endPick();
+          }
+          return;
+        }
         if (listening) {
           const at = e.composedPath()[0];
           if (at && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName || '') || at.isContentEditable)) {
@@ -11754,7 +12393,7 @@ input[type=color] { background: #262c37; padding: 2px; }
       );
       $('w-sw').append(
         ...SWATCHES.map((c, i) => {
-          const b = make('button', '', '', () => setPop('c', c, BASE));
+          const b = make('button', '', '', () => setPop('c', c === BASE ? plainColor() : c, plainColor()));
           b.style.background = c;
           b.title = SWATCH_NAMES[i];
           b.setAttribute('aria-label', SWATCH_NAMES[i]);
@@ -12053,6 +12692,7 @@ input[type=color] { background: #262c37; padding: 2px; }
         },
         show(on) {
           open = on;
+          if (on && picking) stopPick();
           listening = '';
           $('panel').classList.toggle('hidden', !open);
           paint();
@@ -12063,7 +12703,7 @@ input[type=color] { background: #262c37; padding: 2px; }
 
       function syncButtons() {
         const gone = now().hide.includes('bar') || !(dock && dock.isConnected);
-        $('corner').classList.toggle('hidden', editing || !gone);
+        $('corner').classList.toggle('hidden', editing || picking || !gone);
         // Passes on the flash of a hidden button.
         const lit = !gone && now().off.length === 0 ? null : document.querySelector('.dock-b.ivt-flash');
         const pass = !!lit && (gone || now().off.includes(keyOf(lit)));
@@ -12087,6 +12727,7 @@ input[type=color] { background: #262c37; padding: 2px; }
           apply();
           settleChunk();
         }
+        if (picking) cutOut();
         paint();
         syncButtons();
       }
@@ -12146,7 +12787,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.5.12';
+    const VERSION = '1.6.2';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -12156,6 +12797,13 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.6.2',
+        [
+          'Style: the Pop-ups tab can now change windows of other plugins too. Click Add a window, open the one you want to change, and click it.',
+        ],
+        1,
+      ],
       [
         '1.5.12',
         [
@@ -13543,6 +14191,9 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
             }
           });
         },
+        onStop(fn) {
+          undo.push(guard(fn, 'stop'));
+        },
         onChat(fn) {
           const safe = guard(fn, 'chat');
           chatFns.add(safe);
@@ -13987,6 +14638,7 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
       const w = Object.assign(spec, { at, button: null, bar: null, lost: null, flashes: {} });
       w.handle = {
         set: on => setWindow(w, on),
+        beside: el => openBeside(w, el),
         place,
         shape(o) {
           shape = { ...o, by: w };
@@ -14032,8 +14684,9 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
 
     function showLit(w) {
       if (!w.button) return;
-      w.button.classList.toggle('on', current === w);
-      w.button.setAttribute('aria-pressed', String(current === w));
+      const on = current === w && !w.aside;
+      w.button.classList.toggle('on', on);
+      w.button.setAttribute('aria-pressed', String(on));
     }
 
     function ensureButtons() {
@@ -14307,9 +14960,24 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
       follow(900);
     }
 
+    // Next to a window of another plugin, which stays open.
+    function openBeside(w, el) {
+      if (!wins.includes(w)) return;
+      if (current) shut();
+      ensureButtons();
+      stuck = otherOpen();
+      current = w;
+      w.aside = el;
+      showLit(w);
+      w.show(true);
+      place();
+      follow(900);
+    }
+
     function shut() {
       const w = current;
       current = null;
+      w.aside = null;
       showLit(w);
       w.show(false);
     }
@@ -14389,6 +15057,18 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         z = +((small * ((can && shape.z) || 100)) / 100).toFixed(3);
       const want = (shape.h || HEIGHT) * small,
         [s, room] = spot(anchorOf(current), 4, want);
+      const by = current.aside && current.aside.isConnected ? current.aside.getBoundingClientRect() : null;
+      if (by && by.width) {
+        // Only as far aside as needed, on the side with more room.
+        const vw = document.documentElement.clientWidth || innerWidth,
+          wide = Math.min(380 * z, vw - 2 * EDGE);
+        const left = s.left !== 'auto' ? parseFloat(s.left) : vw - parseFloat(s.right) - wide;
+        if (left < by.right + 6 && left + wide > by.left - 6) {
+          const x = by.left > vw - by.right ? by.left - 6 - wide : by.right + 6;
+          s.left = Math.max(EDGE, Math.min(vw - wide - EDGE, x)) + 'px';
+          s.right = 'auto';
+        }
+      }
       for (const k in s) if (s[k] !== 'auto') s[k] = Math.round(parseFloat(s[k]) / z) + 'px';
       Object.assign(current.el.style, s, {
         zoom: z === 1 ? '' : String(z),

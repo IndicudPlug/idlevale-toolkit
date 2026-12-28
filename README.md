@@ -49,6 +49,7 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 ### Style
 - Move the game's bar, status box and chat, and hide what you don't need.
 - Colors, transparency and size for the chat and for all windows.
+- The same for windows of other plugins: click **Add a window** under **Pop-ups**, then click the one you want to change.
 - Extra chat tabs for your drops and your own messages, repeated lines counted as one, and highlighted words.
 - Your own hotkeys, and several layouts to switch between.
 
@@ -77,6 +78,7 @@ Clearing your browser's data, or moving to another browser or computer, loses yo
 
 - What you do while the game is closed counts when you come back in the same browser. It can't time what you do in another browser or on another computer.
 - Odds and values come from the IdleVale Wiki (December 2026). After a game update they may be out of date until the script is updated.
+- Style can't change every window of another plugin. It tells you when one can't be added.
 - The game saves about every 15 seconds, so loot can show up a little later.
 
 ## Something doesn't work?
