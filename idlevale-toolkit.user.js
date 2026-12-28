@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.7.1
+// @version      1.7.2
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -2013,7 +2013,7 @@ option { background: var(--w-solid, #14181f); }
       // ------------------------------------------------------------
       const LOG_KEEP = 200,
         OLD_POINTS = 'idlevale-raid-points-v1';
-      const FULL_POINTS = { malzareth: 40000 }; // A strong clear, with the full drop chance
+      const FULL_POINTS = { malzareth: 40000, crimson_depths: 40000 }; // A strong clear, with the full drop chance
       const numbers = list => (Array.isArray(list) ? list.filter(Number.isFinite).slice(0, 30) : []);
       const addAll = list => list.reduce((a, n) => a + n, 0);
       const allRooms = r => r.how === 'clear' && r.rooms && r.rooms.length > 0 && r.rooms.length === r.room;
@@ -13207,7 +13207,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.7.1';
+    const VERSION = '1.7.2';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13217,6 +13217,7 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      ['1.7.2', ['Loot Tracker: The Crimson Depths now shows your raid points out of 40,000 too.']],
       [
         '1.7.1',
         [
