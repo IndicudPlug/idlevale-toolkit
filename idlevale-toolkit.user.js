@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.6.2
+// @version      1.7.1
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -164,6 +164,14 @@ option { background: var(--w-solid, #14181f); }
   }
 
   // Reads the current activity, skill and kill count from the status box.
+  function leapingFish(up) {
+    return (
+      up.includes('fishing') &&
+      up.includes('strength') &&
+      !['attack', 'defence', 'ranged', 'hitpoints', 'slayer'].some(k => up.includes(k))
+    );
+  }
+
   function doing() {
     const box = document.getElementById('status'),
       row = box && box.querySelector('.st-row');
@@ -175,7 +183,7 @@ option { background: var(--w-solid, #14181f); }
       n = all.replace(b ? b.textContent : '', '').match(/([\d,]+)\s+kills?\s+this\s+trip/i);
     return {
       what,
-      skill: xp ? xp.textContent.split('·')[0].trim().toLowerCase() : '',
+      skill: /^fishing\b/i.test(what) ? 'fishing' : xp ? xp.textContent.split('·')[0].trim().toLowerCase() : '',
       fight: /^fighting\b/i.test(what),
       kills: n ? Number(n[1].replace(/,/g, '')) : null,
     };
@@ -1318,8 +1326,10 @@ option { background: var(--w-solid, #14181f); }
           notes: plainObject(saved.notes),
           killGoals: plainObject(saved.killGoals),
           raidLog: Array.isArray(saved.raidLog)
-            ? saved.raidLog.filter(r => r && typeof r.raid === 'string' && r.t > 0).slice(-50)
+            ? saved.raidLog.filter(r => r && typeof r.raid === 'string' && r.t > 0).slice(-200)
             : [],
+          raidLogFrom: plainObject(saved.raidLogFrom), // When a raid's log was cleared
+          ...(saved.pointsCopied === true ? { pointsCopied: true } : {}),
           raidStart: plainObject(saved.raidStart),
           days: plainObject(saved.days),
           muted: plainObject(saved.muted),
@@ -1998,6 +2008,235 @@ option { background: var(--w-solid, #14181f); }
         for (const all of [tracker.raidClears, tracker.raidSession, tracker.lootKills]) all[id] = (all[id] || 0) + n;
       }
 
+      // ------------------------------------------------------------
+      // Raid points
+      // ------------------------------------------------------------
+      const LOG_KEEP = 200,
+        OLD_POINTS = 'idlevale-raid-points-v1';
+      const FULL_POINTS = { malzareth: 40000 }; // A strong clear, with the full drop chance
+      const numbers = list => (Array.isArray(list) ? list.filter(Number.isFinite).slice(0, 30) : []);
+      const addAll = list => list.reduce((a, n) => a + n, 0);
+      const allRooms = r => r.how === 'clear' && r.rooms && r.rooms.length > 0 && r.rooms.length === r.room;
+
+      function withPoints(entry, room, pts, rooms, pet) {
+        if (pet) entry.pet = true;
+        if (!Number.isFinite(pts)) return entry;
+        entry.pts = pts;
+        if (room > 0) entry.room = room;
+        const left = pts - addAll(rooms);
+        if (rooms.length && left >= 0)
+          entry.rooms = entry.how === 'clear' && rooms.length === room - 1 ? [...rooms, left] : rooms;
+        return entry;
+      }
+
+      const raidSave = (read, id) => (read && read.data && read.data[RAID_SAVE_KEYS[id]]) || {};
+
+      // What the raid that just ended has: its rooms only if it is the one seen in the save before.
+      function pointsOf(entry, id, current) {
+        const a = raidSave(previous, id),
+          b = raidSave(current, id),
+          ended = r => (Number(r.done) || 0) + (Number(r.fails) || 0);
+        return withPoints(
+          entry,
+          Number(b.last.room) || 0,
+          b.last.pts,
+          a.run && ended(b) - ended(a) === 1 ? numbers(a.run.roomPts) : [],
+          b.last.pet,
+        );
+      }
+
+      // All points of the clears that share a line, less those of the raid with a line of its own.
+      function pointsAway(id, current, own) {
+        const a = raidSave(previous, id),
+          b = raidSave(current, id),
+          total = r => (r.pts || 0) - ((r.run && r.run.pts) || 0);
+        const lost = (Number(b.fails) || 0) - (Number(a.fails) || 0) - (own && own.how !== 'clear' ? 1 : 0),
+          n = total(b) - total(a) - ((own && own.pts) || 0);
+        return lost === 0 && n > 0 && Number.isFinite(a.pts) ? { pts: n } : {};
+      }
+
+      // The list of the script "IdleVale Raid Points", copied once and only read.
+      function copyOldPoints() {
+        if (tracker.pointsCopied || !previous) return;
+        let old;
+        try {
+          old = JSON.parse(localStorage.getItem(OLD_POINTS));
+        } catch (e) {
+          return;
+        }
+        if (!old || !Array.isArray(old.raids) || !old.raids.length) return;
+        const idOf = key => Object.keys(RAID_SAVE_KEYS).find(id => RAID_SAVE_KEYS[id] === key);
+        for (const [key, was] of Object.entries(old.seen || {})) {
+          const d = previous.data && previous.data[key];
+          if (was && was.ended > (d ? (Number(d.done) || 0) + (Number(d.fails) || 0) : 0)) return;
+        }
+        const log = tracker.raidLog,
+          used = new Set(),
+          near = (a, b) => Math.abs(a - b) < 600000;
+        const find = test => {
+          const e = log.find(l => !used.has(l) && test(l));
+          if (e) used.add(e);
+          return e;
+        };
+        for (const r of old.raids) {
+          const id = r && idOf(r.raid);
+          if (!id || !(r.t > 0) || !Number.isFinite(r.pts)) continue;
+          const secs = Math.floor((Number(r.ticks) || 0) * 0.6 + 1e-6),
+            how = String(r.how || '');
+          let e = find(l => l.raid === id && !l.more && l.how === how && l.secs === secs && near(l.t, r.t));
+          if (!e) {
+            e = {
+              t: r.t,
+              raid: id,
+              how,
+              secs,
+              used: {},
+              got: [],
+              copied: true,
+              ...(typeof r.rare === 'string' ? { rare: r.rare } : {}),
+            };
+            log.push(e);
+            used.add(e);
+          }
+          if (e.pts === undefined) withPoints(e, Number(r.room) || 0, r.pts, numbers(r.rooms), r.pet);
+          const m = r.missed;
+          if (!m || !(m.n > 0) || log.some(l => l.raid === id && l.more && near(l.t, r.t))) continue;
+          log.push({
+            t: r.t - 1,
+            raid: id,
+            how: 'clear',
+            secs: 0,
+            more: m.n,
+            used: {},
+            got: [],
+            ...(m.pts > 0 ? { pts: m.pts } : {}),
+          });
+        }
+        log.sort((a, b) => a.t - b.t);
+        tracker.raidLog = log.slice(-LOG_KEEP);
+        tracker.pointsCopied = true;
+        logSig = '';
+        saveTracker();
+      }
+
+      // The raid going on, or else the last one, for its card and for the score on screen.
+      function raidPoints(id) {
+        const d = raidSave(previous, id),
+          run = d.run,
+          full = FULL_POINTS[id] || 0,
+          clears = tracker.raidLog.filter(r => r.raid === id && allRooms(r)),
+          old = clears[clears.length - 1];
+        const share = n =>
+          !full ? '' : n >= full ? 'full drop chance' : Math.floor((100 * n) / full) + '% of full drop chance';
+        const out = n => ({ n, full, part: full ? Math.min(100, (100 * n) / full) : -1, share: share(n) });
+        if (run && Number.isFinite(run.pts)) {
+          const rooms = numbers(run.roomPts),
+            total = d.last && d.last.how === 'clear' ? d.last.room : old ? old.room : 0,
+            at = [],
+            room = Number(run.room) || 0;
+          if (room) at.push('Room ' + room + (total >= room ? ' of ' + total : ''));
+          if (total && room === total)
+            at.push(
+              'its points come at the end' +
+                (old ? ' (+' + formatNumber(old.rooms[old.rooms.length - 1]) + ' last time)' : ''),
+            );
+          else if (rooms.length) at.push('last room +' + formatNumber(rooms[rooms.length - 1]));
+          const by =
+            old && rooms.length && old.rooms.length >= rooms.length
+              ? addAll(rooms) - addAll(old.rooms.slice(0, rooms.length))
+              : null;
+          return {
+            ...out(run.pts),
+            live: true,
+            lines: [
+              at.join(' · '),
+              by === null
+                ? ''
+                : !by
+                  ? 'Level with your last clear'
+                  : formatNumber(Math.abs(by)) + (by > 0 ? ' ahead of' : ' behind') + ' your last clear',
+            ].filter(Boolean),
+          };
+        }
+        const last = d.last;
+        if (!last || !Number.isFinite(last.pts)) return null;
+        const e = tracker.raidLog.findLast(r => r.raid === id && !r.more && r.pts === last.pts),
+          at = [];
+        if (e && allRooms(e)) at.push('Final room +' + formatNumber(e.rooms[e.rooms.length - 1]));
+        if (last.ticks > 0) at.push(fmtRun(Math.floor(last.ticks * 0.6 + 1e-6)));
+        if (d.bestPts > 0) at.push('best ' + formatNumber(d.bestPts));
+        return { ...out(last.pts), live: false, clear: last.how === 'clear', lines: at.length ? [at.join(' · ')] : [] };
+      }
+
+      // The score on screen: just under the game's top bar, wherever that is.
+      const scoreHost = document.createElement('div'),
+        SCORE_MS = 120000;
+      let scoreOver = null,
+        scoreSig = ''; // The raid that ended last: { id, until }
+      scoreHost.id = 'idlevale-aio-raid-points';
+      scoreHost.hidden = true;
+      const scoreRoot = scoreHost.attachShadow({ mode: 'open' });
+      scoreRoot.innerHTML = `
+        <style>
+            :host { all: initial; position: fixed; z-index: 3; pointer-events: none; transform: translateX(-50%); }
+            :host([hidden]) { display: none; }
+            div { max-width: calc(100vw - 20px); box-sizing: border-box; padding: 6px 14px 8px; border-radius: 12px; background: rgba(28, 32, 41, .92); box-shadow: 0 3px 0 #0c0e13;
+                color: #a9b1c0; font: 600 13px/1.4 var(--ivt-font, Montserrat), system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+            b { color: #f2c14e; font-size: 16px; }
+            i { display: block; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #14181f; }
+            i::after { content: ''; display: block; width: var(--part, 0%); height: 100%; background: #6fd07e; }
+            i[hidden], small:empty { display: none; }
+            small { display: block; margin-top: 4px; font-size: 12px; }
+        </style>
+        <div><b></b> <span></span><i></i><small></small></div>`;
+      document.body.appendChild(scoreHost);
+      onStop(() => scoreHost.remove());
+
+      function drawScore() {
+        const now = Date.now(),
+          live = Object.keys(RAIDS).find(id => {
+            const run = raidSave(previous, id).run;
+            return run && Number.isFinite(run.pts);
+          });
+        if (live || (scoreOver && now > scoreOver.until)) scoreOver = null;
+        const id = live || (scoreOver && scoreOver.id),
+          p =
+            id && alerts().raidPoints !== false && !document.getElementById('idlevale-raid-points')
+              ? raidPoints(id)
+              : null;
+        scoreHost.hidden = !p;
+        if (!p) return;
+        const sig = JSON.stringify(p);
+        if (sig !== scoreSig) {
+          scoreSig = sig;
+          const [n, note, bar, more] = ['b', 'span', 'i', 'small'].map(t => scoreRoot.querySelector(t));
+          n.textContent = formatNumber(p.n);
+          note.textContent = p.live
+            ? (p.full ? '/ ' + formatNumber(p.full) : '') + ' points' + (p.share ? ' · ' + p.share + ' so far' : '')
+            : 'points, ' + (p.clear ? 'raid cleared' + (p.share ? ' · ' + p.share : '') : 'raid over');
+          bar.hidden = p.part < 0;
+          bar.style.setProperty('--part', Math.max(0, p.part) + '%');
+          more.textContent = p.lines.map((t, i) => (i ? t.charAt(0).toLowerCase() + t.slice(1) : t)).join(' · ');
+        }
+        scoreHost.style.visibility = document.body.matches('.titling, .peeking') ? 'hidden' : '';
+        placeScore();
+      }
+
+      function placeScore() {
+        if (scoreHost.hidden) return;
+        const top = document.getElementById('top-c'),
+          r = top && top.getBoundingClientRect(),
+          s = top && getComputedStyle(top);
+        const there = r && r.width > 0 && s.visibility !== 'hidden' && s.opacity !== '0',
+          w = scoreHost.offsetWidth / 2 + 8,
+          h = scoreHost.offsetHeight + 8;
+        const x = there ? r.left + r.width / 2 : innerWidth / 2;
+        scoreHost.style.left = Math.round(Math.max(w, Math.min(innerWidth - w, x))) + 'px';
+        scoreHost.style.top = Math.round(!there ? 10 : r.bottom + h > innerHeight ? r.top - h : r.bottom + 10) + 'px';
+      }
+
+      onWindow('resize', placeScore);
+
       // The clears before the last one share a line: how many, and what they dropped together.
       function logAwayClears(id, current, now) {
         const b = previous.raids && previous.raids[id],
@@ -2025,6 +2264,7 @@ option { background: var(--w-solid, #14181f); }
             .filter(g => g[1] > 0)
             .sort((x, y) => y[1] - x[1])
             .slice(0, 40),
+          ...pointsAway(id, current, own),
         });
       }
 
@@ -2046,52 +2286,146 @@ option { background: var(--w-solid, #14181f); }
               if (n > 0) used[k] = n;
             }
           delete tracker.raidStart[id];
-          tracker.raidLog.push({
-            t: now,
-            raid: id,
-            how: String(raw.how || ''),
-            secs: Math.floor((Number(raw.ticks) || 0) * 0.6 + 1e-6),
-            used,
-            got: (Array.isArray(raw.got) ? raw.got : [])
-              .filter(g => Array.isArray(g) && typeof g[0] === 'string' && g[1] > 0)
-              .slice(0, 20)
-              .map(g => [g[0], Number(g[1])]),
-            ...(typeof raw.rare === 'string' ? { rare: raw.rare } : {}),
-          });
-          while (tracker.raidLog.length > 50) tracker.raidLog.shift();
+          tracker.raidLog.push(
+            pointsOf(
+              {
+                t: now,
+                raid: id,
+                how: String(raw.how || ''),
+                secs: Math.floor((Number(raw.ticks) || 0) * 0.6 + 1e-6),
+                used,
+                got: (Array.isArray(raw.got) ? raw.got : [])
+                  .filter(g => Array.isArray(g) && typeof g[0] === 'string' && g[1] > 0)
+                  .slice(0, 20)
+                  .map(g => [g[0], Number(g[1])]),
+                ...(typeof raw.rare === 'string' ? { rare: raw.rare } : {}),
+              },
+              id,
+              current,
+            ),
+          );
+          scoreOver = { id, until: now + SCORE_MS };
+          while (tracker.raidLog.length > LOG_KEEP) tracker.raidLog.shift();
           found = true;
         }
         return found;
       }
 
       let logOpen = false,
-        logSig = '';
+        logSig = '',
+        logOf = '';
+      const roomsOpen = new Set(); // The raids whose rooms are shown, by time
       const lootText = got => got.map(g => formatNumber(g[1]) + ' × ' + itemName(g[0])).join(', ');
+
+      function logRows(id) {
+        const log = tracker.raidLog.filter(r => r.raid === id),
+          from = Number(tracker.raidLogFrom[id]) || 0;
+        const old = tracker.raidRuns
+          .filter(r => r.raid === id && r.t > from && !log.some(l => Math.abs(l.t - r.t) < 60000))
+          .map(r => ({ t: r.t, secs: r.secs, how: 'clear', old: true }));
+        return [...log, ...old].sort((a, b) => b.t - a.t);
+      }
+
+      // Only the list: clears, loot and times stay.
+      function clearRaidLog() {
+        const id = logOf,
+          kept = tracker.raidLog.filter(r => r.raid === id),
+          from = tracker.raidLogFrom[id];
+        if (!id) return;
+        tracker.raidLog = tracker.raidLog.filter(r => r.raid !== id);
+        tracker.raidLogFrom[id] = Date.now();
+        nowUndo = {
+          text: 'Raid log cleared.',
+          until: Date.now() + NOW_UNDO_MS,
+          undo() {
+            tracker.raidLog = [...kept, ...tracker.raidLog].sort((a, b) => a.t - b.t).slice(-LOG_KEEP);
+            if (from) tracker.raidLogFrom[id] = from;
+            else delete tracker.raidLogFrom[id];
+          },
+        };
+        saveTracker();
+        renderNow();
+      }
 
       function drawRaidLog(source) {
         const id = source && RAIDS[source] ? source : null;
         $('log-open').classList.toggle('hidden', !id);
-        $('raid-log').classList.toggle('hidden', !id || !logOpen);
+        $('raid-box').classList.toggle('hidden', !id || !logOpen);
         const label = logOpen ? 'Hide raid log' : 'Raid log';
         if ($('log-open').textContent !== label) $('log-open').textContent = label;
         if (!id || !logOpen) return;
-        const log = tracker.raidLog.filter(r => r.raid === id),
-          old = tracker.raidRuns
-            .filter(r => r.raid === id && !log.some(l => Math.abs(l.t - r.t) < 60000))
-            .map(r => ({ t: r.t, secs: r.secs, how: 'clear', old: true }));
-        const rows = [...log, ...old].sort((a, b) => b.t - a.t).slice(0, 20),
-          sig = JSON.stringify([id, rows]);
+        const full = FULL_POINTS[id] || 0,
+          hours = Number($('log-range').value),
+          only = !!full && $('log-low').checked,
+          since = hours ? Date.now() - hours * 3600000 : 0;
+        const saved = logRows(id),
+          all = saved.filter(r => r.t > since),
+          sig = JSON.stringify([
+            id,
+            hours,
+            only,
+            saved.length,
+            all.length,
+            all.length ? [all[0].t, all[all.length - 1].t] : 0,
+            [...roomsOpen],
+          ]);
         if (sig === logSig) return;
         logSig = sig;
+        logOf = id;
+        const known = all.filter(r => !r.more && Number.isFinite(r.pts)),
+          low = known.filter(r => r.pts < full),
+          count = addAll(all.map(r => r.more || 1)),
+          lost = all.filter(r => r.how !== 'clear').length;
         const line = (cls, text) => {
           const e = document.createElement('div');
           e.className = cls;
           e.textContent = text;
           return e;
         };
+        const box = (name, value, more) => {
+          const e = line('', name),
+            b = document.createElement('b');
+          b.textContent = value;
+          e.append(b, more);
+          return e;
+        };
+        const pets = all.filter(r => r.pet).length;
+        $('log-low').parentElement.classList.toggle('hidden', !full);
+        $('log-stats').replaceChildren(
+          box('Raids', formatNumber(count), lost ? formatNumber(lost) + ' not cleared' : count ? 'All cleared' : ''),
+          box(
+            'Average points',
+            known.length ? formatNumber(Math.round(addAll(known.map(r => r.pts)) / known.length)) : '–',
+            known.length ? 'Lowest ' + formatNumber(Math.min(...known.map(r => r.pts))) : '',
+          ),
+          ...(full
+            ? [
+                box(
+                  'Below ' + formatNumber(full),
+                  formatNumber(low.length),
+                  known.length ? 'of ' + formatNumber(known.length) : '',
+                ),
+              ]
+            : []),
+          box(
+            'Uniques',
+            formatNumber(all.filter(r => r.rare).length),
+            pets ? 'and ' + formatNumber(pets) + (pets === 1 ? ' pet' : ' pets') : '',
+          ),
+        );
+        $('log-clear').disabled = !saved.length;
+        const rows = only ? low : all;
         $('raid-log').replaceChildren(
           ...(rows.length ? rows : [null]).map(r => {
-            if (!r) return line('muted', 'No raids yet.');
+            if (!r)
+              return line(
+                'muted',
+                !saved.length
+                  ? 'No raids yet.'
+                  : only && all.length
+                    ? 'None below ' + formatNumber(full) + '.'
+                    : 'No raids in this time.',
+              );
             const row = document.createElement('div'),
               top = document.createElement('div');
             row.className = 'rl';
@@ -2115,15 +2449,19 @@ option { background: var(--w-solid, #14181f); }
               ),
             );
             row.append(top);
+            if (r.more && r.pts)
+              row.append(line('muted', formatNumber(r.pts) + ' points' + (r.more > 1 ? ' together' : '')));
+            else if (Number.isFinite(r.pts)) row.append(...pointsRow(r, full, line));
             if (r.rare)
               row.append(
                 line('rare', 'Purple chest: ' + capital(displayName(aliasKey('', canonKey(idToName(r.rare)))))),
               );
+            if (r.pet) row.append(line('rare', 'Pet!'));
             const got = (r.got || []).filter(g => g[0] !== r.rare),
               used = Object.entries(r.used || {}).sort((a, b) => b[1] - a[1]);
             if (got.length) row.append(line('', lootText(got)));
             if (used.length) row.append(line('muted', 'Used: ' + lootText(used)));
-            if (!r.old && !r.more) {
+            if (!r.old && !r.more && !r.copied) {
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'share';
@@ -2134,6 +2472,36 @@ option { background: var(--w-solid, #14181f); }
             return row;
           }),
         );
+      }
+
+      // The points of a raid.
+      function pointsRow(r, full, line) {
+        const b = document.createElement('button'),
+          open = roomsOpen.has(r.t),
+          n = document.createElement('span'),
+          more = document.createElement('span');
+        b.type = 'button';
+        b.className = 'rl-pts' + (r.how !== 'clear' ? ' bad' : r.pts < full ? ' low' : '');
+        b.setAttribute('aria-expanded', String(open));
+        n.textContent = formatNumber(r.pts) + ' points';
+        more.textContent = open ? 'Hide rooms' : 'Rooms';
+        b.append(n, more);
+        b.addEventListener('click', () => {
+          if (open) roomsOpen.delete(r.t);
+          else roomsOpen.add(r.t);
+          renderNow();
+        });
+        if (!open) return [b];
+        if (!r.rooms) return [b, line('muted', 'Its rooms weren’t seen.')];
+        const grid = line('rl-rooms', '');
+        r.rooms.forEach((pts, i) => {
+          const e = line('', 'Room ' + (i + 1)),
+            v = document.createElement('b');
+          v.textContent = formatNumber(pts);
+          e.append(v);
+          grid.append(e);
+        });
+        return [b, grid];
       }
 
       const usedLast = {};
@@ -3158,7 +3526,7 @@ option { background: var(--w-solid, #14181f); }
         };
       }
 
-      function drawDrops(el, { line, head, rows, more, times } = {}) {
+      function drawDrops(el, { line, points: p, head, rows, more, times } = {}) {
         const make = (tag, cls, text) => {
             const e = document.createElement(tag);
             e.className = cls;
@@ -3167,6 +3535,22 @@ option { background: var(--w-solid, #14181f); }
           },
           parts = [];
         if (line) parts.push(make('div', 'dt-line', line));
+        if (p) {
+          const box = make('div', 'dt-pts', ''),
+            top = make('div', 'dt-pts-top', ''),
+            n = make('b', p.live || (p.full && p.n < p.full) || (!p.live && !p.clear) ? 'low' : '', formatNumber(p.n)),
+            left = make('span', '', '');
+          left.append(n, p.live ? (p.full ? ' / ' + formatNumber(p.full) : '') + ' points' : ' points, last raid');
+          top.append(left, make('span', '', p.share));
+          box.append(top);
+          if (p.part >= 0) {
+            const bar = make('i', '', '');
+            bar.style.setProperty('--part', p.part + '%');
+            box.append(bar);
+          }
+          box.append(...p.lines.map(t => make('div', '', t)));
+          parts.push(box);
+        }
         if (rows) {
           const table = make('div', 'dt', '');
           table.append(make('b', '', head[0]), make('span', 'dt-of', head[1]));
@@ -3247,7 +3631,7 @@ option { background: var(--w-solid, #14181f); }
             : drops
               ? ''
               : 'No rare drop from it yet';
-          miss = { line: raidProgress(rid, a), ...drops, times: raidRunSummary(rid) };
+          miss = { line: raidProgress(rid, a), points: raidPoints(rid), ...drops, times: raidRunSummary(rid) };
         } else if (storm) {
           live = atStorm;
           name = 'The Maelstrom';
@@ -3601,7 +3985,27 @@ option { background: var(--w-solid, #14181f); }
             .note { margin: 6px 0 2px; font-size: 12.5px; line-height: 1.4; }
             #note-text { display: block; color: #e6eaf2; white-space: pre-wrap; overflow-wrap: anywhere; }
             #note-text:empty { display: none; }
-            #raid-log { margin-top: 6px; max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
+            #raid-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid #3a4252; }
+            #raid-box.hidden { display: none; }
+            #raid-log { max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
+            .log-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+            .log-tools select { width: auto; margin: 0; }
+            .log-tools label { display: flex; align-items: center; gap: 7px; color: #c3cad6; font-weight: 600; cursor: pointer; }
+            .log-tools label.hidden { display: none; }
+            .log-tools input { width: 16px; height: 16px; margin: 0; accent-color: #6fd07e; }
+            #log-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+            #log-stats div { padding: 6px 10px; border-radius: 8px; background: #1c2029; color: #a7afbe; font-size: 12px; }
+            #log-stats b { display: block; color: #e6eaf2; font-size: 16px; font-weight: 800; }
+            #log-clear { margin-top: 6px; }
+            #log-clear:disabled { opacity: .5; cursor: default; }
+            .rl-pts { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 3px 0; background: none; border: 0; color: #6fd07e; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+            .rl-pts.low { color: #f2c14e; }
+            .rl-pts.bad { color: #f29b9b; }
+            .rl-pts span + span { padding: 2px 10px; border: 1px solid #3a4252; border-radius: 7px; background: #1c2029; color: #e6eaf2; font-size: 12px; }
+            .rl-pts:hover span + span { border-color: #6b7588; background: #323a49; }
+            .rl-rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; }
+            .rl-rooms div { padding: 3px 8px; border-radius: 6px; background: #1c2029; color: #a7afbe; font-size: 11px; }
+            .rl-rooms b { display: block; color: #e6eaf2; font-size: 13px; font-weight: 700; }
             .rl { padding: 7px 0; border-top: 1px solid #3a4252; overflow-wrap: anywhere; }
             .rl-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: #6fd07e; }
             .rl-top.bad { color: #f29b9b; }
@@ -3652,6 +4056,12 @@ option { background: var(--w-solid, #14181f); }
             .dt-got { color: #6fd07e; }
             .dt-more { grid-column: 1 / -1; }
             .dt-line { margin-top: 4px; }
+            .dt-pts { margin-top: 8px; padding: 8px 0 0; border-top: 1px solid #3a4252; }
+            .dt-pts-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+            .dt-pts b { color: #6fd07e; font-size: 17px; font-weight: 800; }
+            .dt-pts b.low { color: #f2c14e; }
+            .dt-pts i { display: block; height: 5px; margin: 5px 0; overflow: hidden; border-radius: 3px; background: #14181f; }
+            .dt-pts i::after { content: ''; display: block; width: var(--part, 0%); height: 100%; background: #6fd07e; }
             .dt-times { display: flex; gap: 8px; margin-top: 8px; padding: 8px 0; border: solid #3a4252; border-width: 1px 0; }
             .dt + .dt-times { margin-top: 0; }
             .dt-times div { display: flex; flex: 1; flex-direction: column; align-items: center; }
@@ -4012,7 +4422,7 @@ option { background: var(--w-solid, #14181f); }
                             <div class="muted" id="now-sub">Start killing to see your rate here.</div>
                             <div class="muted" id="now-rare"></div>
                             <div class="muted hidden" id="now-miss"></div>
-                            <div class="note hidden" id="note"><span id="note-text"></span><textarea id="note-in" class="field hidden" maxlength="300" rows="3" placeholder="Gear, food, anything" aria-label="Your note"></textarea><div id="goal-row" class="hidden"><span id="goal-text"></span><button type="button" class="now-act" id="goal-x">Remove</button></div><div id="goal-form" class="row2 hidden"><input id="goal-in" class="field" type="number" min="1" placeholder="How many" aria-label="How many more"><button type="button" class="action" id="goal-ok">Start</button></div><div class="links"><button type="button" class="now-act" id="note-edit">Add note</button><button type="button" class="now-act" id="goal-set">Set goal</button><button type="button" class="now-act hidden" id="log-open">Raid log</button></div><div id="raid-log" class="hidden"></div></div>
+                            <div class="note hidden" id="note"><span id="note-text"></span><textarea id="note-in" class="field hidden" maxlength="300" rows="3" placeholder="Gear, food, anything" aria-label="Your note"></textarea><div id="goal-row" class="hidden"><span id="goal-text"></span><button type="button" class="now-act" id="goal-x">Remove</button></div><div id="goal-form" class="row2 hidden"><input id="goal-in" class="field" type="number" min="1" placeholder="How many" aria-label="How many more"><button type="button" class="action" id="goal-ok">Start</button></div><div class="links"><button type="button" class="now-act" id="note-edit">Add note</button><button type="button" class="now-act" id="goal-set">Set goal</button><button type="button" class="now-act hidden" id="log-open">Raid log</button></div><div id="raid-box" class="hidden"><div class="log-tools"><select id="log-range" aria-label="Which raids"><option value="12">Last 12 hours</option><option value="24" selected>Last 24 hours</option><option value="0">All saved raids</option></select><label><input type="checkbox" id="log-low">Only below 40,000</label></div><div id="log-stats"></div><div id="raid-log"></div><button type="button" class="now-act" id="log-clear" title="Clear only this list. Clears, loot and times stay.">Clear raid log</button></div></div>
                             <div class="now-actions" id="now-actions">
                                 <button type="button" class="now-act" id="now-reset-kills" title="Reset this monster's session kill count">Reset Session Kills</button>
                                 <button type="button" class="now-act" id="now-reset-rate" title="Restart this monster's kills/hour">Reset Kills/hour</button>
@@ -5107,6 +5517,8 @@ option { background: var(--w-solid, #14181f); }
         logOpen = !logOpen;
         renderNow();
       });
+      for (const k of ['log-range', 'log-low']) $(k).addEventListener('change', renderNow);
+      $('log-clear').addEventListener('click', clearRaidLog);
       $('goal-set').addEventListener('click', () => {
         asking = !asking;
         renderNow();
@@ -6957,7 +7369,7 @@ option { background: var(--w-solid, #14181f); }
         const fight =
           !!raid ||
           killed.length > 0 ||
-          up.some(k => FIGHT_SKILLS.has(k)) ||
+          (up.some(k => FIGHT_SKILLS.has(k)) && !leapingFish(up)) ||
           (up.length === 1 && up[0] === 'magic' && more('nature_rune') > -10 && more('law_rune') >= 0 && !made());
         if (fight) foughtAt = now;
         else if (up.length) foughtAt = 0;
@@ -7245,7 +7657,8 @@ option { background: var(--w-solid, #14181f); }
         onButton(button) {
           // Use the game's own font.
           const label = button.querySelector('.dock-n');
-          if (label) host.style.setProperty('--ivt-font', getComputedStyle(label).fontFamily);
+          if (label)
+            for (const e of [host, scoreHost]) e.style.setProperty('--ivt-font', getComputedStyle(label).fontFamily);
           applyFlash();
         },
         show(on) {
@@ -7306,6 +7719,8 @@ option { background: var(--w-solid, #14181f); }
       setInterval(checkKills, POLL_INTERVAL);
 
       setInterval(() => {
+        copyOldPoints();
+        drawScore();
         renderNow();
         $('cph').textContent = formatRate(getCPH());
         $('clues').textContent = formatNumber(tracker.sessionClues);
@@ -8244,7 +8659,12 @@ option { background: var(--w-solid, #14181f); }
         // Fighting before or after the work that the report is about: apart from it.
         const work = away ? away.label.split(':')[0].trim().toLowerCase() : '',
           fought = /^(?:fighting|raid|cinder cave)$/.test(work);
-        if (
+        const raiding = inRaid(before) || inRaid(current);
+        if (!away && !raiding && current.kills === before.kills && leapingFish(gains.map(g => g[0]))) {
+          const strength = gains.filter(g => g[0] === 'strength');
+          count(() => recordFight(strength, false, now));
+          gains.splice(0, gains.length, ...gains.filter(g => g[0] !== 'strength'));
+        } else if (
           away &&
           !fought &&
           gains.some(g => title(g[0]).toLowerCase() === work && !FIGHT.has(g[0])) &&
@@ -8263,7 +8683,7 @@ option { background: var(--w-solid, #14181f); }
           const plot = garden;
           count(() => {
             garden = plot;
-            recordFight(gains, current.kills > before.kills, now, away, inRaid(before) || inRaid(current));
+            recordFight(gains, current.kills > before.kills, now, away, raiding);
           });
           if (!justTold() && told !== 'idle') lastFight = now;
           skipFight(now);
@@ -12787,7 +13207,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.6.2';
+    const VERSION = '1.7.1';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -12797,6 +13217,14 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.7.1',
+        [
+          'Loot Tracker: raid points. See your points on the raid’s card and at the top of the screen, and the points of every room in the raid log. To hide the score on screen, click the gear and look under Windows.',
+        ],
+        1,
+      ],
+      ['1.6.3', ['XP Tracker: Fishing and Agility XP from leaping fish now count.']],
       [
         '1.6.2',
         [
@@ -13161,6 +13589,7 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         rare: false,
         raidNotify: false,
         raidFlash: false,
+        raidPoints: true,
         compact: false,
       };
       try {
@@ -15540,6 +15969,13 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
             flip('compact')();
             place();
           },
+        ),
+        line(
+          'alert-raidPoints',
+          'Raid points on screen',
+          'Your score at the top of the screen during a raid, and for 2 minutes after it.',
+          alerts.raidPoints,
+          flip('raidPoints'),
         ),
       );
       $('mins').value = String(alerts.mins);

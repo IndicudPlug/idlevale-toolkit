@@ -34,7 +34,7 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 ### Loot Tracker
 - Kills, kills per hour, and the supplies you use, for the monster or raid you're on.
 - Everything you've received, grouped by monster, with odds, rarity glow, search and pictures.
-- Raid clears, run times and a raid log.
+- Raid clears, run times and points, with a small score on screen during a raid. The raid log has the points of every room.
 - About how much of each item you get in an hour.
 - Rare drops you're still missing, and how long it has been since the last one.
 - An alert for rare drops. You choose the rarity, and can mute any item.
