@@ -29,18 +29,19 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 
 | Your raid or monster | Your loot | Your XP |
 | :---: | :---: | :---: |
-| <img src="images/loot-overview.png" alt="Loot Tracker, Overview tab: clears per hour, run times and drop chances for a raid" width="240"> | <img src="images/loot-boxes.png" alt="Loot Tracker, Loot tab: everything received from a raid, with rarity glow" width="240"> | <img src="images/xp-tracker.png" alt="XP Tracker: XP per hour and time to the next level for each combat skill" width="240"> |
+| <img src="images/loot-overview.png" alt="Loot Tracker, Overview tab: clears per hour, run times and drop chances for a raid" width="240"> | <img src="images/loot-boxes.png" alt="Loot Tracker, Loot tab: everything received from a raid, with rarity glow" width="240"> | <img src="images/xp-tracker.png" alt="XP Tracker: XP per hour, profit and items for Woodcutting" width="240"> |
 
 ### Loot Tracker
 - Kills, kills per hour, and the supplies you use, for the monster or raid you're on.
 - Everything you've received, grouped by monster, with odds, rarity glow, search and pictures.
 - Raid clears, run times and a raid log.
+- About how much of each item you get in an hour.
 - Rare drops you're still missing, and how long it has been since the last one.
 - An alert for rare drops. You choose the rarity, and can mute any item.
 - Your loot as a CSV file.
 
 ### XP Tracker
-- XP per hour and time to the next level or your own goal, for every skill. Combat skills and Slayer have their own page.
+- XP per hour and time to the next level or your own goal, for every skill. Each one you train has its own card.
 - Items gained and used, and your profit per hour, with prices you can change.
 - How long your materials will last.
 - Outfits, tools and pets you own but aren't using.
@@ -74,7 +75,7 @@ Clearing your browser's data, or moving to another browser or computer, loses yo
 
 ## Known limits
 
-- It can only count what happens while the game is open in this browser. Kills, loot and XP from while the game was closed are not added to your session yet.
+- What you do while the game is closed counts when you come back in the same browser. It can't time what you do in another browser or on another computer.
 - Odds and values come from the IdleVale Wiki (December 2026). After a game update they may be out of date until the script is updated.
 - The game saves about every 15 seconds, so loot can show up a little later.
 

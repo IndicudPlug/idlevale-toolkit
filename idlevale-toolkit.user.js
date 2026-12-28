@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.0.1
+// @version      1.5.12
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -181,6 +181,20 @@ option { background: var(--w-solid, #14181f); }
     };
   }
 
+  // "3:45 PM" today, "Sat 3:45 AM" within the next six days, "Jan 4, 3:45 AM" after that.
+  function clockTime(ms) {
+    const t = new Date(ms),
+      s = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const days = Math.round((new Date(ms).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    if (!days) return s;
+    if (days > 0 && days < 7) return t.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + s;
+    return (
+      t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(days > 300 ? { year: 'numeric' } : {}) }) +
+      ', ' +
+      s
+    );
+  }
+
   // Daily totals, kept for five weeks.
   const dayKey = (back = 0) => {
     const d = new Date();
@@ -244,7 +258,8 @@ option { background: var(--w-solid, #14181f); }
     run({
       gameSave,
       saveNo,
-      awayGains,
+      awayBetween,
+      arriving,
       countItems,
       onLast,
       onChat,
@@ -1153,6 +1168,7 @@ option { background: var(--w-solid, #14181f); }
       // ------------------------------------------------------------
 
       const RAID_SAVE_KEYS = { malzareth: 'raid', crimson_depths: 'raid2' };
+      const RAID_LOOT_KEYS = { malzareth: 'raids', crimson_depths: 'raids2' };
 
       function readRaids(data) {
         const out = {};
@@ -1183,6 +1199,14 @@ option { background: var(--w-solid, #14181f); }
             monsters: data.c?.kills || {},
             loot: data.loot && typeof data.loot === 'object' ? data.loot : null,
             raids: readRaids(data),
+            storm:
+              data.tempo && typeof data.tempo === 'object'
+                ? {
+                    done: Number(data.tempo.done) || 0,
+                    best: Math.floor((Number(data.tempo.fastest) || 0) * 0.6 + 1e-6),
+                    mins: Number((data.tempo.last || {}).mins) || 0,
+                  }
+                : null,
             data,
           };
         } catch (e) {
@@ -1257,6 +1281,7 @@ option { background: var(--w-solid, #14181f); }
               ? saved.raidSession
               : {},
           raidRuns: Array.isArray(saved.raidRuns) ? saved.raidRuns.slice(-100).filter(r => r && r.secs > 0) : [],
+          stormRuns: Array.isArray(saved.stormRuns) ? saved.stormRuns.slice(-100).filter(r => r && r.secs > 0) : [],
           caveRuns: Array.isArray(saved.caveRuns) ? saved.caveRuns.slice(-100).filter(r => r && r.secs > 0) : [],
           history: Array.isArray(saved.history) ? saved.history.slice(-50) : [],
           rarityOverrides:
@@ -1270,6 +1295,7 @@ option { background: var(--w-solid, #14181f); }
           suppliesOpen: saved.suppliesOpen && typeof saved.suppliesOpen === 'object' ? saved.suppliesOpen : {},
           suppliesGot: saved.suppliesGot && typeof saved.suppliesGot === 'object' ? saved.suppliesGot : {}, // Supplies dropped, by source
           suppliesShown: saved.suppliesShown === true,
+          hourShown: saved.hourShown === true,
           raidTell: {
             notify: !!(saved.raidTell && saved.raidTell.notify),
             flash: !!(saved.raidTell && saved.raidTell.flash),
@@ -1421,11 +1447,16 @@ option { background: var(--w-solid, #14181f); }
       function noteActive(key, kills, now) {
         const a = tracker.activity[key] || (tracker.activity[key] = { ms: 0, runs: 0, kills: 0, last: 0, prev: 0 });
         if (awayNow) {
-          a.runs += kills;
+          const n = Math.min(kills, awayTimed(key, kills)),
+            was = a.ms;
+          if (n > 0) a.ms += awayTime(key, a, now);
+          a.runs += kills - n;
           a.kills += kills;
+          a.prev = n > 0 && awayNow.ms / n <= BOSS_GAP_MS ? awayNow.ms / n : 0;
           a.last = now;
-          a.prev = 0;
-          timed[key] = { at: now, ms: 0 };
+          timed[key] = { at: now, ms: a.ms - was + (owed[key] || 0) };
+          delete owed[key];
+          if (spent[key] !== undefined) spent[key] = 0;
           return;
         }
         const d = a.last ? fightTime(key, now - a.last) : 0,
@@ -1437,16 +1468,76 @@ option { background: var(--w-solid, #14181f); }
         } else {
           if (a.last && (d <= ACTIVE_GAP_MS || (d <= BOSS_GAP_MS && slowPace(a)))) a.ms += d;
           else a.runs += kills;
-          a.prev = a.last && d <= BOSS_GAP_MS ? d : 0;
+          const since = d + (owed[key] || 0);
+          a.prev = a.last && since <= BOSS_GAP_MS ? since : 0;
         }
         a.kills += kills;
         a.last = now;
-        timed[key] = { at: now, ms: a.ms - was };
+        timed[key] = { at: now, ms: a.ms - was + (owed[key] || 0) };
+        delete owed[key];
         if (spent[key] !== undefined) spent[key] = 0;
       }
 
-      let awayNow = false;
-      const awayKills = {}; // Kills per monster since page load
+      let awayNow = null;
+      let quietUntil = 0;
+      const owed = {};
+
+      function startAway(away) {
+        const what = away.label,
+          plain = what.replace(/\s*\([^()]*\)$/, '');
+        const named = /^fighting\b/i.test(what)
+          ? namedFight(plain) || (Object.hasOwn(tracker.fights, plain) ? tracker.fights[plain] : '')
+          : '';
+        const killed = Object.keys(away.kills).filter(m => !CAVE_IDS.has(m));
+        awayNow = Object.assign(away, {
+          main: named || (killed.length === 1 ? killed[0] : ''),
+          run: /^(?:raid|cinder cave)\b/i.test(what),
+          fight: !!named || killed.length > 0,
+        });
+        quietUntil = Date.now() + 5000;
+        awayNow.runs = {};
+        for (const [source, key] of [
+          ...Object.keys(RAIDS).map(id => [id, RAID_PREFIX + id]),
+          ['fight_caves', CAVE_KEY],
+          [STORM, STORM_KEY],
+        ]) {
+          const a = tracker.activity[key];
+          awayNow.runs[source] = { start: (a && a.start) || 0, end: (a && a.end) || 0 };
+        }
+        for (const [key, a] of Object.entries(tracker.activity)) {
+          if (!a || !a.last || key === CAVE_KEY || key === STORM_KEY || isRaidKey(key)) continue;
+          if (Date.now() - away.ms - away.idle - a.last <= (FIXED_GAP_MS[key] || BOSS_GAP_MS))
+            a.last = Math.min(Date.now(), a.last + away.idle);
+        }
+        for (const id in RAIDS) runBack(tracker.activity[RAID_PREFIX + id], away.idle);
+        runBack(tracker.activity[CAVE_KEY], away.idle);
+        runBack(tracker.activity[STORM_KEY], away.idle);
+        if (awayNow.fight && !awayNow.run && away.ms > 0)
+          for (const key of [awayNow.main, '#all']) {
+            const a = tracker.activity[key];
+            if (!a || !(a.ms > 0) || awayTimed(key, 1) > 0) continue;
+            const ms = awayTime(key, a, Date.now());
+            a.ms += ms;
+            a.last = Date.now();
+            owed[key] = (owed[key] || 0) + ms;
+          }
+      }
+
+      // How many of these kills the time away is for.
+      function awayTimed(key, kills) {
+        if (!(awayNow.ms > 0)) return 0;
+        const all = Object.values(awayNow.kills).reduce((a, n) => a + n, 0);
+        if (key === '#all') return awayNow.run && !all ? kills : all;
+        return key === awayNow.main ? awayNow.kills[key] || 0 : 0;
+      }
+
+      // The time busy, and what went by before it since the last kill if the clock was going.
+      function awayTime(key, a, now) {
+        const ahead = a.last ? now - a.last - awayNow.ms : Infinity;
+        if (ahead < 0) return Math.max(0, now - a.last); // Part of it was counted already
+        return awayNow.ms + (ahead <= (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS) ? ahead : 0);
+      }
+
       const timed = {}; // Time added by the latest kill
       const cleared = {};
 
@@ -1495,30 +1586,70 @@ option { background: var(--w-solid, #14181f); }
       if (tracker.activity[CAVE_KEY]) caveState();
 
       function noteCave(now) {
-        caveState().last = now;
+        const a = caveState(),
+          left = awayNow ? now - awayNow.ms - awayNow.idle : now;
+        if (!(a.start > a.end) || left - a.last > CAVE_GAP_MS) a.start = left; // The first of a run
+        a.last = now;
       }
 
       // Records a finished run.
       function addRun(a, secs, now) {
         const start = now - secs * 1000;
         const rest = a.end ? start - a.end : -1;
-        a.ms += secs * 1000 + (rest >= 0 && rest <= CAVE_GAP_MS ? rest : 0);
+        if (a.back && rest < 0) a.ms += Math.max(0, now - a.end);
+        else a.ms += secs * 1000 + (rest >= 0 && rest <= CAVE_GAP_MS ? rest : 0);
+        delete a.back;
         a.kills += 1;
         a.end = now;
         a.last = Math.max(a.last, now);
       }
 
-      function noteCleared(source, ms) {
+      function noteCleared(source, ms, n = 1) {
         const c = cleared[source] || (cleared[source] = { ms: 0, n: 0 });
         c.ms += ms;
-        c.n++;
+        c.n += n;
+      }
+
+      // Runs that ended while you were away.
+      const backRuns = {};
+
+      function addAwayRuns(source, a, n, secs, now) {
+        const left = now - awayNow.ms - awayNow.idle,
+          was = a.ms,
+          { start, end } = awayNow.runs[source];
+        if (awayNow.ms > 0) {
+          const going = start > end && start <= left && left - start <= RAID_LIVE_MS,
+            near = (going ? start : left) - end <= CAVE_GAP_MS;
+          const from = end && near ? end : going ? start : left;
+          a.ms += Math.max(n === 1 ? secs * 1000 : 0, now - awayNow.idle - from);
+          a.kills += n;
+          noteCleared(source, a.ms - was, n);
+        }
+        a.end = now;
+        a.back = 1;
+        a.last = Math.max(a.last, now);
+        backRuns[source] = { left: n - (secs > 0 ? 1 : 0), until: now + 60000 };
+      }
+
+      function isBackRun(source, now) {
+        const b = backRuns[source];
+        if (!b || !(b.left > 0) || now > b.until) return false;
+        b.left--;
+        return true;
+      }
+
+      // Idle time during a run that is still going doesn't count for it.
+      function runBack(a, idle) {
+        if (a && a.back && a.end) a.end = Math.min(Date.now(), a.end + idle);
       }
 
       function noteCaveRun(secs, now) {
         const a = caveState(),
           was = a.ms;
-        addRun(a, secs, now);
-        noteCleared('fight_caves', a.ms - was);
+        if (!isBackRun('fight_caves', now)) {
+          addRun(a, secs, now);
+          noteCleared('fight_caves', a.ms - was);
+        }
         tracker.caveRuns.push({ t: now, secs, g: 1 });
         if (tracker.caveRuns.length > 100) tracker.caveRuns.shift();
       }
@@ -1529,13 +1660,14 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function fmtRun(secs) {
-        const m = Math.floor(secs / 60),
-          r = Math.round(secs % 60);
+        const all = Math.round(secs),
+          m = Math.floor(all / 60),
+          r = all % 60;
         return m + ':' + (r < 10 ? '0' : '') + r;
       }
 
       function dropRows(table, saveLoot, done, max, tiers) {
-        if (!table || !(done > 0)) return '';
+        if (!table || !(done > 0)) return null;
         const owned = new Map(); // Key -> quantity
         if (saveLoot) {
           for (const [id, qty] of Object.entries(saveLoot)) {
@@ -1555,28 +1687,22 @@ option { background: var(--w-solid, #14181f); }
           rows.push({
             n: e.n,
             rarity: e.rarity,
-            text:
-              capital(name) +
-              ' 1/' +
-              fmtOdds(e.n) +
-              ' · ' +
-              (got
-                ? 'got ' + formatNumber(got) + ' (expected ' + +exp.toFixed(exp < 10 ? 1 : 0) + ')'
-                : 'not yet · ' + fmtChance(chanceByNow(e.n, done)) + ' by now'),
+            name: capital(name),
+            odds: '1/' + fmtOdds(e.n),
+            have: got > 0,
+            text: got ? 'got ' + formatNumber(got) : fmtChance(chanceByNow(e.n, done)) + ' by now',
+            about: (got ? 'Expected by now: ' : 'Not received yet. Expected by now: ') + +exp.toFixed(exp < 10 ? 1 : 0),
           });
         }
-        if (!rows.length) return '';
+        if (!rows.length) return null;
         rows.sort((x, y) => y.n - x.n);
-        return rows
-          .slice(0, max)
-          .map(r => tint(r.rarity, r.text))
-          .join('\n');
+        return rows.slice(0, max);
       }
 
       // The cave's own drops (defender, pet...) for the Overview card, per completion (an Ignarok kill).
       function caveDrops() {
         const table = tableFor(CAVE_BOSS);
-        if (!table) return '';
+        if (!table) return null;
         const life = previous && previous.monsters ? Number(previous.monsters[CAVE_BOSS]) : NaN;
         const done = life > 0 ? life : sourceKills(CAVE_BOSS);
         // The game files cave loot under 'fight_caves' (older reads may use the boss id).
@@ -1585,7 +1711,7 @@ option { background: var(--w-solid, #14181f); }
             ? Object.assign({}, previous.loot.pets, previous.loot[CAVE_BOSS], previous.loot.fight_caves)
             : null;
         const rows = dropRows(table, saveLoot, done, 5, ['Uncommon', 'Rare', 'Very rare']);
-        return rows ? 'Drop chances (lifetime):\n' + rows : '';
+        return rows ? { head: ['Drop chances', many(done, 'completion') + ', lifetime'], rows } : null;
       }
 
       // Average, best and last time of recent runs.
@@ -1594,19 +1720,116 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function runSummary(runs) {
-        if (!runs.length) return '';
-        const secs = runs.map(r => r.secs);
-        if (runs.length === 1) return 'Last run ' + fmtRun(secs[0]);
-        const avg = secs.reduce((x, y) => x + y, 0) / secs.length;
+        return runTimes(runs.map(r => r.secs));
+      }
+
+      // [what, time] of the newest runs. `best`: the game's own best time, if it keeps one.
+      function runTimes(secs, best = 0) {
+        const n = secs.length,
+          all = [];
+        if (n > 1) all.push(['Average of ' + n, fmtRun(secs.reduce((a, s) => a + s, 0) / n)]);
+        if (n > 1 || best > 0) all.push(['Best run', fmtRun(Math.min(...secs, best || Infinity))]);
+        if (n) all.push(['Last run', fmtRun(secs[n - 1])]);
+        return all;
+      }
+
+      // THE MAELSTROM: a skilling boss, counted in subdues.
+      const STORM_KEY = '#storm',
+        STORM = 'tempoross';
+      const STORM_TELL_MS = 60 * 1000;
+      let atStorm = false; // The status box says so
+
+      function stormState() {
         return (
-          'Avg run ' +
-          fmtRun(avg) +
-          (runs.length > 1 ? ' (last ' + runs.length + ')' : '') +
-          ' · best ' +
-          fmtRun(Math.min(...secs)) +
-          ' · last ' +
-          fmtRun(secs[secs.length - 1])
+          tracker.activity[STORM_KEY] ||
+          (tracker.activity[STORM_KEY] = Object.assign(caveFresh(Date.now()), { start: 0 }))
         );
+      }
+
+      // Called at every read, with what the status box says.
+      function watchStorm(what) {
+        const was = atStorm,
+          now = Date.now(),
+          old = tracker.activity[STORM_KEY];
+        if (what) atStorm = /^(?:the\s+)?maelstrom\b/i.test(what);
+        if (atStorm) stormState().last = now;
+        else if (what && old && old.start > old.end && now - old.last > CAVE_GAP_MS) old.start = 0; // Left in the middle of a run
+        if (old && old.miss && now - old.miss.t > STORM_TELL_MS) {
+          const { n, t, mins } = old.miss,
+            runs = tracker.stormRuns.slice(-20);
+          const usual = mins * 60 || (runs.length ? runs.reduce((a, r) => a + r.secs, 0) / runs.length : 180);
+          delete old.miss;
+          for (let i = n - 1; i >= 0; i--) {
+            const at = t - i * usual * 1000;
+            if (at > old.end) addRun(old, old.end ? Math.min(usual, (at - old.end) / 1000) : usual, at);
+            else old.kills += 1;
+          }
+          saveTracker();
+        }
+        return was !== atStorm;
+      }
+
+      function noteStormRun(secs, now) {
+        const a = stormState();
+        if (!isBackRun(STORM, now)) {
+          addRun(a, secs, now);
+          if (a.miss) {
+            a.miss.n--;
+            if (!a.miss.n) delete a.miss;
+          } else a.told = { n: (a.told && now - a.told.t < STORM_TELL_MS ? a.told.n : 0) + 1, t: now };
+        }
+        tracker.stormRuns.push({ t: now, secs });
+        if (tracker.stormRuns.length > 100) tracker.stormRuns.shift();
+      }
+
+      function stormFromSave(before, current, now) {
+        const n = before.storm && current.storm ? current.storm.done - before.storm.done : 0;
+        if (!(n > 0)) return false;
+        const a = stormState(),
+          left = awayNow ? now - awayNow.ms - awayNow.idle : now,
+          known = a.told && left - a.told.t < STORM_TELL_MS ? Math.min(n, a.told.n) : 0;
+        delete a.told;
+        tracker.raidSession[STORM] = (tracker.raidSession[STORM] || 0) + n;
+        if (tracker.lootKills[STORM] !== undefined) tracker.lootKills[STORM] += n;
+        if (n > known) {
+          if (awayNow) addAwayRuns(STORM, a, n - known, 0, now);
+          else a.miss = { n: n - known + (a.miss ? a.miss.n : 0), t: now, mins: current.storm.mins };
+        }
+        lootRev++;
+        return true;
+      }
+
+      // How many subdues the recorded loot is from.
+      function stormKills(current) {
+        const all = Number(((current.loot || {})[STORM] || {}).spirit_flakes) || 0,
+          own = (tracker.lootSources[canonKey('spirit_flakes')] || {})[STORM] || 0;
+        if (!current.storm || tracker.lootKills[STORM] !== undefined || !(all > 0 && own > 0)) return false;
+        tracker.lootKills[STORM] = Math.max(1, Math.round(current.storm.done * Math.min(1, own / all)));
+        delete tracker.lastDrop[STORM]; // Noted without a count
+        delete tracker.lastRare[STORM];
+        lootRev++;
+        return true;
+      }
+
+      const stormLife = () => (previous && previous.storm ? previous.storm.done : 0);
+
+      function stormSummary() {
+        return runTimes(
+          tracker.stormRuns.slice(-20).map(r => r.secs),
+          previous && previous.storm ? previous.storm.best : 0,
+        );
+      }
+
+      function stormDrops() {
+        const done = stormLife(),
+          rows = dropRows(
+            tableFor(STORM),
+            previous && previous.loot ? Object.assign({}, previous.loot.pets, previous.loot[STORM]) : null,
+            done,
+            5,
+            ['Uncommon', 'Rare', 'Very rare'],
+          );
+        return rows ? { head: ['Drop chances', many(done, 'subdue') + ', lifetime'], rows } : null;
       }
 
       // Raids
@@ -1652,7 +1875,12 @@ option { background: var(--w-solid, #14181f); }
         }
       }
 
-      // The save files both raids' loot under one source ('raids').
+      // The save has its own names for the raids' loot.
+      const raidOfTable = Object.fromEntries(Object.entries(RAID_LOOT_KEYS).map(([id, table]) => [table, id]));
+      const lootHome = from => raidOfTable[from] || from;
+      const raidLoot = (loot, id) => loot && loot[RAID_LOOT_KEYS[id]];
+
+      // The raid with this item in its table of uniques.
       function raidOfItem(itemKey) {
         for (const [id, r] of Object.entries(RAIDS)) {
           const t = tableFor(r.table);
@@ -1661,55 +1889,55 @@ option { background: var(--w-solid, #14181f); }
         return null;
       }
 
-      function raidOwner(itemId, prevRaids, curRaids) {
-        const byItem = raidOfItem(canonKey(idToName(itemId)));
-        if (byItem) return byItem;
-        if (curRaids) {
-          for (const [id, r] of Object.entries(curRaids)) {
-            if (r.done > ((prevRaids && prevRaids[id] && prevRaids[id].done) || 0)) return id;
-          }
-        }
-        let best = null,
-          at = 0;
-        for (const [key, a] of Object.entries(tracker.activity)) {
-          if (isRaidKey(key) && raidWhen(a) > at) {
-            best = key.slice(RAID_PREFIX.length);
-            at = raidWhen(a);
-          }
-        }
-        return best || 'malzareth';
-      }
-
       (function moveOldRaidLoot() {
-        const dest = k => raidOfItem(k) || 'malzareth';
         let moved = false;
-        for (const [key, srcs] of Object.entries(tracker.lootSources)) {
-          if (!srcs || !(srcs.raids >= 0) || !('raids' in srcs)) continue;
-          const to = dest(key);
-          srcs[to] = (srcs[to] || 0) + srcs.raids;
-          delete srcs.raids;
+        const put = (all, from, to, join) => {
+          if (!all || !(from in all)) return;
+          all[to] = to in all ? join(all[to], all[from]) : all[from];
+          delete all[from];
           moved = true;
+        };
+        const add = (a, b) => (Number(a) || 0) + (Number(b) || 0),
+          keep = a => a;
+        for (const [from, dest] of [
+          ['raids', k => raidOfItem(k) || 'malzareth'],
+          ['raids2', () => 'crimson_depths'],
+        ]) {
+          const main = dest('');
+          for (const [key, srcs] of Object.entries(tracker.lootSources)) put(srcs, from, dest(key), add);
+          put(tracker.lootKills, from, main, add);
+          put(tracker.lootTimes, from, main, Math.max);
+          for (const all of [tracker.lootCollapsed, tracker.pinned]) put(all, from, main, keep);
+          // What dropped there counts against what was used there.
+          const got = tracker.suppliesGot[from],
+            clock = tracker.suppliesClock[main];
+          if (got && clock && clock.used)
+            for (const part of clock.n ? [clock.used] : [clock.used, (clock.base = clock.base || {})])
+              for (const id in got) part[id] = (part[id] || 0) - got[id];
+          put(tracker.suppliesGot, from, main, (a, b) => {
+            const out = Object.assign({}, a);
+            for (const id in b) out[id] = add(out[id], b[id]);
+            return out;
+          });
+          if (from === 'raids' && tracker.lastDrop[from])
+            for (const [k, v] of Object.entries(tracker.lastDrop[from]))
+              (tracker.lastDrop[dest(k)] || (tracker.lastDrop[dest(k)] = {}))[k] = v;
+          if (from === 'raids' && tracker.lastRare[from])
+            tracker.lastRare[dest(tracker.lastRare[from].key)] = tracker.lastRare[from];
+          for (const all of [tracker.lastDrop, tracker.lastRare])
+            if (from in all) {
+              delete all[from];
+              moved = true;
+            }
+          for (const r of [
+            ...tracker.rareLog,
+            ...tracker.history.flatMap(h => (h && Array.isArray(h.notable) ? h.notable : [])),
+          ])
+            if (r && r.source === from) {
+              r.source = dest(r.key);
+              moved = true;
+            }
         }
-        if (tracker.lootKills.raids) {
-          tracker.lootKills.malzareth = (tracker.lootKills.malzareth || 0) + tracker.lootKills.raids;
-          delete tracker.lootKills.raids;
-          moved = true;
-        }
-        if (tracker.lootTimes.raids) {
-          tracker.lootTimes.malzareth = Math.max(tracker.lootTimes.malzareth || 0, tracker.lootTimes.raids);
-          delete tracker.lootTimes.raids;
-        }
-        if (tracker.lastDrop.raids) {
-          for (const [k, v] of Object.entries(tracker.lastDrop.raids))
-            (tracker.lastDrop[dest(k)] || (tracker.lastDrop[dest(k)] = {}))[k] = v;
-          delete tracker.lastDrop.raids;
-        }
-        if (tracker.lastRare.raids) {
-          const r = tracker.lastRare.raids;
-          tracker.lastRare[dest(r.key)] = r;
-          delete tracker.lastRare.raids;
-        }
-        for (const r of tracker.rareLog) if (r.source === 'raids') r.source = dest(r.key);
         if (moved) saveTracker();
       })();
 
@@ -1727,6 +1955,12 @@ option { background: var(--w-solid, #14181f); }
             c = current.raids && current.raids[id];
           if (!b || !c) continue;
           if (usedLast[id] === undefined) usedLast[id] = b.last;
+          if (awayNow && c.done > b.done) {
+            clearsAway(id, c.done - b.done, c.last !== b.last ? c.secs : 0, current, now);
+            usedLast[id] = c.last;
+            found = true;
+            continue;
+          }
           if (c.done - b.done !== 1) continue;
           const told = tracker.raidRuns.filter(r => r.raid === id && r.wait === 'save' && now - r.t < 600000).pop();
           if (told) delete told.wait;
@@ -1740,6 +1974,59 @@ option { background: var(--w-solid, #14181f); }
         return found;
       }
 
+      // Of several clears while you were away, the game keeps the time and the loot of the last one.
+      function clearsAway(id, n, secs, current, now) {
+        for (const r of tracker.raidRuns)
+          if (r.raid === id && r.wait === 'save' && now - r.t < 600000) {
+            delete r.wait;
+            n--;
+            if (Math.abs(r.secs - secs) <= 1) secs = 0;
+          }
+        const a = raidState(id);
+        if (n < 1) return;
+        addAwayRuns(id, a, n, secs, now);
+        a.start = a.saw = current.raids[id].inRun ? 1 : 0;
+        if (a.start) a.start = now + 1;
+        if (secs > 0) {
+          tracker.raidRuns.push({ t: now, secs, raid: id, wait: 'chat' });
+          if (tracker.raidRuns.length > 100) tracker.raidRuns.shift();
+          lootRev++;
+        }
+        const day = today(tracker.days);
+        day.c = (day.c || 0) + n;
+        for (const all of [tracker.raidClears, tracker.raidSession, tracker.lootKills]) all[id] = (all[id] || 0) + n;
+      }
+
+      // The clears before the last one share a line: how many, and what they dropped together.
+      function logAwayClears(id, current, now) {
+        const b = previous.raids && previous.raids[id],
+          c = current.raids && current.raids[id],
+          last = (current.data[RAID_SAVE_KEYS[id]] || {}).last;
+        if (!awayNow || !b || !c) return;
+        const own = last && c.last && c.last !== b.last ? last : null,
+          more = c.done - b.done - (own && own.how === 'clear' ? 1 : 0);
+        if (!(more > 0)) return;
+        const table = RAID_LOOT_KEYS[id],
+          had = (previous.loot && previous.loot[table]) || {},
+          has = (current.loot && current.loot[table]) || {},
+          got = {};
+        for (const k in has) got[k] = (Number(has[k]) || 0) - (Number(had[k]) || 0);
+        for (const g of own && Array.isArray(own.got) ? own.got : [])
+          if (Array.isArray(g)) got[g[0]] = (got[g[0]] || 0) - (Number(g[1]) || 0);
+        tracker.raidLog.push({
+          t: now - 1,
+          raid: id,
+          how: 'clear',
+          secs: 0,
+          more,
+          used: {},
+          got: Object.entries(got)
+            .filter(g => g[1] > 0)
+            .sort((x, y) => y[1] - x[1])
+            .slice(0, 40),
+        });
+      }
+
       // Adds a raid to the log: time, result, loot and supplies used.
       function logRaids(current, now) {
         let found = false;
@@ -1747,11 +2034,12 @@ option { background: var(--w-solid, #14181f); }
           const b = previous.raids && previous.raids[id],
             c = current.raids && current.raids[id],
             raw = (current.data[RAID_SAVE_KEYS[id]] || {}).last;
+          logAwayClears(id, current, now);
           if (!b || !c || !raw || !c.last || c.last === b.last) continue;
           const from = tracker.raidStart[id],
             used = {},
             all = tracker.supplies[id] || {};
-          if (from && !awayNow)
+          if (from && (!awayNow || (b.inRun && !c.inRun && c.runs === b.runs)))
             for (const k in all) {
               const n = all[k] - (from[k] || 0);
               if (n > 0) used[k] = n;
@@ -1769,7 +2057,7 @@ option { background: var(--w-solid, #14181f); }
               .map(g => [g[0], Number(g[1])]),
             ...(typeof raw.rare === 'string' ? { rare: raw.rare } : {}),
           });
-          if (tracker.raidLog.length > 50) tracker.raidLog.shift();
+          while (tracker.raidLog.length > 50) tracker.raidLog.shift();
           found = true;
         }
         return found;
@@ -1810,8 +2098,10 @@ option { background: var(--w-solid, #14181f); }
             top.append(
               line(
                 '',
-                (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') +
-                  fmtRun(r.secs),
+                r.more
+                  ? formatNumber(r.more) + (r.more === 1 ? ' more raid' : ' more raids') + ' while you were away'
+                  : (r.how === 'clear' ? 'Cleared in ' : r.how === 'death' ? 'Died after ' : 'Ended after ') +
+                      fmtRun(r.secs),
               ),
               line(
                 'when',
@@ -1832,7 +2122,7 @@ option { background: var(--w-solid, #14181f); }
               used = Object.entries(r.used || {}).sort((a, b) => b[1] - a[1]);
             if (got.length) row.append(line('', lootText(got)));
             if (used.length) row.append(line('muted', 'Used: ' + lootText(used)));
-            if (!r.old) {
+            if (!r.old && !r.more) {
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'share';
@@ -1849,7 +2139,13 @@ option { background: var(--w-solid, #14181f); }
 
       function clearFromChat(id, secs, now) {
         const open = tracker.raidRuns.filter(r => r.raid === id && r.wait === 'chat');
-        const told = open.find(r => Math.abs(r.secs - secs) <= 1) || open.find(r => now - r.t < 60000);
+        const same = open.find(r => Math.abs(r.secs - secs) <= 1);
+        if (!same && isBackRun(id, now)) {
+          const last = tracker.raidRuns.findLastIndex(r => r.raid === id && r.wait === 'chat');
+          tracker.raidRuns.splice(last < 0 ? tracker.raidRuns.length : last, 0, { t: now, secs, raid: id });
+          return;
+        }
+        const told = same || open.find(r => now - r.t < 60000);
         if (told) delete told.wait;
         else noteRaidRun(id, secs, now, 'save');
       }
@@ -1926,7 +2222,9 @@ option { background: var(--w-solid, #14181f); }
         for (const [id, r] of Object.entries(current.raids)) {
           if (!r.inRun && !tracker.activity[RAID_PREFIX + id]) continue;
           const a = raidState(id);
-          if (r.inRun && !raidInRaid(a)) {
+          // A save of hours ago tells nothing of now: the run in it may have ended since.
+          const at = current.data && current.data.savedAt > 0 ? Math.min(now, current.data.savedAt) : now;
+          if (r.inRun && !(a.start > a.end && at - a.start <= RAID_LIVE_MS)) {
             a.start = now;
             a.last = Math.max(a.last, now);
             a.saw = 1;
@@ -1942,29 +2240,28 @@ option { background: var(--w-solid, #14181f); }
       function raidDrops(id) {
         const info = RAIDS[id];
         const table = info && tableFor(info.table);
-        if (!table) return '';
+        if (!table) return null;
         const life = raidLifetime(id);
         const done = life.n;
-        const saveLoot = previous && previous.loot ? Object.assign({}, previous.loot.pets, previous.loot.raids) : null;
+        const saveLoot =
+          previous && previous.loot ? Object.assign({}, previous.loot.pets, raidLoot(previous.loot, id)) : null;
         const rows = dropRows(table, saveLoot, done, 7, ['Uncommon', 'Rare', 'Very rare']);
-        return rows
-          ? 'Drop chances (' +
-              formatNumber(done) +
-              (done === 1 ? ' clear' : ' clears') +
-              (life.fromSave ? ', lifetime' : ' tracked') +
-              '):\n' +
-              rows
-          : '';
+        if (!rows) return null;
+        const purple = purpleChests(id);
+        return {
+          head: ['Drop chances', many(done, 'clear') + (life.fromSave ? ', lifetime' : ' tracked')],
+          rows: purple ? [...rows, purple] : rows,
+        };
       }
 
-      // The newest rare from this raid's own table (the save's 'raids' loot is shared).
+      // The newest rare from this raid's own table.
       function raidLastRare(id) {
         const info = RAIDS[id];
         const table = info && tableFor(info.table);
         if (!table) return null;
         for (let i = tracker.rareLog.length - 1; i >= 0; i--) {
           const r = tracker.rareLog[i];
-          if ((r.source === id || r.source === 'raids') && table.drops.has(canonKey(displayName(r.key)))) return r;
+          if (r.source === id && table.drops.has(canonKey(displayName(r.key)))) return r;
         }
         return null;
       }
@@ -1977,7 +2274,8 @@ option { background: var(--w-solid, #14181f); }
 
       function watchFight() {
         const d = doing(),
-          k = d.skill;
+          k = d.skill,
+          sea = watchStorm(d.what);
         const text =
           /^idle\b/i.test(d.what) ||
           (!d.fight && k && k !== 'magic' && k !== 'prayer' && !FIGHT_SKILLS.has(k)) ||
@@ -2006,7 +2304,7 @@ option { background: var(--w-solid, #14181f); }
         const news = watchTrip(d);
         fightWas = fightId();
         if (fightWas && spent[fightWas] === undefined) spent[fightWas] = 0;
-        return news || !same;
+        return news || !same || sea;
       }
 
       const spent = {};
@@ -2166,7 +2464,7 @@ option { background: var(--w-solid, #14181f); }
         return namedFight() || (Object.hasOwn(tracker.fights, fightText) ? tracker.fights[fightText] : '');
       }
 
-      function namedFight() {
+      function namedFight(text = fightText) {
         const monsters = (previous && previous.monsters) || {},
           many = Object.keys(monsters).length;
         const plain = t => canonKey(t.replace(/^the\s+/i, '').replace(/\s*\([^()]*\)$/, ''));
@@ -2174,12 +2472,12 @@ option { background: var(--w-solid, #14181f); }
           namesFor = many;
           fightNames = new Map();
           for (const id of [...Object.keys(monsters), ...DROP_SOURCES.keys(), ...Object.keys(MONSTER_NAMES)]) {
-            if (RAIDS[id] || id === 'raids' || id === 'fight_caves') continue;
+            if (RAIDS[id] || raidOfTable[id] || id === 'fight_caves') continue;
             const name = plain(sourceName(id));
             if (!fightNames.has(name)) fightNames.set(name, id);
           }
         }
-        const name = fightText.replace(/^[^:]*:\s*/, '').replace(/^(?:fighting|attacking|killing|slaying)\s+/i, '');
+        const name = text.replace(/^[^:]*:\s*/, '').replace(/^(?:fighting|attacking|killing|slaying)\s+/i, '');
         return fightNames.get(plain(name)) || '';
       }
 
@@ -2212,7 +2510,40 @@ option { background: var(--w-solid, #14181f); }
           }
         }
         if (raidKey && (inRaid || raidAt > last)) pick = raidKey;
+        const storm = tracker.activity[STORM_KEY];
+        if (atStorm && !inRaid) return STORM_KEY;
+        if (storm && !inRaid && raidWhen(storm) > Math.max(last, raidAt)) pick = STORM_KEY;
         return (!inRaid && !(pick && pick === raidKey && fightSince <= raidAt) && fightKey()) || pick;
+      }
+
+      let viewKey = null,
+        lootScroll = 0;
+
+      function cardKey() {
+        const now = currentMonster();
+        if (viewKey === now) viewKey = null;
+        return viewKey || now;
+      }
+
+      // The card a box of loot belongs to.
+      function boxCard(source) {
+        if (CAVE_IDS.has(source)) return CAVE_KEY;
+        const key = cardOf(source);
+        return key !== source ||
+          (source.charAt(0) !== '#' &&
+            (tracker.activity[source] || (previous && previous.monsters && previous.monsters[source] > 0)))
+          ? key
+          : null;
+      }
+
+      function viewCard(key) {
+        lootScroll = $('content').scrollTop;
+        viewKey = key;
+        tracker.activeView = 'dashboard';
+        updateView();
+        renderNow();
+        renderRecent();
+        $('content').scrollTop = 0;
       }
 
       // Reset kills / Reset rate on the Overview card.
@@ -2220,17 +2551,18 @@ option { background: var(--w-solid, #14181f); }
       const NOW_UNDO_MS = 8000;
 
       function resetCardKills() {
-        const key = currentMonster();
+        const key = cardKey();
         if (!key) return;
         const had = Object.prototype.hasOwnProperty.call(tracker.cardBase, key);
         const before = tracker.cardBase[key];
         tracker.cardBase[key] = isRaidKey(key)
           ? tracker.raidSession[key.slice(RAID_PREFIX.length)] || 0
-          : key === CAVE_KEY
-            ? tracker.monsterKills[CAVE_BOSS] || 0
-            : (tracker.monsterKills[key] || 0) + aheadOf(key);
+          : key === STORM_KEY
+            ? tracker.raidSession[STORM] || 0
+            : key === CAVE_KEY
+              ? tracker.monsterKills[CAVE_BOSS] || 0
+              : (tracker.monsterKills[key] || 0) + aheadOf(key);
         const undrop = dropSupplies(key);
-        delete awayKills[key];
         nowUndo = {
           text: 'Kills reset.',
           until: Date.now() + NOW_UNDO_MS,
@@ -2245,14 +2577,19 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function resetCardRate() {
-        const key = currentMonster();
-        if (!key) return;
+        const key = cardKey();
+        if (!key || !tracker.activity[key]) return;
         const before = JSON.parse(JSON.stringify(tracker.activity[key]));
-        tracker.activity[key] = isRaidKey(key)
-          ? Object.assign(caveFresh(Date.now()), { start: before.start || 0 })
-          : key === CAVE_KEY
-            ? caveFresh(Date.now())
-            : { ms: 0, runs: 1, kills: 1, last: Date.now(), prev: 0 };
+        const away = key !== currentMonster(),
+          when = away ? raidWhen(before) : Date.now();
+        tracker.activity[key] =
+          isRaidKey(key) || key === STORM_KEY
+            ? Object.assign(caveFresh(when), { start: before.start || 0 })
+            : key === CAVE_KEY
+              ? caveFresh(when)
+              : away
+                ? { ms: 0, runs: 0, kills: 0, last: when, prev: 0 }
+                : { ms: 0, runs: 1, kills: 1, last: Date.now(), prev: 0 };
         nowUndo = {
           text: 'Kills/hour restarted.',
           until: Date.now() + NOW_UNDO_MS,
@@ -2279,17 +2616,25 @@ option { background: var(--w-solid, #14181f); }
       };
       // The source that supplies are filed under.
       const cardSource = key =>
-        key === CAVE_KEY ? 'fight_caves' : isRaidKey(key) ? key.slice(RAID_PREFIX.length) : key;
+        key === CAVE_KEY
+          ? 'fight_caves'
+          : key === STORM_KEY
+            ? STORM
+            : isRaidKey(key)
+              ? key.slice(RAID_PREFIX.length)
+              : key;
 
       // Clears the supplies of the current source and returns an undo function.
       function dropSupplies(key) {
+        // What was used since the last kill belongs to the current card.
+        const mine = key === currentMonster();
         const source = cardSource(key),
-          used = addUp(tracker.supplies[source], tracker.suppliesOpen),
+          used = addUp(tracker.supplies[source], mine ? tracker.suppliesOpen : {}),
           back = restartClocks([source]);
         const got = tracker.suppliesGot[source];
         delete tracker.supplies[source];
         delete tracker.suppliesGot[source];
-        tracker.suppliesOpen = {};
+        if (mine) tracker.suppliesOpen = {};
         return () => {
           back();
           tracker.supplies[source] = addUp(used, tracker.supplies[source]);
@@ -2326,7 +2671,7 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function clearCardSupplies() {
-        const key = currentMonster();
+        const key = cardKey();
         if (!key) return;
         nowUndo = { text: 'Supplies cleared.', until: Date.now() + NOW_UNDO_MS, undo: dropSupplies(key) };
         saveTracker();
@@ -2336,14 +2681,23 @@ option { background: var(--w-solid, #14181f); }
       // Lifetime kills, including live kills that are not saved yet.
       function lifeCount(source) {
         if (RAIDS[source]) return raidLifetime(source).n;
+        if (source === STORM) return stormLife();
         const id = source === 'fight_caves' ? CAVE_BOSS : source,
           n = previous && previous.monsters ? Number(previous.monsters[id]) || 0 : 0;
         return n + aheadOf(id);
       }
 
       const unitOf = (source, n) =>
-        (RAIDS[source] ? 'clear' : source === 'fight_caves' ? 'completion' : 'kill') + (n === 1 ? '' : 's');
-      const cardOf = source => (RAIDS[source] ? RAID_PREFIX + source : source === 'fight_caves' ? CAVE_KEY : source);
+        (RAIDS[source] ? 'clear' : source === STORM ? 'subdue' : source === 'fight_caves' ? 'completion' : 'kill') +
+        (n === 1 ? '' : 's');
+      const cardOf = source =>
+        RAIDS[source]
+          ? RAID_PREFIX + source
+          : source === 'fight_caves'
+            ? CAVE_KEY
+            : source === STORM
+              ? STORM_KEY
+              : source;
       let asking = false;
 
       function drawGoal(source) {
@@ -2437,8 +2791,13 @@ option { background: var(--w-solid, #14181f); }
         clear.addEventListener('click', clearCardSupplies);
         top.append(title);
         if (used.length) top.append(clear);
+        const first = document.createElement('div');
+        first.className = 'used-first';
+        first.id = 'now-first';
+        first.hidden = true;
         $('now-used').replaceChildren(
           top,
+          first,
           ...(used.length ? used : [null]).map((u, i) => {
             if (!u) return document.createTextNode('Nothing used here yet this session.');
             const one = document.createElement('span'),
@@ -2470,6 +2829,131 @@ option { background: var(--w-solid, #14181f); }
         leftSig = null;
         markLow();
         showLeft(key, used);
+      }
+
+      // What this gives in an hour.
+      function lootHour(key) {
+        const source = cardSource(key),
+          a = tracker.activity[key],
+          run = key === CAVE_KEY || key === STORM_KEY || isRaidKey(key);
+        const timedKills = !a ? 0 : run ? a.kills : a.kills - a.runs,
+          kills = sourceKills(source);
+        const pace = timedKills > 0 && a.ms > 0 ? timedKills / (a.ms / 3600000) : 0;
+        const rows = [],
+          rares = [],
+          odds = new Set(),
+          used = tracker.supplies[source] || {},
+          usedId = {},
+          table = tableFor(source);
+        for (const [k, listed] of table ? table.drops : []) {
+          const e = sourceEntry(source, k) || listed;
+          if (e.typical || !(e.n >= 2) || !['Rare', 'Very rare', 'Gold'].includes(e.rarity)) continue;
+          odds.add(e);
+          rares.push({ key: k, rarity: e.rarity, n: e.n, hour: pace / e.n });
+        }
+        for (const id in used) if (used[id] > 0) usedId[aliasKey('', canonKey(idToName(id)))] = id;
+        for (const [k, from] of Object.entries(tracker.lootSources)) {
+          const qty = from[source],
+            id = usedId[k];
+          if (!(qty > 0) || !(kills > 0) || k === 'coins' || odds.has(sourceEntry(source, k))) continue;
+          let each = qty / kills,
+            hour = each * pace;
+          if (id) {
+            // The same number as in Used Supplies, once that has one.
+            const p = supplyPace(source, id, true),
+              got = (tracker.suppliesGot[source] || {})[id] || 0;
+            const share = p || supplyPace(source, id) || !(got > 0) ? 0 : Math.max(0, 1 - used[id] / got);
+            hour = p ? p.hour : hour * share;
+            each = p && p.run ? p.run : each * share;
+          }
+          rows.push({ key: k, qty, each, hour, used: !!id });
+        }
+        rows.sort((x, y) => y.hour - x.hour);
+        rares.sort((x, y) => x.n - y.n);
+        return { run, source, pace, kills, rows, rares, rough: Math.min(kills, timedKills) < (run ? 5 : 20) };
+      }
+
+      // "3 h 20 min"
+      function spanText(hours) {
+        const m = Math.max(1, Math.round(hours * 60)),
+          tens = Math.round(m / 10) * 10;
+        if (m < 60) return m + ' min';
+        if (tens < 600) return Math.floor(tens / 60) + ' h' + (tens % 60 ? ' ' + (tens % 60) + ' min' : '');
+        return formatNumber(Math.round(hours)) + ' h';
+      }
+
+      let hourSig = '';
+
+      function renderHour(key) {
+        const open = !!key && tracker.hourShown,
+          all = open ? lootHour(key) : null,
+          lines = [];
+        const short = x => (x >= 10 ? formatNumber(Math.round(x)) : String(+x.toFixed(1)));
+        const often = hour => (hour >= 1 ? short(hour) + '/h' : 'about 1 every ' + spanText(1 / hour));
+        if (open && !all.pace)
+          lines.push(['', '', 'Shows after a few ' + (all.run ? runWord(all.source) + 's' : 'kills') + ' here.']);
+        else if (open) {
+          const word = all.run ? runWord(all.source) : 'kill',
+            count = formatNumber(all.kills) + ' ' + word + (all.kills === 1 ? '' : 's');
+          if (all.rough) lines.push(['', '', 'Rough estimate: only a few ' + word + 's so far.']);
+          for (const r of all.rows) {
+            const each = all.run && r.each >= 0.1 ? short(r.each) + ' a ' + word + ' · ' : '';
+            lines.push([
+              r.key,
+              r.hour > 0 ? each + often(r.hour) : 'all used here',
+              formatNumber(r.qty) +
+                ' dropped in ' +
+                count +
+                (r.used ? '. Shown is what you keep, without what you used here.' : ''),
+            ]);
+          }
+          if (!all.rows.length) lines.push(['', '', 'Nothing dropped here yet.']);
+          if (all.rares.length) lines.push(['', '', 'Rare drops, by their odds', true]);
+          for (const r of all.rares)
+            lines.push([
+              r.key,
+              often(r.hour),
+              '1/' + fmtOdds(r.n) + ' a ' + (RAIDS[all.source] ? 'strong ' : '') + word,
+              false,
+              r.rarity,
+            ]);
+        }
+        const sig = JSON.stringify([key, open, tracker.lootIcons, lines]);
+        if (sig === hourSig) return;
+        hourSig = sig;
+        $('now-hour').classList.toggle('hidden', !key);
+        $('now-hour').setAttribute('aria-expanded', String(open));
+        $('now-loot').classList.toggle('hidden', !open);
+        $('now-loot').replaceChildren(
+          ...lines.map(([k, text, about, head, rarity]) => {
+            const one = document.createElement(k ? 'span' : head ? 'b' : 'div');
+            if (!k) {
+              one.textContent = about;
+              return one;
+            }
+            const img = new Image(),
+              name = document.createElement('i'),
+              rate = document.createElement('em');
+            img.alt = '';
+            img.hidden = true;
+            img.onload = () => {
+              img.hidden = false;
+            };
+            img.onerror = () => {
+              img.hidden = true;
+            };
+            if (tracker.lootIcons && tracker.lootIds[k])
+              loadIcon(tracker.lootIds[k]).then(url => {
+                if (url) img.src = url;
+              });
+            name.textContent = capital(displayName(k));
+            if (rarity) name.style.color = RARITY_COLORS[rarity];
+            rate.textContent = text;
+            one.title = about;
+            one.append(img, name, rate);
+            return one;
+          }),
+        );
       }
 
       // How many of an item you have in the bank, backpack, belt, pouch and equipped.
@@ -2554,7 +3038,7 @@ option { background: var(--w-solid, #14181f); }
             tracker.raidTell = { notify: false, flash: false };
             saveTracker();
           }
-          if (awayNow || !(how.notify || how.taskbar)) continue;
+          if (now < quietUntil || !(how.notify || how.taskbar)) continue;
           const text =
             RAIDS[id].name +
             (cleared
@@ -2567,7 +3051,7 @@ option { background: var(--w-solid, #14181f); }
           win.flash('raid', '#6fd07e', text);
           alarm('raid', text, [587, 740, 880], how);
         }
-        const key = currentMonster(),
+        const key = cardKey(),
           show = canCall && !!live && key === RAID_PREFIX + live && now - (raidOver[live] || 0) > 20000;
         $('raid-tell').classList.toggle('hidden', !show);
         if (show)
@@ -2592,6 +3076,8 @@ option { background: var(--w-solid, #14181f); }
         leftSig = data;
         const held = countItems(data, Object.fromEntries(used.map(u => [u[0], 1]))),
           lines = $('now-used').querySelectorAll(':scope > span');
+        const first = $('now-first');
+        let out = null;
         used.forEach((u, i) => {
           if (!lines[i]) return;
           const source = cardSource(key),
@@ -2604,7 +3090,23 @@ option { background: var(--w-solid, #14181f); }
               : '');
           lines[i].title = left;
           if (rate) rate.title = left + '\n' + RATE_NOTE;
+          const n = held[u[0]] || 0,
+            pace = supplyPace(source, u[0]);
+          if (!pace || !(n > 0)) return;
+          const hours = n / pace.hour;
+          if (!out || hours < out.hours) out = { name: itemName(u[0]), hours };
         });
+        if (!first) return;
+        first.hidden = !out;
+        if (!out) return;
+        first.textContent =
+          'First out: ' +
+          out.name +
+          ' · ' +
+          spanText(out.hours) +
+          ' left · est ' +
+          clockTime(Date.now() + out.hours * 3.6e6);
+        first.title = 'The supply you’ll run out of first, at the pace so far in fighting time.';
       }
 
       // Marks text to be drawn in the color of its rarity by putTinted().
@@ -2632,9 +3134,9 @@ option { background: var(--w-solid, #14181f); }
 
       function purpleChests(id) {
         const table = tableFor(RAIDS[id].table),
-          got = previous && previous.loot && previous.loot.raids,
+          got = previous && raidLoot(previous.loot, id),
           done = raidLifetime(id).n;
-        if (!table || !got) return '';
+        if (!table || !got) return null;
         let n = 0;
         for (const item in got) {
           const key = aliasKey('', canonKey(idToName(item)));
@@ -2644,36 +3146,78 @@ option { background: var(--w-solid, #14181f); }
           .filter(([k]) => table.drops.has(k) && !RAID_PETS.has(k))
           .map(e => e[1]);
         const since = at.length ? Math.max(0, sourceKills(id) - Math.max(...at)) : -1;
-        const clears = x => formatNumber(x) + (x === 1 ? ' clear' : ' clears');
-        return tint(
-          'Very rare',
-          'Purple chests: ' +
-            (n
-              ? formatNumber(n) +
-                ' in ' +
-                clears(Math.max(n, done)) +
-                (since >= 0 ? ' · ' + clears(since) + ' since' : '')
-              : 'none yet in ' + clears(done)),
-        );
+        return {
+          last: true,
+          rarity: 'Very rare',
+          name: 'Purple chests',
+          have: false,
+          odds: n ? formatNumber(n) + ' in ' + formatNumber(Math.max(n, done)) : '',
+          text: !n ? 'none yet' : since >= 0 ? many(since, 'clear') + ' since' : '',
+          about: 'Every rare drop but the pet comes out of one',
+        };
+      }
+
+      function drawDrops(el, { line, head, rows, more, times } = {}) {
+        const make = (tag, cls, text) => {
+            const e = document.createElement(tag);
+            e.className = cls;
+            e.textContent = text;
+            return e;
+          },
+          parts = [];
+        if (line) parts.push(make('div', 'dt-line', line));
+        if (rows) {
+          const table = make('div', 'dt', '');
+          table.append(make('b', '', head[0]), make('span', 'dt-of', head[1]));
+          for (const r of rows) {
+            const row = make('div', r.last ? 'dt-row last' : 'dt-row', ''),
+              name = make('span', 'dt-name', r.name);
+            name.style.color = RARITY_COLORS[r.rarity];
+            row.title = r.about || '';
+            row.append(name, make('span', 'dt-odds', r.odds), make('span', r.have ? 'dt-got' : 'dt-not', r.text));
+            table.append(row);
+          }
+          if (more) table.append(make('span', 'dt-more', more));
+          parts.push(table);
+        }
+        if (times && times.length) {
+          const box = make('div', 'dt-times', '');
+          for (const [what, time] of times) {
+            const one = make('div', '', '');
+            one.append(make('b', '', time), make('span', '', what));
+            box.append(one);
+          }
+          parts.push(box);
+        }
+        el.replaceChildren(...parts);
+        el.classList.toggle('hidden', !parts.length);
       }
 
       let nowSig = '';
 
       function renderNow() {
         if (!shadow || !$('now-card')) return;
-        const key = currentMonster();
+        const key = cardKey(),
+          viewing = !!viewKey;
         const known = key && tracker.activity[key],
           fight = !!key && key === fightKey();
-        const a = known || (fight ? { ms: 0, runs: 0, kills: 0, last: aheadOf(key) > 0 ? hitAt : 0, prev: 0 } : null);
+        const a =
+          known ||
+          (viewing
+            ? { ms: 0, runs: 0, kills: 0, last: 0, prev: 0, start: 0, end: 0 }
+            : fight
+              ? { ms: 0, runs: 0, kills: 0, last: aheadOf(key) > 0 ? hitAt : 0, prev: 0 }
+              : null);
         let name,
           rate,
           state,
           live = false,
           sub,
           rare = '',
-          miss = '';
+          miss = {};
         const cave = key === CAVE_KEY;
-        const raid = isRaidKey(key);
+        const raid = isRaidKey(key),
+          storm = key === STORM_KEY;
         const rid = raid ? key.slice(RAID_PREFIX.length) : '';
 
         if (!a) {
@@ -2702,12 +3246,30 @@ option { background: var(--w-solid, #14181f); }
             : drops
               ? ''
               : 'No rare drop from it yet';
-          miss = [raidProgress(rid, a), drops, drops && purpleChests(rid), raidRunSummary(rid)]
-            .filter(Boolean)
-            .join('\n');
+          miss = { line: raidProgress(rid, a), ...drops, times: raidRunSummary(rid) };
+        } else if (storm) {
+          live = atStorm;
+          name = 'The Maelstrom';
+          rate = formatRate(caveRate(a));
+          state = live ? '● at the Maelstrom' : 'idle · ' + fmtAgo(Date.now() - raidWhen(a));
+          const done = Math.max(0, (tracker.raidSession[STORM] || 0) - (tracker.cardBase[key] || 0)),
+            life = stormLife(),
+            drops = stormDrops();
+          sub =
+            formatNumber(done) +
+            (done === 1 ? ' subdue' : ' subdues') +
+            ' this session' +
+            (life ? ' · ' + formatNumber(life) + ' lifetime' : '');
+          const lastRare = tracker.rareLog.findLast(r => r.source === STORM);
+          rare = lastRare
+            ? 'Last rare here: ' + tintedDrop(STORM, lastRare) + ' · ' + fmtAgo(Date.now() - lastRare.t)
+            : drops
+              ? ''
+              : 'No rare drop from it yet';
+          miss = { ...drops, times: stormSummary() };
         } else if (cave) {
           const since = Date.now() - a.last;
-          live = fight || since <= CAVE_LIVE_MS;
+          live = fight || (!viewing && since <= CAVE_LIVE_MS);
           name = 'The Cinder Cave';
           rate = formatRate(caveRate());
           state = live ? '● in the cave' : 'idle · ' + fmtAgo(since);
@@ -2737,10 +3299,10 @@ option { background: var(--w-solid, #14181f); }
             : drops
               ? ''
               : 'No rare drop from it yet';
-          miss = [drops, caveRunSummary()].filter(Boolean).join('\n');
+          miss = { ...drops, times: caveRunSummary() };
         } else {
           const since = Date.now() - a.last;
-          const lately = since <= (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS) || aheadOf(key) > 0;
+          const lately = !viewing && (since <= (slowPace(a) ? BOSS_GAP_MS : ACTIVE_GAP_MS) || aheadOf(key) > 0);
           live = !idleAt && (fight || (lately && !elsewhere));
           name = sourceName(key);
           rate = formatRate(activeRate(key));
@@ -2749,8 +3311,7 @@ option { background: var(--w-solid, #14181f); }
           sub =
             formatNumber(Math.max(0, (tracker.monsterKills[key] || 0) + aheadOf(key) - (tracker.cardBase[key] || 0))) +
             ' this session' +
-            (life ? ' · ' + formatNumber(life) + ' lifetime' : '') +
-            (awayKills[key] ? ' · +' + formatNumber(awayKills[key]) + ' while away' : '');
+            (life ? ' · ' + formatNumber(life) + ' lifetime' : '');
 
           let lastRare = tracker.lastRare[key] || null;
           if (!lastRare) {
@@ -2775,19 +3336,25 @@ option { background: var(--w-solid, #14181f); }
             : 'No rare drop from it yet';
           const m = missingRares(key);
           if (m) {
-            miss =
-              'Not received yet (' +
-              formatNumber(m.kills + aheadOf(key)) +
-              ' lifetime kills):\n' +
-              m.list
-                .slice(0, 5)
-                .map(x => tint(x.rarity, capital(x.name) + ' 1/' + fmtOdds(x.n) + ' · ' + fmtChance(x.p) + ' by now'))
-                .join('\n') +
-              (m.list.length > 5 ? '\n+' + (m.list.length - 5) + ' more' : '');
+            const most = m.list.length === 6 ? 6 : 5; // "+1 more" would take the line of that one
+            miss = {
+              head: ['Not received yet', many(m.kills + aheadOf(key), 'kill') + ', lifetime'],
+              rows: m.list
+                .slice(0, most)
+                .map(x => ({
+                  rarity: x.rarity,
+                  name: capital(x.name),
+                  odds: '1/' + fmtOdds(x.n),
+                  text: fmtChance(x.p) + ' by now',
+                })),
+              more: m.list.length > most ? '+' + (m.list.length - most) + ' more' : '',
+            };
           }
         }
 
-        renderSupplies(a ? key : null);
+        if (a && !live && !raidWhen(a)) state = ''; // Never timed
+        renderSupplies(a && !storm ? key : null); // Nothing there hurts you
+        renderHour(a ? key : null);
         drawNote(a ? cardSource(key) : null);
         if (nowUndo && Date.now() > nowUndo.until) nowUndo = null;
         const sig = [
@@ -2796,46 +3363,61 @@ option { background: var(--w-solid, #14181f); }
           state,
           sub,
           rare,
-          miss,
-          cave ? 'c' : raid ? 'r' : '',
+          JSON.stringify(miss),
+          cave ? 'c' : raid ? 'r' : storm ? 's' : '',
           a ? 1 : 0,
           known ? 1 : 0,
+          viewing ? 1 : 0,
           nowUndo ? nowUndo.text : '',
         ].join('|');
         if (sig === nowSig) return;
         nowSig = sig;
+        $('now-view').classList.toggle('hidden', !viewing);
         $('now-actions').classList.toggle('hidden', !known || !!nowUndo);
         $('now-undo-row').classList.toggle('hidden', !nowUndo);
         $('now-undo-text').textContent = nowUndo ? nowUndo.text : '';
         $('now-name').textContent = name;
         $('now-rate').textContent = rate;
-        $('now-unit').textContent = raid ? 'clears / hour' : cave ? 'completions / hour' : 'kills / hour';
+        $('now-unit').textContent = raid
+          ? 'clears / hour'
+          : storm
+            ? 'subdues / hour'
+            : cave
+              ? 'completions / hour'
+              : 'kills / hour';
         $('now-reset-kills').textContent = raid
           ? 'Reset Session Clears'
-          : cave
-            ? 'Reset Session Completions'
-            : 'Reset Session Kills';
+          : storm
+            ? 'Reset Session Subdues'
+            : cave
+              ? 'Reset Session Completions'
+              : 'Reset Session Kills';
         $('now-reset-kills').title = raid
           ? 'Reset the raid clear count'
-          : cave
-            ? 'Reset the cave completion count'
-            : "Reset this monster's session kill count";
+          : storm
+            ? 'Reset the subdue count'
+            : cave
+              ? 'Reset the cave completion count'
+              : "Reset this monster's session kill count";
         $('now-reset-rate').textContent = raid
           ? 'Reset Clears/hour'
-          : cave
-            ? 'Reset Completions/hour'
-            : 'Reset Kills/hour';
+          : storm
+            ? 'Reset Subdues/hour'
+            : cave
+              ? 'Reset Completions/hour'
+              : 'Reset Kills/hour';
         $('now-reset-rate').title = raid
           ? "Restart the raid's clears/hour"
-          : cave
-            ? "Restart the cave's completions/hour"
-            : "Restart this monster's kills/hour";
+          : storm
+            ? "Restart the Maelstrom's subdues/hour"
+            : cave
+              ? "Restart the cave's completions/hour"
+              : "Restart this monster's kills/hour";
         $('now-state').textContent = state;
         $('now-state').classList.toggle('live', live);
         $('now-sub').textContent = sub;
         putTinted($('now-rare'), rare);
-        putTinted($('now-miss'), miss);
-        $('now-miss').classList.toggle('hidden', !miss);
+        drawDrops($('now-miss'), miss);
       }
 
       function getKPH() {
@@ -2988,6 +3570,7 @@ option { background: var(--w-solid, #14181f); }
             .now-state { font-size: 11px; font-weight: 700; color: #8d96a7; white-space: nowrap; }
             .now-state.live { color: #6fd07e; }
             .now-actions { display: flex; align-items: baseline; gap: 14px; margin-top: 5px; }
+            .now-actions.view { margin: 0 0 7px; }
             .now-act {
                 background: none; border: 0; padding: 1px 0; color: #8d96a7; font: inherit;
                 font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline;
@@ -3005,6 +3588,15 @@ option { background: var(--w-solid, #14181f); }
                 border: solid #3a4252; border-width: 1px 0; color: #8d96a7; font-size: 12px; font-weight: 600;
             }
             .now-used.hidden { display: none; }
+            .now-hour { display: flex; align-items: center; gap: 7px; width: 100%; margin: 3px 0; padding: 2px 0; background: none; border: 0; color: #c3cad6; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+            .now-hour.hidden { display: none; }
+            .now-hour:hover { color: #ffffff; }
+            .now-hour::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+            .now-hour[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+            #now-loot b, #now-loot div { flex: 1 0 100%; }
+            #now-loot b { margin-top: 4px; color: #e6eaf2; font-weight: 700; }
+            #now-loot i { min-width: 0; font-style: normal; overflow-wrap: anywhere; }
+            #now-loot span { flex: 1 0 100%; }
             .note { margin: 6px 0 2px; font-size: 12.5px; line-height: 1.4; }
             #note-text { display: block; color: #e6eaf2; white-space: pre-wrap; overflow-wrap: anywhere; }
             #note-text:empty { display: none; }
@@ -3033,6 +3625,8 @@ option { background: var(--w-solid, #14181f); }
             .raid-tell .now-sup:disabled { opacity: .7; cursor: default; }
             .now-used .used-top { display: flex; flex: 1 0 100%; justify-content: space-between; align-items: baseline; }
             .now-used .used-top b { color: #e6eaf2; font-size: 12px; font-weight: 700; }
+            .now-used .used-first { flex: 1 0 100%; color: #e6eaf2; }
+            .now-used .used-first[hidden] { display: none; }
             #now-undo-row { align-items: center; }
             #now-undo { padding: 3px 12px; background: #14181f; border: 2px solid #ff6b6b; border-radius: 8px; color: #ff8585; font-size: 13px; font-weight: 800; text-decoration: none; }
             #now-undo:hover { background: #ff6b6b; color: #14181f; }
@@ -3045,8 +3639,23 @@ option { background: var(--w-solid, #14181f); }
             .now-used span.low, .now-sup.low, .now-sup.low:hover { color: #f2a33a; }
             .now-used img[hidden] { display: none; }
             .now-rate { font-size: 21px; font-weight: 800; color: #6fd07e; font-variant-numeric: tabular-nums; }
-            .now #now-miss { white-space: pre-line; }
-            .now #now-sub, .now #now-rare, .now #now-miss { font-size: 11.5px; font-weight: 600; }
+            .now #now-sub, .now #now-rare { font-size: 11.5px; font-weight: 600; }
+            .now #now-miss { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+            .dt { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px 14px; margin-top: 8px; padding: 8px 0; border-top: 1px solid #3a4252; }
+            .dt > b { color: #e6eaf2; font-weight: 700; }
+            .dt-of { grid-column: 2 / -1; text-align: right; }
+            .dt-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+            .dt-row.last { padding-top: 6px; border-top: 1px dashed #3a4252; }
+            .dt-name { min-width: 0; overflow-wrap: anywhere; }
+            .dt-odds, .dt-got, .dt-not { text-align: right; white-space: nowrap; }
+            .dt-got { color: #6fd07e; }
+            .dt-more { grid-column: 1 / -1; }
+            .dt-line { margin-top: 4px; }
+            .dt-times { display: flex; gap: 8px; margin-top: 8px; padding: 8px 0; border: solid #3a4252; border-width: 1px 0; }
+            .dt + .dt-times { margin-top: 0; }
+            .dt-times div { display: flex; flex: 1; flex-direction: column; align-items: center; }
+            .dt-times b { color: #e6eaf2; font-size: 14px; font-weight: 800; }
+            .dt-times span { font-size: 11px; }
             .chest .number { color: #f5c66b; }
             .clue .number { color: #c084fc; }
 
@@ -3193,6 +3802,9 @@ option { background: var(--w-solid, #14181f); }
 
             .lbm { padding: 0 14px 6px; color: #8d96a7; font-size: 12px; font-weight: 700; }
             .lbm:empty { display: none; }
+            .lbr { display: flex; align-items: baseline; gap: 10px; padding: 0 14px 6px; }
+            .lbr .lbm { flex: 1; min-width: 0; padding: 0; }
+            .lbr .now-act { flex: none; margin-left: auto; }
 
             .dsec { margin-top: 18px; }
             .dsec.first { margin-top: 4px; }
@@ -3379,6 +3991,10 @@ option { background: var(--w-solid, #14181f); }
                 <div id="dashboard-view">
                     <div class="stats">
                         <div class="stat now" id="now-card">
+                            <div class="now-actions view hidden" id="now-view">
+                                <button type="button" class="now-act" id="now-loot-tab" title="Back to where you were on the Loot tab">Back to Loot</button>
+                                <button type="button" class="now-act" id="now-current" title="The card of what you are doing now, or did last">Show current card</button>
+                            </div>
                             <div class="now-top">
                                 <span class="now-name" id="now-name">No kills yet</span>
                                 <span class="now-state" id="now-state"></span>
@@ -3389,6 +4005,8 @@ option { background: var(--w-solid, #14181f); }
                                 <button type="button" class="now-sup hidden" id="now-sup" aria-controls="now-used" title="Food, potions, runes and ammunition used here this session">Supplies</button>
                             </div>
                             <div class="now-used hidden" id="now-used"></div>
+                            <button type="button" class="now-hour hidden" id="now-hour" aria-controls="now-loot" title="Estimated from what dropped here so far and how fast you kill. Breaks don’t count.">Loot per hour</button>
+                            <div class="now-used hidden" id="now-loot"></div>
                             <div class="raid-tell hidden" id="raid-tell"><span>When this raid ends:</span><button type="button" class="now-sup" id="tell-notify" aria-pressed="false">Notify</button><button type="button" class="now-sup" id="tell-flash" aria-pressed="false">Flash taskbar</button></div>
                             <div class="muted" id="now-sub">Start killing to see your rate here.</div>
                             <div class="muted" id="now-rare"></div>
@@ -3453,7 +4071,7 @@ option { background: var(--w-solid, #14181f); }
 
                 <div id="loot-view-panel" class="hidden">
                     <input id="loot-search" type="text"
-                        placeholder="Search loot...">
+                        placeholder="Search loot or monsters...">
                     <div class="hint hidden" id="loot-search-sum"></div>
 
                     <button id="loot-opts-toggle" type="button" aria-expanded="false" aria-controls="loot-opts">
@@ -3622,7 +4240,7 @@ option { background: var(--w-solid, #14181f); }
         renderMissing();
       });
       const BOSSES =
-        'gutrot ironjaw briar_witch dreadnoth archmage_veyl king_black_dragon dagannoth_rex dagannoth_prime dagannoth_supreme ozryx dusk aragog vexis zulrah fight_caves malzareth crimson_depths'.split(
+        'gutrot ironjaw briar_witch dreadnoth archmage_veyl king_black_dragon dagannoth_rex dagannoth_prime dagannoth_supreme ozryx dusk aragog vexis zulrah fight_caves tempoross malzareth crimson_depths'.split(
           ' ',
         );
       const many = (n, word) => formatNumber(n) + ' ' + word + (n === 1 ? '' : 's');
@@ -3657,7 +4275,7 @@ option { background: var(--w-solid, #14181f); }
           Object.assign(
             {},
             save.pets,
-            raid ? save.raids : cave ? Object.assign({}, save[CAVE_BOSS], save.fight_caves) : save[source],
+            raid ? raidLoot(save, source) : cave ? Object.assign({}, save[CAVE_BOSS], save.fight_caves) : save[source],
           ),
         )) {
           if (!(Number(n) > 0)) continue;
@@ -3754,9 +4372,20 @@ option { background: var(--w-solid, #14181f); }
         updateView();
       });
 
-      $('tab-dashboard').addEventListener('click', () => {
+      const showCurrent = () => {
+        viewKey = null;
         tracker.activeView = 'dashboard';
         updateView();
+        renderNow();
+      };
+      $('tab-dashboard').addEventListener('click', showCurrent);
+      $('now-current').addEventListener('click', showCurrent);
+      $('now-loot-tab').addEventListener('click', () => {
+        const at = lootScroll;
+        viewKey = null;
+        $('loot-view').click();
+        renderNow();
+        $('content').scrollTop = at;
       });
 
       $('close').addEventListener('click', () => setPanelHidden(true));
@@ -3768,6 +4397,11 @@ option { background: var(--w-solid, #14181f); }
           saveTracker();
           raidEnds();
         });
+      $('now-hour').addEventListener('click', () => {
+        tracker.hourShown = !tracker.hourShown;
+        saveTracker();
+        renderNow();
+      });
       $('now-sup').addEventListener('click', () => {
         tracker.suppliesShown = !tracker.suppliesShown;
         saveTracker();
@@ -3985,9 +4619,10 @@ option { background: var(--w-solid, #14181f); }
 
       function shareBox(source, button) {
         const items = [];
-        for (const [key, from] of Object.entries(tracker.lootSources))
-          if (from[source] > 0)
-            items.push({ key, source, qty: from[source], rarity: (entryFor(source, key) || {}).rarity });
+        for (const key of Object.keys(tracker.lootSources)) {
+          const qty = inBox(source, key).reduce((n, i) => n + i[1], 0);
+          if (qty > 0) items.push({ key, source, qty, rarity: (entryFor(source, key) || {}).rarity });
+        }
         const rank = i => RARITY_RANK[i.rarity] ?? 9,
           n = sourceKills(source);
         items.sort((a, b) => rank(a) - rank(b) || b.qty - a.qty);
@@ -4107,7 +4742,8 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function recordSessionHistory() {
-        if (!(tracker.sessionKills > 0 || tracker.sessionChests > 0 || tracker.sessionClues > 0)) return;
+        const subdues = tracker.raidSession[STORM] || 0;
+        if (!(tracker.sessionKills > 0 || tracker.sessionChests > 0 || tracker.sessionClues > 0 || subdues > 0)) return;
         const end = Date.now();
         tracker.history.push({
           start: tracker.sessionStarted,
@@ -4116,6 +4752,7 @@ option { background: var(--w-solid, #14181f); }
           kph: getKPH(),
           chests: tracker.sessionChests,
           clues: tracker.sessionClues,
+          subdues,
           top: Object.entries(tracker.monsterKills)
             .sort((a, b) => b[1] - a[1])
             .slice(0, 3)
@@ -4181,13 +4818,17 @@ option { background: var(--w-solid, #14181f); }
           hist.appendChild(
             dataRow(
               when + ' · ' + fmtDuration(h.end - h.start),
-              formatNumber(h.kills) +
-                ' kills' +
-                (h.kph > 0
-                  ? ' (' + formatRate(h.kph) + '/h)'
-                  : !('kph' in h) && hours > 0
-                    ? ' (' + formatRate(h.kills / hours) + '/h)'
-                    : '') +
+              (h.kills > 0 || !(h.subdues > 0)
+                ? formatNumber(h.kills) +
+                  ' kills' +
+                  (h.kph > 0
+                    ? ' (' + formatRate(h.kph) + '/h)'
+                    : !('kph' in h) && hours > 0
+                      ? ' (' + formatRate(h.kills / hours) + '/h)'
+                      : '') +
+                  (h.subdues > 0 ? ' · ' : '')
+                : '') +
+                (h.subdues > 0 ? formatNumber(h.subdues) + ' ' + unitOf(STORM, h.subdues) : '') +
                 (top ? ' · ' + top : '') +
                 (notable ? ' · ' + notable : ''),
               '',
@@ -4542,7 +5183,7 @@ option { background: var(--w-solid, #14181f); }
 
       // Every monster's session kill count (and the chest and clue counts) back to 0.
       function resetAllKillCount() {
-        for (const k in awayKills) delete awayKills[k];
+        checkKills(); // What the newest save holds counts first
         const snap = {
           sessionKills: tracker.sessionKills,
           monsterKills: Object.assign({}, tracker.monsterKills),
@@ -4582,8 +5223,6 @@ option { background: var(--w-solid, #14181f); }
         tracker.lastChestTime = 0;
         tracker.lastClueTime = 0;
 
-        previous = readGameData();
-
         allUndo = {
           text: 'Kill counts reset.',
           until: Date.now() + 8000,
@@ -4618,11 +5257,12 @@ option { background: var(--w-solid, #14181f); }
       function resetAllKillsPerHour() {
         const before = JSON.parse(JSON.stringify(tracker.activity));
         for (const [key, a] of Object.entries(tracker.activity)) {
-          tracker.activity[key] = isRaidKey(key)
-            ? Object.assign(caveFresh(a.last), { start: a.start || 0 })
-            : key === CAVE_KEY
-              ? caveFresh(a.last)
-              : { ms: 0, runs: 1, kills: 1, last: a.last, prev: 0 };
+          tracker.activity[key] =
+            isRaidKey(key) || key === STORM_KEY
+              ? Object.assign(caveFresh(a.last), { start: a.start || 0 })
+              : key === CAVE_KEY
+                ? caveFresh(a.last)
+                : { ms: 0, runs: 1, kills: 1, last: a.last, prev: 0 };
         }
         allUndo = {
           text: 'Kills/hour restarted.',
@@ -5044,7 +5684,33 @@ option { background: var(--w-solid, #14181f); }
       let lootSig = '';
       let lastTileQty = new Map();
 
+      // The save files a crate or cache under the skill that was trained.
+      const CRATES = '#crates',
+        OUTFIT_BOX = '#outfits';
+      const SKILL_LOOT = new Set(
+        'agility cooking crafting farming fishing fletching herblore magic mining prayer runecraft smithing thieving woodcutting'.split(
+          ' ',
+        ),
+      );
+      const SKILL_BOXES = new Set(['farming', 'mining']);
+      const boxOf = (source, key) =>
+        /^outfit:/i.test(source)
+          ? OUTFIT_BOX
+          : (SKILL_LOOT.has(source) || /^npc:/i.test(source)) && /(crate|cache)s?$/.test(key)
+            ? CRATES
+            : source;
+      const boxHidden = box => SKILL_LOOT.has(box) && !SKILL_BOXES.has(box);
+      // [source, quantity] of all that is in this box of one item.
+      const inBox = (box, key) =>
+        Object.entries(tracker.lootSources[key] || {}).filter(([source, qty]) => qty > 0 && boxOf(source, key) === box);
+
       function sourceName(source) {
+        if (source === CRATES) return 'Crates & caches';
+        if (source === OUTFIT_BOX) return 'Outfits';
+        if (/^npc:/i.test(source)) {
+          const id = source.slice(4);
+          return capital(idToName(id)) + (MONSTER_NAMES[id] || tableFor(id) ? ' (pickpocket)' : '');
+        }
         if (source === '#chest') return 'Chests';
         if (source === '#casket') return 'Older clue caskets';
         if (source.startsWith('#casket:')) {
@@ -5112,17 +5778,29 @@ option { background: var(--w-solid, #14181f); }
             +expected.toFixed(expected < 10 ? 2 : 1) +
             ' in ' +
             formatNumber(kills) +
-            ' kills · ' +
+            ' ' +
+            unitOf(source, kills) +
+            ' · ' +
             fmtChance(chanceByNow(entry.n, kills)) +
             ' chance of at least one by now';
         }
         let streak = '';
         const ld = tracker.lastDrop[source] && tracker.lastDrop[source][key];
         if (ld !== undefined && entry && !entry.typical)
-          streak = '\nLast dropped ' + killsText(Math.max(0, kills - ld));
+          streak = '\nLast dropped ' + killsText(source, Math.max(0, kills - ld));
         const name = displayName(key),
           nth = (tracker.firstKill[source] || {})[key];
         if (nth) streak += '\n' + capital(nthText(source, nth));
+        if (source === CRATES || source === OUTFIT_BOX) {
+          return (
+            capital(name) +
+            '\n' +
+            inBox(source, key)
+              .sort((a, b) => b[1] - a[1])
+              .map(([from, n]) => formatNumber(n) + ' from ' + sourceName(from))
+              .join('\n')
+          );
+        }
         return (
           name.charAt(0).toUpperCase() +
           name.slice(1) +
@@ -5181,8 +5859,11 @@ option { background: var(--w-solid, #14181f); }
         return tile;
       }
 
+      // A box whose own name matches the search shows all of its loot.
+      const boxNamed = (source, search) => !!search && sourceName(source).toLowerCase().includes(search);
+
       function renderLootBoxes() {
-        const search = $('loot-search').value.toLowerCase();
+        const search = $('loot-search').value.trim().toLowerCase();
         const sort = $('loot-sort').value;
 
         const sig = [
@@ -5203,7 +5884,7 @@ option { background: var(--w-solid, #14181f); }
         const boxes = new Map();
         const add = (source, key, qty) => {
           if (!(qty > 0)) return;
-          if (search && !displayName(key).toLowerCase().includes(search)) return;
+          if (search && !displayName(key).toLowerCase().includes(search) && !boxNamed(source, search)) return;
 
           let box = boxes.get(source);
           if (!box) boxes.set(source, (box = { source, items: [], total: 0, rare: null }));
@@ -5215,7 +5896,14 @@ option { background: var(--w-solid, #14181f); }
         };
 
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-          for (const [source, qty] of Object.entries(sources)) add(source, key, qty);
+          for (const box of [CRATES, OUTFIT_BOX])
+            add(
+              box,
+              key,
+              inBox(box, key).reduce((n, i) => n + i[1], 0),
+            );
+          for (const [source, qty] of Object.entries(sources))
+            if (boxOf(source, key) === source && (search || !boxHidden(source))) add(source, key, qty);
         }
         for (const [key, total] of Object.entries(tracker.lootItems)) {
           let counted = 0;
@@ -5236,14 +5924,23 @@ option { background: var(--w-solid, #14181f); }
         };
 
         const list = [...boxes.values()];
+        // Outfit loot from before it shared a box has its times by outfit.
+        const outfitTime = Math.max(
+          0,
+          ...Object.entries(tracker.lootTimes)
+            .filter(([s]) => /^outfit:/i.test(s))
+            .map(([, t]) => t || 0),
+        );
+        const lastLoot = box => tracker.lootTimes[box] || (box === OUTFIT_BOX ? outfitTime : 0);
         list.sort((a, b) => {
+          if (boxNamed(a.source, search) !== boxNamed(b.source, search)) return boxNamed(a.source, search) ? -1 : 1;
           if (!tracker.pinned[a.source] !== !tracker.pinned[b.source]) return tracker.pinned[a.source] ? -1 : 1;
           if (sort === 'name') return sourceName(a.source).localeCompare(sourceName(b.source));
           if (sort === 'quantity') return b.total - a.total;
           if (sort === 'rarity') {
             return rarityOrder({ entry: a.rare }, { entry: b.rare }) || b.total - a.total;
           }
-          return (tracker.lootTimes[b.source] || 0) - (tracker.lootTimes[a.source] || 0);
+          return lastLoot(b.source) - lastLoot(a.source);
         });
 
         const list$ = $('loot-list');
@@ -5316,7 +6013,17 @@ option { background: var(--w-solid, #14181f); }
             meta.className = 'lbm';
             meta.dataset.s = box.source;
             meta.textContent = boxStatText(box.source);
-            el.appendChild(meta);
+            if (boxCard(box.source)) {
+              const row = document.createElement('div'),
+                view = document.createElement('button');
+              row.className = 'lbr';
+              view.type = 'button';
+              view.className = 'now-act view';
+              view.textContent = 'View Overview card';
+              view.title = 'Show the Overview card of ' + sourceName(box.source);
+              row.append(meta, view);
+              el.appendChild(row);
+            } else el.appendChild(meta);
 
             const grid = document.createElement('div');
             grid.className = 'lbg';
@@ -5366,15 +6073,16 @@ option { background: var(--w-solid, #14181f); }
 
         let rare = 0;
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-          const qty = sources[source];
+          const qty = boxOf(source, key) === source ? sources[source] : 0;
           if (!(qty > 0)) continue;
           const e = entryFor(source, key);
           if (e && !e.typical && (e.rarity === 'Rare' || e.rarity === 'Very rare' || e.rarity === 'Gold')) rare += qty;
         }
         const kills = sourceKills(source);
         if (rare > 0) {
+          const each = Math.round(kills / rare);
           parts.push(
-            rare + ' rare+' + (kills > 0 ? ' · 1 per ' + formatNumber(Math.round(kills / rare)) + ' kills' : ''),
+            rare + ' rare+' + (kills > 0 ? ' · 1 per ' + formatNumber(each) + ' ' + unitOf(source, each) : ''),
           );
         }
         const lr = tracker.lastRare[source];
@@ -5393,12 +6101,14 @@ option { background: var(--w-solid, #14181f); }
       // Removes everything one source dropped from the session totals.
       function clearSource(source) {
         for (const [key, sources] of Object.entries(tracker.lootSources)) {
-          const qty = sources[source];
-          if (!(qty > 0)) continue;
+          const found = inBox(source, key);
+          if (!found.length) continue;
 
-          tracker.lootItems[key] = Math.max(0, (tracker.lootItems[key] || 0) - qty);
-          tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - qty);
-          delete sources[source];
+          for (const [from, qty] of found) {
+            tracker.lootItems[key] = Math.max(0, (tracker.lootItems[key] || 0) - qty);
+            tracker.totalLootQuantity = Math.max(0, tracker.totalLootQuantity - qty);
+            delete sources[from];
+          }
 
           if (!Object.keys(sources).length) delete tracker.lootSources[key];
           if (!tracker.lootItems[key]) delete tracker.lootItems[key];
@@ -5509,8 +6219,17 @@ option { background: var(--w-solid, #14181f); }
         const matches = Object.entries(tracker.lootItems).filter(
           ([key, qty]) => qty > 0 && displayName(key).toLowerCase().includes(text),
         );
+        const named = new Set();
+        if (tracker.lootGroup === 'monster') {
+          for (const [key, sources] of Object.entries(tracker.lootSources)) {
+            for (const [source, qty] of Object.entries(sources))
+              if (qty > 0 && boxNamed(boxOf(source, key), text)) named.add(boxOf(source, key));
+          }
+        }
         let msg;
-        if (!matches.length) {
+        if (!matches.length && named.size) {
+          msg = '';
+        } else if (!matches.length) {
           msg = 'No loot matches "' + $('loot-search').value.trim() + '".';
         } else if (matches.length === 1) {
           const [key, qty] = matches[0];
@@ -5541,7 +6260,8 @@ option { background: var(--w-solid, #14181f); }
           const total = matches.reduce((n, [, q]) => n + q, 0);
           msg = matches.length + ' items match · ' + formatNumber(total) + ' in total';
         }
-        el.textContent = msg;
+        const names = named.size === 1 ? sourceName([...named][0]) : named.size ? named.size + ' boxes match' : '';
+        el.textContent = [names, msg].filter(Boolean).join(' · ');
         el.classList.remove('hidden');
       }
 
@@ -5595,6 +6315,8 @@ option { background: var(--w-solid, #14181f); }
       $('loot-fold').addEventListener('click', () => {
         const sources = new Set();
         for (const s of Object.values(tracker.lootSources)) for (const k of Object.keys(s)) sources.add(k);
+        for (const s of sources) if (boxHidden(s) || /^outfit:/i.test(s)) sources.delete(s);
+        sources.add(CRATES).add(OUTFIT_BOX);
         const anyOpen = [...sources].some(s => !tracker.lootCollapsed[s]);
         tracker.lootCollapsed = {};
         if (anyOpen) for (const s of sources) tracker.lootCollapsed[s] = true;
@@ -5604,6 +6326,12 @@ option { background: var(--w-solid, #14181f); }
       });
 
       $('loot-list').addEventListener('click', event => {
+        const view = event.target.closest('.view'),
+          card = view && boxCard(view.closest('.lb').dataset.s);
+        if (card) {
+          viewCard(card);
+          return;
+        }
         const clear = event.target.closest('.lbx');
         const head = event.target.closest('.lbh');
         if (!head) return;
@@ -5788,12 +6516,13 @@ option { background: var(--w-solid, #14181f); }
         if (awayNow || !s || !e || e.typical || e.rarity === 'Always' || e.rarity === 'Common') return 0;
         if (RAIDS[source])
           return Math.max(s.raids && s.raids[source] ? s.raids[source].done : 0, tracker.raidClears[source] || 0);
+        if (source === STORM) return s.storm ? s.storm.done : 0;
         return Number(s.monsters[source === 'fight_caves' ? CAVE_BOSS : source]) || 0;
       }
 
       const nthText = (source, n) =>
         'your first, on ' +
-        (RAIDS[source] ? 'clear ' : source === 'fight_caves' ? 'completion ' : 'kill ') +
+        (RAIDS[source] ? 'clear ' : source === STORM ? 'subdue ' : source === 'fight_caves' ? 'completion ' : 'kill ') +
         formatNumber(n);
       let newest = null;
       function plainObject(o) {
@@ -5806,7 +6535,7 @@ option { background: var(--w-solid, #14181f); }
 
         if (!tracker.lootNames[key]) tracker.lootNames[key] = name;
         if (id && !tracker.lootIds[key]) tracker.lootIds[key] = id;
-        tracker.lootTimes[source] = Date.now();
+        tracker.lootTimes[boxOf(source, key)] = Date.now();
         lootRev++;
 
         tracker.lootItems[key] = (tracker.lootItems[key] || 0) + quantity;
@@ -5885,8 +6614,8 @@ option { background: var(--w-solid, #14181f); }
         return { kills, list };
       }
 
-      function killsText(n) {
-        return n === 0 ? 'on the latest kill' : formatNumber(n) + (n === 1 ? ' kill ago' : ' kills ago');
+      function killsText(source, n) {
+        return n === 0 ? 'on the latest ' + unitOf(source, 1) : formatNumber(n) + ' ' + unitOf(source, n) + ' ago';
       }
 
       // ------------------------------------------------------------
@@ -5943,7 +6672,7 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function maybeAlert(source, key, quantity, nth) {
-        if (!alertsLive) return;
+        if (!alertsLive && !awayNow) return;
         const entry = entryFor(source, key);
         if (!entry) return;
         const rank = RARITY_RANK[entry.rarity];
@@ -5968,6 +6697,7 @@ option { background: var(--w-solid, #14181f); }
               1,
             );
         }
+        if (awayNow) return; // Listed, but nothing rings or flashes
 
         const limit = { Uncommon: 2, Rare: 1, 'Very rare': 0 }[tracker.alertTier];
         if (limit === undefined || rank === undefined || rank > limit) return;
@@ -5985,7 +6715,7 @@ option { background: var(--w-solid, #14181f); }
       }
 
       // Counts how much the save's per-monster `loot` table grew since the last poll.
-      function applySaveLoot(prevLoot, curLoot, prevRaids, curRaids) {
+      function applySaveLoot(prevLoot, curLoot) {
         let gained = false;
         const grew = new Set();
 
@@ -6000,13 +6730,7 @@ option { background: var(--w-solid, #14181f); }
 
             if (difference > 0) {
               grew.add(id);
-              addLoot(
-                idToName(id),
-                difference,
-                source === 'raids' ? raidOwner(id, prevRaids, curRaids) : source,
-                id,
-                !(Number(old[id]) > 0),
-              );
+              addLoot(idToName(id), difference, lootHome(source), id, !(Number(old[id]) > 0));
               gained = true;
             }
           }
@@ -6045,6 +6769,24 @@ option { background: var(--w-solid, #14181f); }
           const id = raidIdFor((message.match(/You\s+step\s+into\s+the\s+([^.]+)\./i) || [])[1]);
           if (id) {
             noteRaidStart(id, Date.now());
+            saveTracker();
+            if (previous) render(previous);
+          }
+          return;
+        }
+
+        if (type === 'stormstart') {
+          stormState().start = Date.now();
+          saveTracker();
+          renderNow();
+          return;
+        }
+
+        if (type === 'stormrun') {
+          const m = message.match(/^Run\s+time\s+(?:(\d+):)?(\d+):(\d{2}),/);
+          const secs = m ? (Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3]) : 0;
+          if (secs > 0) {
+            noteStormRun(secs, Date.now());
             saveTracker();
             if (previous) render(previous);
           }
@@ -6130,10 +6872,20 @@ option { background: var(--w-solid, #14181f); }
         let type = '';
         if (/Run\s+time\s+(?:\d+:)?\d+:\d{2}\./.test(message))
           type = /^Run\s+time/.test(message) ? 'caverun' : 'raidrun';
+        else if (/^Run\s+time\s+(?:\d+:)?\d+:\d{2},\s*[\d,]+\s+points?\b/.test(message)) type = 'stormrun';
+        else if (/\bthe\s+Maelstrom\s+rises\s+out\s+of\s+the\s+sea\b/i.test(message))
+          type = arriving() ? '' : 'stormstart';
         else if (/You\s+step\s+into\s+the\s+[^.]+\./i.test(message)) type = 'raidstart';
         else if (/Casket opened\s*\([^)]*\):/i.test(message)) type = 'clue';
         else if (message.includes('You loot the chest:')) type = 'chest';
-        if (type) recordLoot(message, type);
+        if (/run$/.test(type) && arriving()) lateLines.push([message, type]);
+        else if (type) recordLoot(message, type);
+      }
+
+      const lateLines = [];
+
+      function readLateLines() {
+        if (lateLines.length && !arriving()) for (const l of lateLines.splice(0)) recordLoot(...l);
       }
 
       // ------------------------------------------------------------
@@ -6181,7 +6933,8 @@ option { background: var(--w-solid, #14181f); }
         stock = { data: b, held };
 
         const up = [],
-          more = id => (held[id] || 0) - (had[id] || 0);
+          told = awayNow && awayNow.bought ? awayNow.net : null; // Bought food would hide what was eaten
+        const more = id => (told ? told[id] || 0 : (held[id] || 0) - (had[id] || 0));
         for (const k in b.xp || {}) {
           const d = b.xp[k] - ((a.xp || {})[k] || 0);
           if (d < 0) {
@@ -6222,10 +6975,10 @@ option { background: var(--w-solid, #14181f); }
                 if (!(d > 0)) continue;
                 got += d;
                 if (SAVE_LOOT_EXCLUDE.test(from)) continue;
-                const source = from === 'raids' ? raid || raidOwner(id, before.raids, current.raids) : from;
+                const source = lootHome(from);
                 dropped[source] = addUp(dropped[source], { [id]: d });
               }
-            if (!had[id] || (!fight && AMMO.test(id))) continue;
+            if ((!had[id] && !told) || (!fight && AMMO.test(id))) continue;
             const n = got - more(id);
             if (n > 0) {
               open[id] = (open[id] || 0) + n;
@@ -6233,7 +6986,13 @@ option { background: var(--w-solid, #14181f); }
               found = true;
             }
           }
-        const target = raid || (killed.some(m => CAVE_IDS.has(m)) ? 'fight_caves' : killed[0]);
+        const target =
+          raid ||
+          (killed.some(m => CAVE_IDS.has(m))
+            ? 'fight_caves'
+            : awayNow && killed.includes(awayNow.main)
+              ? awayNow.main
+              : killed[0]);
         const clocks = tracker.suppliesClock,
           had2 = Object.assign({}, target && tracker.supplies[target]),
           net = target ? netSupplies(target) : {};
@@ -6290,7 +7049,7 @@ option { background: var(--w-solid, #14181f); }
         return n > 0 ? { n, hour: n / (c.ms / 3600000), run: run ? n / c.n : 0 } : null;
       }
 
-      const runWord = source => (RAIDS[source] ? 'clear' : 'completion');
+      const runWord = source => (RAIDS[source] ? 'clear' : source === STORM ? 'subdue' : 'completion');
 
       function supplyRate(source, id) {
         const uses = supplyPace(source, id),
@@ -6347,14 +7106,17 @@ option { background: var(--w-solid, #14181f); }
           first = true;
           foughtAt = 0;
           syncRaids(current, Date.now());
+          if (stormKills(current)) saveTracker();
           render(current);
           return;
         }
 
         let changed = false;
         const now = Date.now();
-        awayNow = current.data !== previous.data && awayGains(current.data);
-        if (awayNow) {
+        const away = awayBetween(previous.data, current.data);
+        awayNow = null;
+        if (away) {
+          startAway(away);
           run = ended = null;
           carry = {};
           first = true;
@@ -6397,10 +7159,11 @@ option { background: var(--w-solid, #14181f); }
             tracker.monsterKills[monster] = (tracker.monsterKills[monster] || 0) + difference;
             tracker.lootKills[monster] = (tracker.lootKills[monster] || 0) + difference;
             noteActive(monster, difference, now);
-            if (awayNow) awayKills[monster] = (awayKills[monster] || 0) + difference;
             if (CAVE_IDS.has(monster)) noteCave(now);
-            if (monster === CAVE_BOSS)
+            if (monster === CAVE_BOSS) {
               tracker.lootKills.fight_caves = (tracker.lootKills.fight_caves || 0) + difference;
+              if (awayNow) addAwayRuns('fight_caves', caveState(), difference, 0, now);
+            }
             lootRev++;
 
             changed = true;
@@ -6408,12 +7171,11 @@ option { background: var(--w-solid, #14181f); }
         }
 
         if (clearFromSave(previous, current, now)) changed = true;
+        if (stormFromSave(previous, current, now)) changed = true;
 
         if (!current.loot) current.loot = previous.loot;
-        const lootGained =
-          previous.loot && current.loot
-            ? applySaveLoot(previous.loot, current.loot, previous.raids, current.raids)
-            : false;
+        const lootGained = previous.loot && current.loot ? applySaveLoot(previous.loot, current.loot) : false;
+        if (stormKills(current)) changed = true;
 
         for (const id in RAIDS)
           if (
@@ -6438,6 +7200,8 @@ option { background: var(--w-solid, #14181f); }
         }
 
         previous = current;
+        awayNow = null;
+        readLateLines();
       }
 
       // ------------------------------------------------------------
@@ -6485,6 +7249,7 @@ option { background: var(--w-solid, #14181f); }
         },
         show(on) {
           tracker.panelHidden = !on;
+          if (!on) viewKey = null;
           host.style.display = on ? '' : 'none';
           if (on) {
             flashUntil = 0;
@@ -6583,7 +7348,8 @@ option { background: var(--w-solid, #14181f); }
     run({
       gameSave,
       saveNo,
-      awayGains,
+      awayBetween,
+      arriving,
       countItems,
       onLast,
       onChat,
@@ -6608,9 +7374,12 @@ option { background: var(--w-solid, #14181f); }
       const TRACKER_KEY = 'idlevale-skilling-tracker-v1';
       const POLL_MS = 250; // The game saves about every 15 s
       const GAP_MS = 5 * 60 * 1000; // A longer pause stops a skill's clock
-      const FARM_GAP_MS = 2 * 60 * 60 * 1000; // Crops take 40-80 minutes
+      const RUN_MS = 20 * 60 * 1000;
       const SWITCH_MS = 60 * 1000;
-      const RECENT_MS = 10 * 60 * 1000; // Headline rates cover this much active time
+      const TWICE_MS = 2000; // Two saves this close together aren't a pace
+      const RATE_MS = 2 * 60 * 60 * 1000;
+      const PART_MS = 5 * 60 * 1000; // Kept in parts of about this long
+      const RECENT_MS = 10 * 60 * 1000;
       const UNDO_MS = 8000;
 
       // ------------------------------------------------------------
@@ -6803,14 +7572,17 @@ option { background: var(--w-solid, #14181f); }
             banked[id] = (banked[id] || 0) + n;
           });
           return {
+            raw,
             no: saveNo(raw),
-            away: awayGains(raw),
             xp,
             held: holdings(data),
             banked,
             hasBank: !!data.bank,
             kills: (data.stats && Number(data.stats.kills)) || 0,
-            spoils: data.loot ? addItemsOf(data.loot.raids, data.loot.fight_caves) : {},
+            grown: (data.loot && data.loot.farming) || {},
+            spoils: data.loot
+              ? addItemsOf(data.loot.raids, data.loot.raids2, data.loot.fight_caves, data.loot.tempoross)
+              : {},
           };
         } catch (e) {
           return null;
@@ -6895,6 +7667,7 @@ option { background: var(--w-solid, #14181f); }
         goalsMet: {},
         noGear: {},
         skills: {},
+        reached: {},
         all: newTotal(),
         goals: {},
         prices: {},
@@ -6938,6 +7711,11 @@ option { background: var(--w-solid, #14181f); }
 
       for (const s of Object.values(tracker.skills)) s.last = 0;
       tracker.all.last = 0;
+      if (tracker.skills.farming && tracker.skills.farming.ran === undefined) {
+        const s = tracker.skills.farming;
+        Object.assign(s, { ms: 0, timedXp: 0, timedItems: {}, recent: [], stale: false, ran: s.seen || 0 });
+        delete s.profitFrom;
+      }
       const stopCombat = () => {
         for (const s of Object.values(tracker.combat)) s.last = 0;
       };
@@ -6953,6 +7731,8 @@ option { background: var(--w-solid, #14181f); }
         stale: false,
         last: 0,
         seen: 0,
+        span: [], // The last RATE_MS, in parts
+        twice: {},
       });
 
       function addItems(target, delta) {
@@ -6963,11 +7743,36 @@ option { background: var(--w-solid, #14181f); }
         }
       }
 
+      // XP, profit and items per hour all come from here.
+      function addSpan(s, ms, xp, items) {
+        const part = Math.min(1, RATE_MS / ms),
+          last = s.span[s.span.length - 1];
+        const to = last && !last.old && last.ms + ms <= PART_MS ? last : { ms: 0, xp: 0, items: {} };
+        if (to !== last) s.span.push(to);
+        to.ms += ms * part;
+        to.xp += xp * part;
+        addItems(to.items, share(items, part));
+        let total = s.span.reduce((a, r) => a + r.ms, 0);
+        while (s.span.length > 1 && total - s.span[0].ms >= RATE_MS) total -= s.span.shift().ms;
+      }
+
+      for (const s of [...Object.values(tracker.skills), ...Object.values(tracker.combat)]) {
+        delete s.pace;
+        if (s.span) continue;
+        s.span = [];
+        if (!(s.ms > 0) || s === tracker.skills.farming) continue;
+        const paid = Math.max(0, s.ms - (s.profitFrom || 0)),
+          ms = Math.min(paid, RATE_MS),
+          old = Math.min(s.ms - paid, RATE_MS - ms);
+        if (old > 0) s.span.push({ ms: old, xp: (s.timedXp * old) / s.ms, items: {}, old: true });
+        if (ms > 0) s.span.push({ ms, xp: (s.timedXp * ms) / s.ms, items: { ...share(s.timedItems, ms / paid) } });
+      }
+
       // Combat skills
       const FIGHT = new Set(['attack', 'strength', 'defence', 'ranged', 'hitpoints', 'slayer']);
       if (tracker.skills.slayer && !tracker.combat.slayer) tracker.combat.slayer = tracker.skills.slayer;
       for (const k of FIGHT) delete tracker.skills[k];
-      if (FIGHT.has(tracker.view)) tracker.view = 'combat';
+      if (tracker.view === 'combat') tracker.view = ''; // A page of its own until 1.1.0
       {
         const day = tracker.days[dayKey()],
           c = tracker.combat;
@@ -6983,72 +7788,173 @@ option { background: var(--w-solid, #14181f); }
       }
       const COMBAT = new Set(['attack', 'strength', 'defence', 'ranged', 'magic', 'hitpoints', 'prayer', 'slayer']);
 
-      function record(skill, xp, items, now, into = tracker.skills) {
+      // What was counted since a reset, for as long as it can be undone.
+      let since = null,
+        again = false;
+
+      function count(fn) {
+        fn();
+        if (since) since.push(fn);
+      }
+
+      function record(skill, xp, items, now, into = tracker.skills, away = null, part = 0) {
         const s = into[skill] || (into[skill] = newSkill());
         const d = s.last ? now - s.last : 0;
         s.xp += xp;
         const day = today(tracker.days),
           name = into === tracker.skills ? skill : 'combat';
-        if (skill !== 'all') {
+        if (skill !== 'all' && !again) {
           day.x = Math.round((day.x || 0) + xp);
           (day.by = day.by || {})[name] = Math.round((day.by[name] || 0) + xp);
           if (name === 'combat') (day.fight = day.fight || {})[skill] = Math.round((day.fight[skill] || 0) + xp);
         }
         addItems(s.items, items);
-        if (d > 0 && d <= (skill === 'farming' ? FARM_GAP_MS : GAP_MS)) {
-          s.ms += d;
-          s.timedXp += xp;
-          addItems(s.timedItems, items);
-          if (s.stale) {
-            s.recent = [];
-            s.stale = false;
+        if (into === tracker.skills && skill === 'farming') {
+          if (!garden) addRun(s, xp, items, now);
+          s.last = s.seen = now;
+          return;
+        }
+        if (away) {
+          if (part > 0) {
+            addTime(s, d > 0 ? Math.min(away.ms, d) : away.ms, xp * part, share(items, away.bought ? 1 : part));
+            s.last = now;
           }
-          s.recent.push({ ms: d, xp, items });
-          let total = s.recent.reduce((a, r) => a + r.ms, 0);
-          while (s.recent.length > 1 && total - s.recent[0].ms >= RECENT_MS) total -= s.recent.shift().ms;
+          s.seen = now;
+          return;
+        }
+        if (d > 0 && d < TWICE_MS) {
+          s.seen = now;
+          return;
+        }
+        if (d > 0 && d <= GAP_MS) {
+          addTime(s, d, xp, items);
         } else {
           s.stale = true;
         }
         s.last = s.seen = now;
       }
 
+      // Crops give their XP when they are picked, but the time goes into growing them.
+      let garden = false; // Farming in a raid's room is no run
+
+      function addRun(s, xp, items, now) {
+        const d = s.ran ? Math.max(0, now - s.ran) : 0,
+          same = d <= RUN_MS;
+        s.ran = now;
+        s.recent = [];
+        s.stale = false;
+        if (same && !(s.ms > 0)) return;
+        s.ms += d;
+        s.timedXp += xp;
+        if (same && s.ms - d <= (s.profitFrom || 0)) s.profitFrom = s.ms;
+        else addItems(s.timedItems, items);
+      }
+
+      // Hours at once weigh no more here than the time that rate looks back.
+      function addTime(s, ms, xp, items) {
+        s.ms += ms;
+        s.timedXp += xp;
+        addItems(s.timedItems, items);
+        addSpan(s, ms, xp, items);
+        if (s.stale) {
+          s.recent = [];
+          s.stale = false;
+        }
+        const part = Math.min(1, RECENT_MS / ms);
+        s.recent.push(part < 1 ? { ms: RECENT_MS, xp: xp * part, items: share(items, part) } : { ms, xp, items });
+        let total = s.recent.reduce((a, r) => a + r.ms, 0);
+        while (s.recent.length > 1 && total - s.recent[0].ms >= RECENT_MS) total -= s.recent.shift().ms;
+      }
+
+      function share(items, part) {
+        if (part === 1) return items;
+        const out = {};
+        for (const id in items) out[id] = items[id] * part;
+        return out;
+      }
+
+      const partAway = (away, skill, xp) => {
+        if (!away || !(away.ms > 0) || !(xp > 0)) return 0;
+        const n = Math.min(1, (away.xp[skill] || 0) / xp);
+        return n > 0.9999 ? 1 : n;
+      };
+
       // Records combat XP.
-      function recordFight(gains, killed, now, away) {
+      function recordFight(gains, killed, now, away, raid) {
         const c = tracker.combat,
           got = gains.filter(g => COMBAT.has(g[0])),
           sum = got.reduce((a, g) => a + g[1], 0);
-        if (away) {
-          stopCombat();
-          if (sum) awayXp.combat = (awayXp.combat || 0) + sum;
-        }
-        for (const [k, d] of got) record(k, d, {}, now, c);
-        if (sum) record('all', sum, {}, now, c);
+        for (const [k, d] of got) record(k, d, {}, now, c, away, partAway(away, k, d));
+        if (sum) record('all', sum, {}, now, c, away, got.reduce((a, [k, d]) => a + d * partAway(away, k, d), 0) / sum);
+        if (away)
+          for (const [k, d] of gains)
+            if (!COMBAT.has(k)) record(k, d, k === 'farming' ? away.grown : {}, now, tracker.skills, away);
+        if (!away && raid) for (const [k, d] of gains) if (!COMBAT.has(k)) record(k, d, {}, now);
         for (const [k, s] of Object.entries(c))
           if (!got.some(g => g[0] === k) && k !== 'all' && (k === 'slayer' ? killed : now - s.last > SWITCH_MS))
             s.last = 0;
         if (!justTold()) latest = 'combat';
-        if (sum) save();
+        if (sum || raid) save();
       }
 
-      function recordAll(items, alched, now) {
+      const inRaid = read => ['raid', 'raid2'].some(k => read.raw[k] && read.raw[k].run);
+
+      function recordAll(items, alched, now, away, part) {
         const a = tracker.all,
           d = a.last ? now - a.last : 0;
         addItems(a.items, items);
         addItems(a.alched, alched);
         split(a, items, alched);
-        if (d > 0 && d <= GAP_MS) {
-          a.ms += d;
+        if (away ? part > 0 : d > 0 && d <= GAP_MS) {
+          if (away && !away.bought) {
+            items = share(items, part);
+            alched = share(alched, part);
+          }
+          a.ms += !away ? d : d > 0 ? Math.min(away.ms, d) : away.ms;
           addItems(a.timedItems, items);
           addItems(a.timedAlched, alched);
         }
         a.last = now;
       }
 
-      // Profit, counting items that were made and then alched only once.
-      function combined(items, alched) {
-        const net = Object.assign({}, items);
-        for (const id in alched) if (net[id] > 0) net[id] = Math.max(0, net[id] - alched[id]);
-        return worth(net);
+      const madeNow = id =>
+        Math.max(
+          0,
+          Object.values(tracker.skills).reduce((a, s) => a + (s.items[id] || 0), 0),
+        );
+      const twiceNow = id => Object.values(tracker.skills).reduce((a, s) => a + ((s.twice && s.twice[id]) || 0), 0);
+
+      function madeAndAlched(alched) {
+        const out = {};
+        for (const id in alched) {
+          const n = Math.min(alched[id], madeNow(id) - twiceNow(id));
+          if (n > 0) out[id] = n;
+        }
+        return out;
+      }
+
+      // After a reset there may be less left that was made.
+      function trimTwice() {
+        for (const s of Object.values(tracker.skills))
+          for (const id in s.twice) {
+            const over = twiceNow(id) - madeNow(id);
+            if (over > 0) s.twice[id] = Math.max(0, s.twice[id] - over);
+            if (!s.twice[id]) delete s.twice[id];
+          }
+      }
+
+      if (tracker.skills.magic && !tracker.skills.magic.twice) {
+        const s = tracker.skills.magic,
+          all = madeAndAlched(tracker.all.alched || {});
+        let coins = s.items.coins || 0;
+        s.twice = {};
+        for (const id in all) {
+          const n = Math.min(all[id], Math.floor(coins / alchCoins(id)));
+          if (n > 0) {
+            s.twice[id] = n;
+            coins -= n * alchCoins(id);
+          }
+        }
       }
 
       // ------------------------------------------------------------
@@ -7144,6 +8050,7 @@ option { background: var(--w-solid, #14181f); }
             ms = live.pace.reduce((a, q) => a + q[1], 0);
           const runesFirst = live.casts < live.left;
           return {
+            skill: live.skill || 'magic',
             title: live.key.trim(),
             verb: runesFirst ? 'Runes run out' : 'Runs out',
             ms: acts ? (Math.min(live.left, live.casts) * ms) / acts : null,
@@ -7159,7 +8066,13 @@ option { background: var(--w-solid, #14181f); }
         if (said) {
           const UNIT = { d: 864e5, h: 36e5, min: 6e4, m: 6e4, s: 1e3 };
           const ms = [...said[2].matchAll(/(\d+) ?(min|d|h|m|s)/g)].reduce((a, q) => a + q[1] * UNIT[q[2]], 0);
-          return { title: d.what, verb: 'Runs out', ms, note: 'Supplies for ' + said[1] + ' more' };
+          return {
+            skill: d.skill || latest,
+            title: d.what,
+            verb: 'Runs out',
+            ms,
+            note: 'Supplies for ' + said[1] + ' more',
+          };
         }
         const k = latest,
           s = tracker.skills[k];
@@ -7193,6 +8106,7 @@ option { background: var(--w-solid, #14181f); }
         const left = Math.max(0, first.held + ((p && p.skill === k && p.items[first.id]) || 0));
         const bank = Math.min(left, previous.banked[first.id] || 0);
         return {
+          skill: k,
           title: title(k) + ': ' + itemName(first.id),
           verb: 'Runs out',
           ms: Math.max(0, first.end - Date.now()),
@@ -7214,7 +8128,6 @@ option { background: var(--w-solid, #14181f); }
       ]);
       let cleaned = {},
         brewAt = 0;
-      const awayXp = {};
       let told = null,
         toldAt = 0; // Skill in the status box
 
@@ -7265,13 +8178,36 @@ option { background: var(--w-solid, #14181f); }
         paint();
       }
 
+      // Crops picked between two saves, and the seeds used up for them.
+      function grownIn(before, current) {
+        const out = {};
+        for (const id in current.grown) {
+          const n = (Number(current.grown[id]) || 0) - (Number(before.grown[id]) || 0);
+          if (n > 0 && known(id)) out[id] = n;
+        }
+        for (const id in before.held)
+          if (/_seed$/.test(id)) {
+            const n = (current.held[id] || 0) - before.held[id];
+            if (n < 0) out[id] = n;
+          }
+        return out;
+      }
+
+      function noteReached(before, gains, now, away) {
+        for (const [k, d] of gains) {
+          const short = XP_FOR[99] - before.xp[k];
+          if (!(short > 0) || d < short) continue;
+          tracker.reached[k] = Math.round(away ? now - away.idle - away.ms * (1 - short / d) : now);
+          save();
+        }
+      }
+
       function poll() {
         const current = readGame();
         if (!current) return;
         const now = Date.now();
         const before = previous;
         previous = current;
-        checkGoals();
         if (!before || before.no !== current.no) {
           for (const s of Object.values(tracker.skills)) s.last = 0;
           tracker.all.last = 0;
@@ -7282,6 +8218,13 @@ option { background: var(--w-solid, #14181f); }
           return;
         }
 
+        const away = awayBetween(before.raw, current.raw);
+        if (away)
+          for (const s of [...Object.values(tracker.skills), ...Object.values(tracker.combat), tracker.all])
+            if (s.last) s.last = Math.min(now, s.last + away.idle);
+        garden =
+          (inRaid(before) || inRaid(current) || (!!away && /^raid\b/i.test(away.label))) &&
+          !Object.keys(grownIn(before, current)).length;
         const gains = [];
         for (const k in current.xp) {
           const d = current.xp[k] - (before.xp[k] || 0);
@@ -7295,8 +8238,31 @@ option { background: var(--w-solid, #14181f); }
           }
           if (d > 0 && before.xp[k] !== undefined) gains.push([k, d]);
         }
-        if (current.kills > before.kills || gains.some(g => FIGHT.has(g[0]))) {
-          recordFight(gains, current.kills > before.kills, now, current.away);
+        noteReached(before, gains, now, away);
+        // Fighting before or after the work that the report is about: apart from it.
+        const work = away ? away.label.split(':')[0].trim().toLowerCase() : '',
+          fought = /^(?:fighting|raid|cinder cave)$/.test(work);
+        if (
+          away &&
+          !fought &&
+          gains.some(g => title(g[0]).toLowerCase() === work && !FIGHT.has(g[0])) &&
+          gains.some(g => FIGHT.has(g[0]))
+        ) {
+          const own = g => !COMBAT.has(g[0]) || g[0] === work;
+          const fight = gains.filter(g => !own(g));
+          count(() => recordFight(fight, current.kills > before.kills, now, away));
+          gains.splice(0, gains.length, ...gains.filter(own));
+        } else if (
+          current.kills > before.kills ||
+          (fought && gains.some(g => COMBAT.has(g[0]))) ||
+          gains.some(g => FIGHT.has(g[0]))
+        ) {
+          if (away) away.grown = grownIn(before, current);
+          const plot = garden;
+          count(() => {
+            garden = plot;
+            recordFight(gains, current.kills > before.kills, now, away, inRaid(before) || inRaid(current));
+          });
           if (!justTold() && told !== 'idle') lastFight = now;
           skipFight(now);
           return;
@@ -7307,21 +8273,29 @@ option { background: var(--w-solid, #14181f); }
           return;
         }
         gains.sort((a, b) => b[1] - a[1]);
-        if (current.away) {
-          for (const s of Object.values(tracker.skills)) s.last = 0;
-          tracker.all.last = 0;
-          for (const [k, d] of gains) awayXp[k] = (awayXp[k] || 0) + d;
-        }
+        // After time away, the report says what you were training, whatever else came in more.
+        const main = away ? gains.findIndex(g => title(g[0]).toLowerCase() === work) : 0;
+        if (main > 0) gains.unshift(...gains.splice(main, 1));
 
         const items = {};
         if (before.hasBank && current.hasBank) {
-          for (const id of new Set([...Object.keys(before.held), ...Object.keys(current.held)])) {
+          // Bought something and left at once: what the report says, not what the bank does.
+          const told = away && away.bought ? away.net : null;
+          for (const id of told
+            ? Object.keys(told).filter(known)
+            : new Set([...Object.keys(before.held), ...Object.keys(current.held)])) {
             const n =
-              (current.held[id] || 0) -
-              (before.held[id] || 0) -
+              (told ? told[id] : (current.held[id] || 0) - (before.held[id] || 0)) -
               Math.max(0, (current.spoils[id] || 0) - (before.spoils[id] || 0));
             if (n) items[id] = n;
           }
+        }
+        // Crops picked in between are of Farming, and so are the seeds that went in.
+        const crops =
+          away && gains[0][0] !== 'farming' && gains.some(g => g[0] === 'farming') ? grownIn(before, current) : {};
+        for (const id in crops) {
+          items[id] = (items[id] || 0) - crops[id];
+          if (!items[id]) delete items[id];
         }
         if (items.law_rune < 0 && !gains.some(g => g[0] === 'magic' || g[0] === 'runecraft'))
           for (const id in items) if (id.endsWith('_rune') && items[id] < 0) delete items[id];
@@ -7363,22 +8337,41 @@ option { background: var(--w-solid, #14181f); }
           const casts = Object.values(alched).reduce((a, n) => a + n, 0);
           if (casts && !(items.nature_rune < 0)) items.nature_rune = -ALCH_RUNES * casts;
         }
-        if (gains.length === 1 && gains[0][0] === 'magic' && !alching && !Object.keys(alched).length) {
+        if (!away && gains.length === 1 && gains[0][0] === 'magic' && !alching && !Object.keys(alched).length) {
           const thing = way =>
             Object.keys(items).some(id => id !== 'coins' && !id.endsWith('_rune') && items[id] * way > 0);
           if (told === 'fight' || (now - lastFight < SWITCH_MS && !(items.law_rune < 0)))
-            recordFight(gains, false, now, current.away);
+            count(() => recordFight(gains, false, now));
           if (now - lastFight < SWITCH_MS || !thing(1) || !thing(-1)) {
             skipFight(now);
             return;
           }
         }
-        const bought = (items.coins || 0) < 0;
+        const bought = (items.coins || 0) < 0 && !(away && away.net);
         eat();
-        if (!bought) split(tracker.all, eaten, {});
-        gains.forEach(([k, d], i) => record(k, d, i === 0 && !bought ? items : {}, now));
-        recordAll(bought ? {} : items, bought ? {} : alched, now);
-        learnLive(bought || current.away ? '' : gains[0][0], gains[0][1], items, alched);
+        const part = away ? partAway(away, ...gains[0]) : 0,
+          plot = garden;
+        count(() => {
+          garden = plot;
+          if (!bought) split(tracker.all, eaten, {});
+          gains.forEach(([k, d], i) =>
+            record(
+              k,
+              d,
+              i === 0 && !bought ? items : k === 'farming' ? crops : {},
+              now,
+              tracker.skills,
+              away,
+              i === 0 ? part : 0,
+            ),
+          );
+          if (!bought) {
+            const s = tracker.skills[gains[0][0]];
+            addItems((s.twice = s.twice || {}), madeAndAlched(alched));
+          }
+          recordAll(bought ? {} : items, bought ? {} : alched, now, away, part);
+        });
+        learnLive(bought || away ? '' : gains[0][0], gains[0][1], items, alched);
         latest = justTold() ? told : gains[0][0];
 
         const names = gains.map(g => g[0]);
@@ -7393,31 +8386,38 @@ option { background: var(--w-solid, #14181f); }
 
       function rates(s) {
         if (!s) return null;
-        const per = (ms, xp, profit) => ({ xp: xp / (ms / 3.6e6), profit: profit / (ms / 3.6e6) });
-        const ms = s.recent.reduce((a, r) => a + r.ms, 0);
-        const avg = s.ms > 0 ? per(s.ms, s.timedXp, worth(s.timedItems)) : null;
+        const per = (ms, n) => (ms > 0 ? n / (ms / 3.6e6) : null),
+          sum = (list, of) => list.reduce((a, r) => a + of(r), 0);
+        const ms = sum(s.span, r => r.ms),
+          paid = s.span.filter(r => !r.old),
+          paidMs = sum(paid, r => r.ms);
+        const avg = { xp: per(s.ms, s.timedXp), profit: per(s.ms - (s.profitFrom || 0), worth(s.timedItems)) };
         const now =
           ms > 0
-            ? per(
-                ms,
-                s.recent.reduce((a, r) => a + r.xp, 0),
-                s.recent.reduce((a, r) => a + worth(r.items), 0),
-              )
+            ? {
+                xp: per(
+                  ms,
+                  sum(s.span, r => r.xp),
+                ),
+                profit:
+                  per(
+                    paidMs,
+                    sum(paid, r => worth(r.items)),
+                  ) ?? avg.profit,
+              }
             : avg;
-        return now && { now, avg };
+        return now.xp === null ? null : { now, avg };
       }
 
-      // ------------------------------------------------------------
-      // Formatting
-      // ------------------------------------------------------------
+      // The same time as the profit per hour, for every item.
       function itemRate(s, id) {
-        const some = s.recent.filter(r => r.items[id]).length > 4,
-          ms = some ? s.recent.reduce((a, r) => a + r.ms, 0) : s.ms;
+        const paid = s.span.filter(r => !r.old),
+          ms = paid.length ? paid.reduce((a, r) => a + r.ms, 0) : s.ms - (s.profitFrom || 0);
         const n =
           ms > 0
-            ? (some ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) : s.timedItems[id] || 0) / (ms / 3.6e6)
+            ? (paid.length ? paid.reduce((a, r) => a + (r.items[id] || 0), 0) : s.timedItems[id] || 0) / (ms / 3.6e6)
             : 0;
-        return !n ? '' : (Math.abs(n) < 10 ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(1) : short(n)) + '/h';
+        return !n ? '' : Math.abs(n) < 10 ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(1) : short(n);
       }
 
       const whole = n => Math.round(n).toLocaleString('en-US');
@@ -7435,9 +8435,9 @@ option { background: var(--w-solid, #14181f); }
       function duration(hours) {
         if (!Number.isFinite(hours)) return '–';
         const min = Math.max(1, Math.ceil(hours * 60));
-        if (min < 60) return min + 'm';
+        if (min < 60) return min + ' min';
         const h = Math.floor(min / 60);
-        if (h < 48) return h + 'h ' + (min % 60) + 'm';
+        if (h < 48) return h + 'h ' + (min % 60) + ' min';
         return Math.floor(h / 24).toLocaleString('en-US') + 'd ' + (h % 24) + 'h';
       }
 
@@ -7492,15 +8492,11 @@ h3 { margin-top: 16px; }
 .row > :first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 button.row { min-height: 32px; background: none; border: 0; padding: 4px 6px; margin: 0 -6px; width: calc(100% + 12px); font-weight: 500; }
 button.row:hover { background: #262c37; }
-.sum { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; padding: 4px 0; font-variant-numeric: tabular-nums; }
-.sum > * { text-align: right; } .sum > :first-child { text-align: left; overflow-wrap: anywhere; }
-.sum.muted { font-size: 13px; }
-#session > :not(.hidden):first-child > h3, #session > .hidden + div:not(.hidden) > h3 { margin-top: 0; }
 .foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .foot button { flex: 1; }
 .err { color: #f29b9b; font-size: 13px; margin-top: 4px; }
 .add { display: grid; grid-template-columns: 1fr 106px; gap: 6px; }
-#gear { position: relative; padding-right: 36px; border: 1px solid #f2c14e; }
+#more #gear { position: relative; padding: 8px 36px 8px 10px; border: 1px solid #f2c14e; }
 #gear .s { color: #e6eaf2; white-space: pre-line; }
 #gearX { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; min-height: 0; padding: 6px; background: none; border: 0; color: #a7afbe; }
 #gearBack { width: 100%; margin-top: 6px; color: #a7afbe; font-size: 13px; }
@@ -7509,22 +8505,39 @@ button.row:hover { background: #262c37; }
 .week span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-height: 64px; }
 .week i { width: 100%; background: #55a8ff; border-radius: 3px 3px 0 0; }
 .week small { color: #a7afbe; font-size: 11px; }
-#track.fight > :not(#skill):not(#fight):not(.foot:last-child) { display: none !important; }
-button.row.part { padding-left: 24px; }
-#cList { display: grid; gap: 6px; margin-top: 6px; }
-.cr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 8px 10px; text-align: left; font-variant-numeric: tabular-nums; }
-.cr.sel { border-color: #6fd07e; }
-.cr > span:nth-of-type(even) { text-align: right; }
-.cr .cn, .cr .cv { font-size: 15px; font-weight: 800; }
-.cr .cv.muted { font-weight: 600; }
-.cr > span:not(.cn):not(.cv) { font-size: 12.5px; font-weight: 500; }
-.cr .cg { grid-column: 1 / 3; color: #6fd07e; text-align: left !important; }
-.cr i { grid-column: 1 / 3; height: 5px; margin: 3px 0; border-radius: 3px; background: #14181f; overflow: hidden; }
-.cr i b { display: block; height: 100%; background: #55c878; }
-.goal { display: grid; grid-template-columns: 1fr auto 26px; gap: 2px 8px; align-items: center; padding: 6px 0; }
-.goal i { grid-column: 1 / 3; height: 4px; border-radius: 2px; background: #14181f; overflow: hidden; }
-.goal i b { display: block; height: 100%; background: #55c878; }
-.goal button { grid-row: 1 / 3; grid-column: 3; min-height: 0; padding: 4px; background: none; border: 0; color: #a7afbe; }
+.total { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.card { margin-top: 8px; background: #262c37; border: 1px solid #3a4252; border-radius: 10px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.card:not(.open):hover { background: #303846; }
+.top:hover { background: none; }
+.card.now { border-color: #6fd07e; }
+.top { display: block; width: 100%; padding: 9px 11px 10px; background: none; border: 0; border-radius: 10px; font-weight: 500; text-align: left; }
+.top > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.top .cn { font-size: 16px; font-weight: 800; }
+.top .chev { width: 8px; height: 8px; margin: 0 3px 4px 0; border: solid #a7afbe; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.card.open .top .chev { margin-bottom: -4px; transform: rotate(225deg); }
+.top .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 4px 0 7px; font-size: 13px; }
+.nums > span { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+.nums b { font-weight: 700; }
+.top .lvbar { position: relative; height: 18px; padding: 0 8px; background: #10141b; border-radius: 5px; overflow: hidden; color: #f4f7fb; font-size: 12px; line-height: 18px; font-weight: 700; }
+.top .grow { display: flex; justify-content: space-between; gap: 6px; margin: 7px 0 0; font-size: 13px; white-space: nowrap; }
+.card.open .top .grow { display: none; }
+.top .mark { display: block; margin: 3px 0 0; color: #8a93a6; font-size: 11.5px; }
+.top .mark[hidden] { display: none; }
+.lvbar i { position: absolute; left: 0; top: 0; bottom: 0; background: #2f7d49; }
+.lvbar span { position: relative; }
+#batch { padding: 0 11px 10px; font-size: 13px; }
+#batchV { font-size: 15px; font-weight: 800; }
+#batchT { color: #a7afbe; font-weight: 500; }
+.card:not(.open) #batchL, .card:not(.open) #batchS { display: none; }
+#more { padding: 0 11px 11px; }
+#more > * { margin-top: 0; padding-top: 9px; border-top: 1px solid #3a4252; }
+#more > * + * { margin-top: 9px; }
+#more .row, #heads { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px 58px; gap: 6px; padding: 2px 0; font-size: 13px; text-align: right; }
+#heads { margin-top: 7px; color: #a7afbe; font-size: 12px; }
+#heads :first-child { text-align: left; }
+#more .line { display: flex; justify-content: space-between; gap: 8px; }
+#more .line b { font-weight: 700; }
+#more .clr-wrap { margin-top: 6px; }
 textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; background: #14181f; color: #e6eaf2; border: 1px solid #3a4252; border-radius: 9px; font: 12px/1.4 monospace; }
 p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
 .msg { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 2px solid #262c37; }
@@ -7535,49 +8548,26 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
 </style>
 <section class="ui panel hidden" id="panel" aria-label="XP Tracker">
   <div class="head"><b>XP Tracker</b><button class="x" id="close" aria-label="Close" title="Close">✕</button></div>
-  <div class="tabs"><button class="tab on" id="tabTrack">Track</button><button class="tab" id="tabSession">Session</button><button class="tab" id="tabPrices">Prices</button></div>
+  <div class="tabs"><button class="tab on" id="tabTrack">Skills</button><button class="tab" id="tabPrices">Prices</button></div>
   <div class="body" id="track">
-    <select id="skill" aria-label="Skill"></select>
-    <div id="fight" class="hidden">
-      <div class="level" style="margin-bottom:6px"><b>Combat</b></div>
-      <div class="grid">
-        <div class="stat"><div class="muted">XP per hour</div><div class="v" id="cXph"></div><div class="s" id="cXphS"></div></div>
-        <div class="stat"><div class="muted">XP gained</div><div class="v" id="cXp"></div><div class="s" id="cXpS"></div></div>
+    <p id="none"></p>
+    <div id="totals"><div class="total"><span class="muted">Total profit</span><b id="totalV"></b></div><div class="total" id="fight"><span class="muted">Combat</span><b id="fightV"></b></div></div>
+    <div id="cards"></div>
+    <h3>XP in the last 7 days</h3><div class="week" id="week"></div><p id="weekSum"></p>
+    <div class="foot"><button id="resetAllProfit">Reset all profit</button><button id="resetAll">Reset all skills</button></div>
+    <div id="park" class="hidden">
+      <div id="batch"><div><span id="batchV"></span><span id="batchT"></span></div><div id="batchF"></div><div class="muted" id="batchL"></div><div class="muted" id="batchS"></div></div>
+      <div id="more">
+        <div><div class="line"><span class="muted">Total XP</span><b id="xp"></b></div><div class="line"><span class="muted">Average XP/h</span><b id="xphS"></b></div></div>
+        <div><div class="line"><span class="muted" id="goalL"></span><b id="goal"></b></div><input type="text" id="goalIn" placeholder="A level, or XP such as 10m" autocomplete="off" aria-label="Goal: a level, or XP such as 10m">
+        <div class="err hidden" id="goalErr">Enter a level from 2 to 99, or XP such as 500k or 10m.</div></div>
+        <div id="itemsBox"><div class="line"><span class="muted">Profit per hour</span><b id="pph"></b></div><div class="line"><span class="muted">Total profit</span><b id="pphS"></b></div><div id="heads"><span>Item</span><span>Per hour</span><span>Amount</span><span>Profit</span></div><div id="items"></div></div>
+        <div id="inLoot" class="muted">Kills, drops and supplies are in Loot.</div>
+        <div class="stat hidden" id="gear"><button id="gearX" title="Don’t show this for this skill" aria-label="Don’t show this for this skill">✕</button><div class="muted">You own this but aren’t using it</div><div class="s" id="gearV"></div></div>
+        <button id="gearBack" class="hidden">Show the gear you aren’t using</button>
+        <div class="foot"><button id="resetProfit">Reset profit</button><button id="resetOne"></button><button id="resetFight">Reset all combat</button></div>
       </div>
-      <p id="cNone">Skills show up here as you train them in a fight.</p>
-      <div id="cList"></div>
-      <div id="cField"><label class="field"><span id="cGoalL"></span><input type="text" id="cGoal" placeholder="99" autocomplete="off"></label>
-      <div class="err hidden" id="cErr">Enter a level from 2 to 99, or XP such as 500k or 10m.</div></div>
-      <p>Kills, drops and supplies are in Loot.</p>
     </div>
-    <div class="level"><b id="lvl"></b><span class="muted" id="xp"></span></div>
-    <div class="bar"><i id="fill"></i></div>
-    <div class="grid">
-      <div class="stat"><div class="muted">XP per hour</div><div class="v" id="xph"></div><div class="s" id="xphS"></div></div>
-      <div class="stat"><div class="muted">Profit per hour</div><div class="v" id="pph"></div><div class="s" id="pphS"></div></div>
-      <div class="stat"><div class="muted" id="nextL"></div><div class="v" id="next"></div><div class="s" id="nextS"></div></div>
-      <div class="stat"><div class="muted" id="goalL"></div><div class="v" id="goal"></div><div class="s" id="goalS"></div></div>
-    </div>
-    <div class="stat wide hidden" id="batch"><div class="muted" id="batchL"></div><div class="v" id="batchV"></div><div class="s" id="batchS"></div></div>
-    <label class="field"><span>Goal (a level, or XP such as 10m)</span><input type="text" id="goalIn" placeholder="99" autocomplete="off"></label>
-    <div class="err hidden" id="goalErr">Enter a level from 2 to 99, or XP such as 500k or 10m.</div>
-    <div class="stat wide hidden" id="gear"><button id="gearX" title="Don’t show this for this skill" aria-label="Don’t show this for this skill">✕</button><div class="muted">You own this but aren’t using it</div><div class="s" id="gearV"></div></div>
-    <button id="gearBack" class="hidden">Show the gear you aren’t using</button>
-    <div id="itemsBox"><h3 id="itemsL"></h3><div id="items"></div></div>
-    <h3>Item goals</h3>
-    <div id="goalsList"></div>
-    <div class="add"><input type="text" id="giName" list="names" placeholder="Item name" aria-label="Item name" autocomplete="off"><input type="text" id="giNum" placeholder="Amount" aria-label="How many you want to have" autocomplete="off"></div>
-    <div class="err hidden" id="giErr"></div>
-    <div class="foot" style="margin-top:8px"><button id="giAdd">Add goal</button></div>
-    <div class="foot"><button id="resetOne"></button></div>
-  </div>
-  <div class="body hidden" id="session">
-    <p id="none">Nothing yet. Everything you gain and use shows up here as you train.</p>
-    <h3 style="margin-top:0">XP in the last 7 days</h3><div class="week" id="week"></div><p id="weekSum"></p>
-    <div id="allBox"><h3>All skills together</h3><div id="all"></div></div>
-    <div id="othersBox"><h3>Skills trained</h3><div id="others"></div></div>
-    <div id="sumBox"><h3>Items gained and used</h3><div class="sum muted"><span>Item</span><span>Gained</span><span>Used</span></div><div id="sum"></div></div>
-    <div class="foot"><button id="resetAll">Reset all</button></div>
   </div>
   <div class="body hidden" id="prices">
     <label class="field" style="margin-top:0"><span>Value items as</span><select id="basis"></select></label>
@@ -7638,7 +8628,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         if (el.textContent !== text) el.textContent = text;
       };
       const tone = (id, n) => {
-        $(id).className = 'v' + (n > 0 ? ' up' : n < 0 ? ' down' : '');
+        $(id).className = n > 0 ? 'up' : n < 0 ? 'down' : '';
       };
 
       function span(text, cls) {
@@ -7657,223 +8647,218 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         $(id).replaceChildren(...rows.map(build));
       }
 
-      function shown() {
-        if (tracker.view) return tracker.view;
-        if (latest) return latest;
-        const seen = Object.entries({
-          ...tracker.skills,
-          ...(tracker.combat.all ? { combat: tracker.combat.all } : {}),
-        }).sort((a, b) => b[1].seen - a[1].seen)[0];
-        return seen ? seen[0] : previous ? Object.keys(previous.xp).find(k => !FIGHT.has(k)) || '' : '';
+      // '' at level 99, and until there is an XP per hour.
+      function finish(xp, perHour, ms) {
+        if (!(xp >= 0) || !(perHour > 0) || ms === null || levelFor(xp) > 98) return '';
+        const end = xp + (perHour * ms) / 3.6e6,
+          level = levelFor(end);
+        return (
+          'You’ll finish at level ' +
+          level +
+          (level > 98
+            ? ''
+            : ', ' +
+              Math.floor((100 * (end - XP_FOR[level])) / (XP_FOR[level + 1] - XP_FOR[level])) +
+              '% to level ' +
+              (level + 1))
+        );
       }
 
       let goalFor = null;
-      const haveOf = (id, p) => (previous ? previous.held[id] || 0 : 0) + ((p && p.items[id]) || 0);
+      const cards = new Map();
+      const quiet = {};
+      const busy = s => !!s && !!s.last && Date.now() - s.last < SWITCH_MS;
+      const lastOf = (a, c) => (c && (!a || c.seen > a.seen) ? c : a);
 
-      function itemGoals(p) {
-        return Object.entries(tracker.itemGoals).map(([id, n]) => {
-          const have = haveOf(id, p),
-            s = tracker.skills[latest];
-          const rate =
-            s && s.last && !s.stale && s.items[id] > 0
-              ? s.recent.reduce((a, r) => a + (r.items[id] || 0), 0) / (s.recent.reduce((a, r) => a + r.ms, 0) / 3.6e6)
-              : 0;
-          return [
-            id,
-            itemName(id),
-            have >= n
-              ? whole(have) + ' · done'
-              : whole(have) + ' of ' + whole(n) + (rate > 0 ? ' · ' + duration((n - have) / rate) : ''),
-            Math.min(100, Math.round((100 * have) / n)),
-          ];
-        });
-      }
-
-      function checkGoals() {
-        if (!previous) return;
-        for (const [id, n] of Object.entries(tracker.itemGoals)) {
-          const met = haveOf(id) >= n;
-          if (!met || tracker.goalsMet[id]) continue;
-          tracker.goalsMet[id] = true;
-          save();
-          const text = 'Goal reached: ' + whole(n) + ' × ' + itemName(id);
-          win.flash('goal', '#55c878', text);
-          alarm('goal', text, [659, 784, 1047]);
-        }
-      }
-
-      function addItemGoal() {
-        const name = canon($('giName').value),
-          m = $('giNum')
-            .value.trim()
-            .toLowerCase()
-            .replace(/[,\s]/g, '')
-            .match(/^(\d+(?:\.\d+)?)([km]?)$/);
-        const id = Object.keys(VALUES).find(i => canon(itemName(i)) === name || canon(i) === name),
-          n = m ? Math.round(Number(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1)) : 0;
-        const bad = !id
-          ? 'Pick an item from the list.'
-          : !(n >= 1)
-            ? 'Enter how many you want to have, such as 500 or 10k.'
-            : '';
-        $('giErr').textContent = bad;
-        $('giErr').classList.toggle('hidden', !bad);
-        if (bad) return;
-        tracker.itemGoals[id] = n;
-        if (haveOf(id) >= n) tracker.goalsMet[id] = true;
-        else delete tracker.goalsMet[id];
-        for (const f of ['giName', 'giNum']) {
-          $(f).value = '';
-          $(f).syncClear();
-        }
-        save();
-        paint();
-      }
-
-      let picked = '',
-        combatGoal = null;
-
-      function paintCombat() {
-        const c = tracker.combat,
-          all = c.all,
-          ra = rates(all),
-          order = [...COMBAT].filter(s => c[s]);
-        const busy = s => s.last && Date.now() - s.last < SWITCH_MS;
-        if (!order.includes(picked)) picked = order.find(s => busy(c[s]) && s !== 'hitpoints') || order[0] || '';
-        put('cXph', ra ? short(ra.now.xp) : '–');
-        put(
-          'cXphS',
-          ra ? 'Average ' + short(ra.avg.xp) : (all && all.last) || told === 'fight' ? 'Measuring…' : 'Start fighting',
-        );
-        put('cXp', all ? '+' + short(all.xp) : '–');
-        put(
-          'cXpS',
-          (all && all.ms >= 60000 ? 'In ' + duration(all.ms / 3.6e6) + ' of fighting' : '') +
-            (awayXp.combat ? (all.ms >= 60000 ? ' · ' : '') + '+' + short(awayXp.combat) + ' while away' : ''),
-        );
-        $('cNone').classList.toggle('hidden', order.length > 0);
-        list(
-          'cList',
-          order.map(s => {
-            const o = c[s],
-              xp = previous.xp[s] || 0,
-              level = levelFor(xp),
-              r = rates(o),
-              on = busy(o),
-              goal = parseGoal(tracker.goals[s]);
-            const eta = left => (r && r.now.xp > 0 ? duration(left / r.now.xp) : '–');
-            return [
-              s,
-              title(s) + ' ' + level,
-              r ? short(on ? r.now.xp : r.avg.xp) + '/h' : on ? 'Measuring…' : '–',
-              '+' + short(o.xp) + ' XP',
-              level < 99 ? 'Level ' + (level + 1) + ' in ' + eta(XP_FOR[level + 1] - xp) : 'Maxed',
-              goal
-                ? 'Goal, ' +
-                  (goal.level ? 'level ' + goal.level : short(goal.xp) + ' XP') +
-                  ': ' +
-                  (goal.xp <= xp ? 'done' : eta(goal.xp - xp))
-                : '',
-              level < 99 ? Math.round((1000 * (xp - XP_FOR[level])) / (XP_FOR[level + 1] - XP_FOR[level])) / 10 : 100,
-              on,
-              s === picked,
-            ];
-          }),
-          ([s, name, rate, gained, next, goal, part, on, sel]) => {
-            const row = document.createElement('button'),
-              bar = document.createElement('i'),
-              fill = document.createElement('b');
-            row.className = 'cr' + (sel ? ' sel' : '');
-            row.setAttribute('aria-pressed', String(sel));
-            row.title = 'Click to set a goal for ' + title(s);
-            fill.style.width = part + '%';
-            bar.append(fill);
-            row.append(
-              span(name, 'cn'),
-              span(rate, 'cv' + (on ? '' : ' muted')),
-              bar,
-              span(gained, 'muted'),
-              span(next, 'muted'),
-            );
-            if (goal) row.append(span(goal, 'cg'));
-            row.addEventListener('click', () => {
-              picked = s;
-              paint();
-            });
-            return row;
-          },
-        );
-        $('cField').classList.toggle('hidden', !picked);
-        put('cGoalL', 'Goal for ' + title(picked) + ' (a level, or XP such as 10m)');
-        const text = tracker.goals[picked] || '';
-        $('cErr').classList.toggle('hidden', !text || !!parseGoal(text));
-        if (combatGoal !== picked) {
-          combatGoal = picked;
-          $('cGoal').value = text;
-          $('cGoal').syncClear();
-        }
-      }
-
-      function paint() {
-        if (!tracker.open) return;
-        const all = previous ? Object.keys(previous.xp).filter(k => !FIGHT.has(k)) : [];
-        const options = ['', 'combat', ...all];
-        if ($('skill').options.length !== options.length) {
-          $('skill').replaceChildren(...options.map(k => new Option(k ? title(k) : 'Follow what I’m training', k)));
-        }
-        if ($('skill').value !== tracker.view) $('skill').value = tracker.view;
-
-        const k = shown();
-        if (!k || !previous) {
-          put('lvl', 'Waiting for the game…');
-          return;
-        }
-
-        $('track').classList.toggle('fight', k === 'combat');
-        $('fight').classList.toggle('hidden', k !== 'combat');
-        if (k === 'combat') paintCombat();
-        const p = pending();
-        const withLive = key => {
-          const o = tracker.skills[key];
-          return o && p && p.skill === key ? { ...o, xp: o.xp + p.xp, items: plus(o.items, p.items) } : o;
+      function makeCard(k) {
+        const el = document.createElement('div'),
+          top = document.createElement('button'),
+          part = {};
+        const add = (to, name, tag = 'span') => {
+          const e = document.createElement(tag);
+          e.className = name;
+          to.append(e);
+          return (part[name] = e);
         };
-        const xp = (previous.xp[k] || 0) + (p && p.skill === k ? p.xp : 0);
-        const s = withLive(k);
-        const level = levelFor(xp);
-        const r = rates(s);
-        const eta = left => (r && r.now.xp > 0 ? duration(left / r.now.xp) : '–');
+        el.className = 'card';
+        el.dataset.skill = k;
+        const head = add(top, 'ch');
+        add(head, 'cn', 'b').textContent = title(k);
+        add(head, 'chev');
+        const nums = add(top, 'nums');
+        for (const [name, text] of [
+          ['gain', 'Gained'],
+          ['rate', 'XP/h'],
+          ['left', 'XP left'],
+          ['next', 'Level in'],
+        ]) {
+          const pair = document.createElement('span');
+          pair.append(span(text, 'muted'));
+          add(pair, name, 'b');
+          nums.append(pair);
+        }
+        const bar = add(top, 'lvbar');
+        for (const [name, tag] of [
+          ['fill', 'i'],
+          ['from', 'span'],
+          ['done', 'span'],
+          ['to', 'span'],
+        ])
+          add(bar, name, tag);
+        add(top, 'mark').hidden = true;
+        const grow = add(top, 'grow');
+        add(grow, 'goalL').className = 'muted';
+        add(grow, 'goalT', 'b');
+        top.className = 'top';
+        top.type = 'button';
+        const own = e => !!e.target.closest('input, .clr-wrap, button:not(.top)');
+        let held = false;
+        el.addEventListener('pointerdown', e => {
+          held = own(e);
+        });
+        el.addEventListener('click', e => {
+          const skip = held || own(e);
+          held = false;
+          if (skip) return;
+          tracker.view = tracker.view === k ? '' : k;
+          save();
+          paint();
+        });
+        el.append(top);
+        return { el, top, part };
+      }
 
-        put('lvl', title(k) + ' ' + level);
-        put('xp', whole(Math.floor(xp)) + ' XP' + (awayXp[k] ? ' · +' + whole(Math.round(awayXp[k])) + ' away' : ''));
-        const from = XP_FOR[level],
-          to = XP_FOR[level + 1];
-        $('fill').style.width = (level < 99 ? (100 * (xp - from)) / (to - from) : 100).toFixed(1) + '%';
-
-        put('xph', r ? short(r.now.xp) : '–');
-        put(
-          'xphS',
-          Date.now() - lastFight < 30000
-            ? 'Paused while you fight'
-            : r
-              ? 'Average ' + short(r.avg.xp)
-              : (s && s.last) || told === k
-                ? 'Measuring…'
-                : 'Start training',
+      function reachedText(k) {
+        const at = tracker.reached[k];
+        if (!at) return '';
+        const d = new Date(at),
+          year = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+        return (
+          'Level 99 reached ' +
+          d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...year }) +
+          ', ' +
+          d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
         );
-        put('pph', r ? signed(r.now.profit) : '–');
-        put('pphS', s ? 'Total ' + signed(worth(s.items)) : '');
-        tone('pph', r ? Math.round(r.now.profit) : 0);
+      }
 
-        put('nextL', level < 99 ? 'Level ' + (level + 1) + ' in' : 'Next level');
-        put('next', level < 99 ? eta(to - xp) : 'Maxed');
-        put('nextS', level < 99 ? whole(Math.ceil(to - xp)) + ' XP left' : '');
+      // How long a goal still takes, and when that is.
+      function goalTime(left, r, when) {
+        if (left <= 0) return 'Done';
+        const hours = r && r.now.xp > 0 ? left / r.now.xp : 0;
+        return hours
+          ? duration(hours) + when(clockTime(Date.now() + hours * 3.6e6))
+          : short(Math.ceil(left)) + ' XP left';
+      }
 
-        const text = tracker.goals[k] || '';
-        const goal = parseGoal(text);
-        put('goalL', goal ? (goal.level ? 'Level ' + goal.level : short(goal.xp) + ' XP') + ' in' : 'Goal');
-        const left = goal ? goal.xp - xp : 0;
-        put('goal', !goal ? '–' : left <= 0 ? 'Done' : eta(left));
-        put('goalS', !goal ? 'Set one below' : left <= 0 ? '' : whole(Math.ceil(left)) + ' XP left');
+      const write = (el, text) => {
+        if (el.textContent !== text) el.textContent = text;
+      };
+
+      function paintCards(p, withLive, b) {
+        const c = tracker.combat,
+          fighting = latest === 'combat',
+          order = [...COMBAT];
+        const keys = new Set([...Object.keys(tracker.skills), ...order.filter(k => c[k])]);
+        for (const k of [fighting ? '' : latest, b ? b.skill : '']) if (k && previous.xp[k] !== undefined) keys.add(k);
+        const seen = k => Math.max(tracker.skills[k] ? tracker.skills[k].seen : 0, c[k] ? c[k].seen : 0);
+        const first = k => (fighting ? busy(c[k]) : k === latest);
+        const now = k =>
+          told !== 'idle' && (fighting ? busy(c[k]) : k === latest && (told === k || busy(tracker.skills[k])));
+        const place = k => (order.includes(k) ? order.indexOf(k) : -1);
+        const sorted = [...keys].sort(
+          (x, y) => first(y) - first(x) || (first(x) ? 0 : seen(y) - seen(x)) || place(x) - place(y),
+        );
+
+        for (const [k, card] of cards)
+          if (!keys.has(k)) {
+            $('park').append(...card.el.querySelectorAll('#more, #batch'));
+            card.el.remove();
+            cards.delete(k);
+          }
+        for (const k of sorted) {
+          if (!cards.has(k)) cards.set(k, makeCard(k));
+          const { el, top, part } = cards.get(k),
+            s = withLive(k),
+            r = rates(lastOf(s, c[k])),
+            open = tracker.view === k;
+          const xp = (previous.xp[k] || 0) + (p && p.skill === k ? p.xp : 0),
+            level = levelFor(xp),
+            from = XP_FOR[level],
+            to = XP_FOR[level + 1];
+          const done = level < 99 ? (100 * (xp - from)) / (to - from) : 100;
+          write(part.gain, short((s ? s.xp : 0) + (c[k] ? c[k].xp : 0)));
+          write(part.rate, r ? short(r.now.xp) : now(k) && k !== 'farming' ? 'Measuring…' : '–');
+          write(part.left, level < 99 ? short(Math.ceil(to - xp)) : '–');
+          write(part.next, level > 98 ? 'Maxed' : r && r.now.xp > 0 ? duration((to - xp) / r.now.xp) : '–');
+          write(part.from, String(level));
+          write(part.done, level < 99 ? Math.floor(done) + '%' : 'Maxed');
+          write(part.to, level < 99 ? String(level + 1) : '');
+          part.fill.style.width = done.toFixed(1) + '%';
+          const mark = level > 98 ? reachedText(k) : '',
+            goal = parseGoal(tracker.goals[k]);
+          part.mark.hidden = !mark;
+          write(part.mark, mark);
+          part.grow.classList.toggle('hidden', !goal);
+          if (goal) {
+            write(part.goalL, goal.level ? 'Goal Level: ' + goal.level : 'Goal: ' + short(goal.xp) + ' XP');
+            write(
+              part.goalT,
+              goalTime(goal.xp - xp, r, at => ' (est ' + at + ')'),
+            );
+          }
+          el.classList.toggle('now', now(k));
+          el.classList.toggle('open', open);
+          top.setAttribute('aria-expanded', String(open));
+        }
+        // Moving a card would take the cursor out of its goal field.
+        const box = $('cards'),
+          typing =
+            shadow.activeElement && box.contains(shadow.activeElement) && shadow.activeElement.tagName === 'INPUT';
+        const want = sorted.map(k => cards.get(k).el),
+          have = [...box.children];
+        if (want.some(e => e.parentNode !== box) || (!typing && want.some((e, i) => e !== have[i]))) {
+          if (typing) box.append(...want.filter(e => e.parentNode !== box));
+          else box.append(...want);
+        }
+        const put1 = (el, k) => {
+          const to = k && cards.has(k) ? cards.get(k).el : $('park');
+          if (el.parentNode !== to) to.append(el);
+        };
+        put1($('batch'), b ? b.skill : '');
+        put1($('more'), tracker.view);
+        if ($('batch').parentNode === $('more').parentNode && $('more').nextSibling === $('batch'))
+          $('more').before($('batch'));
+
+        put('none', keys.size ? '' : 'Skills show up here as you train them.');
+        $('none').classList.toggle('hidden', keys.size > 0);
+        $('totals').classList.toggle('hidden', !keys.size);
+        const profit = sorted.reduce((a, k) => {
+            const s = tracker.skills[k];
+            if (!s) return a;
+            const live = p && p.skill === k && quiet[k] !== s.last ? worth(madeAndAlched(p.alched)) : 0;
+            return a + worth(withLive(k).items) - worth(s.twice || {}) - live;
+          }, 0),
+          rf = rates(c.all);
+        put('totalV', signed(profit));
+        tone('totalV', Math.round(profit));
+        $('fight').classList.toggle('hidden', !fighting);
+        put('fightV', rf ? short(rf.now.xp) + ' XP/h' : 'Measuring…');
+        return keys.size;
+      }
+
+      // What the open card shows below its numbers.
+      function paintMore(k, p, s) {
+        const c = tracker.combat[k],
+          r = rates(lastOf(s, c)),
+          xp = (previous.xp[k] || 0) + (p && p.skill === k ? p.xp : 0);
+        put('xp', whole(Math.floor(xp)));
+        put('xphS', r ? short(r.avg.xp) : '–');
+
+        const text = tracker.goals[k] || '',
+          goal = parseGoal(text),
+          left = goal ? goal.xp - xp : 0;
+        put('goalL', goal ? 'Goal: ' + (goal.level ? 'level ' + goal.level : short(goal.xp) + ' XP') : 'Goal');
+        put('goal', !goal ? '' : goalTime(left, r, at => ', about ' + at));
         $('goalErr').classList.toggle('hidden', !text || !!goal);
         if (goalFor !== k) {
           goalFor = k;
@@ -7881,21 +8866,13 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
           $('goalIn').syncClear();
         }
 
-        const b = supplies(p);
-        $('batch').classList.toggle('hidden', !b);
-        if (b) {
-          put('batchL', b.title);
-          put('batchV', b.ms === null ? 'Timing…' : b.verb + ' in ' + duration(b.ms / 3.6e6));
-          put(
-            'batchS',
-            b.note +
-              (b.ms === null
-                ? ''
-                : ' · around ' +
-                  new Date(Date.now() + b.ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })),
-          );
-        }
-
+        const rs = rates(s);
+        $('itemsBox').classList.toggle('hidden', !s);
+        $('inLoot').classList.toggle('hidden', !c);
+        const perHour = rs ? rs.now.profit : null;
+        put('pph', perHour === null ? '–' : signed(perHour));
+        tone('pph', Math.round(perHour || 0));
+        put('pphS', s ? signed(worth(s.items)) : '–');
         const items = s
           ? Object.entries(s.items)
               .map(([id, n]) => [id, n, n * priceOf(id, n)])
@@ -7905,7 +8882,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         const rows = items
           .slice(0, 12)
           .map(([id, n, v]) => [itemName(id), signed(n), signed(v), v < 0 ? 'down' : 'up', itemRate(s, id)]);
-        $('itemsBox').classList.toggle('hidden', !rows.length);
+        $('heads').classList.toggle('hidden', !rows.length);
         list('items', rows, ([name, n, v, cls, rate]) => {
           const row = document.createElement('div');
           row.className = 'row';
@@ -7913,32 +8890,52 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
           return row;
         });
 
-        put('itemsL', title(k) + ' items');
         const tip = lastRaw ? unused(k, lastRaw) : null,
           away = !!tracker.noGear[k];
         $('gear').classList.toggle('hidden', !tip || away);
         $('gearBack').classList.toggle('hidden', !tip || !away);
         if (tip) put('gearV', tip.join('\n'));
-        list('goalsList', itemGoals(p), ([id, name, text, part]) => {
-          const row = document.createElement('div'),
-            x = document.createElement('button'),
-            bar = document.createElement('i'),
-            fill = document.createElement('b');
-          row.className = 'goal';
-          fill.style.width = part + '%';
-          bar.append(fill);
-          x.textContent = '✕';
-          x.title = 'Remove this goal';
-          x.setAttribute('aria-label', 'Remove the goal for ' + name);
-          x.addEventListener('click', () => {
-            delete tracker.itemGoals[id];
-            delete tracker.goalsMet[id];
-            save();
-            paint();
-          });
-          row.append(span(name), span(text, 'muted'), x, bar);
-          return row;
-        });
+        $('resetProfit').classList.toggle('hidden', !s);
+        $('resetProfit').disabled = !s || !Object.keys(s.items).length;
+        put('resetOne', 'Reset ' + title(k));
+        $('resetOne').disabled = !s && !c;
+        $('resetFight').classList.toggle('hidden', !c);
+      }
+
+      function paint() {
+        if (!tracker.open) return;
+        if (!previous) {
+          put('none', 'Waiting for the game…');
+          $('totals').classList.add('hidden');
+          return;
+        }
+        const p = pending(),
+          b = supplies(p);
+        const withLive = key => {
+          const o = tracker.skills[key];
+          return o && p && p.skill === key
+            ? { ...o, xp: o.xp + p.xp, items: quiet[key] === o.last ? o.items : plus(o.items, p.items) }
+            : o;
+        };
+        if (b) {
+          put('batchL', b.title);
+          put('batchV', b.ms === null ? 'Timing…' : b.verb + ' in ' + duration(b.ms / 3.6e6));
+          const pace = rates(withLive(b.skill));
+          put(
+            'batchF',
+            finish(previous.xp[b.skill] + (p && p.skill === b.skill ? p.xp : 0), pace && pace.now.xp, b.ms),
+          );
+          put('batchS', b.note);
+          put(
+            'batchT',
+            b.ms === null
+              ? ''
+              : ' · around ' +
+                  new Date(Date.now() + b.ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+          );
+        }
+        const some = paintCards(p, withLive, b);
+        if (cards.has(tracker.view)) paintMore(tracker.view, p, withLive(tracker.view));
 
         weekBars(
           $('week'),
@@ -7972,108 +8969,15 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
             ' XP.' +
             (beforeXp ? ' The 7 days before: ' + short(beforeXp) + ' XP.' : ''),
         );
-        const others = Object.entries({
-          ...tracker.skills,
-          ...(tracker.combat.all ? { combat: tracker.combat.all } : {}),
-        })
-          .sort((a, b) => b[1].xp - a[1].xp)
-          .map(([key]) => {
-            const o = key === 'combat' ? tracker.combat.all : withLive(key);
-            const q = rates(o);
-            return [key, '+' + short(o.xp) + ' XP', q ? short(q.avg.xp) + '/h' : '–'];
-          })
-          .flatMap(row =>
-            row[0] !== 'combat'
-              ? [row]
-              : [
-                  row,
-                  ...[...COMBAT]
-                    .filter(s => tracker.combat[s])
-                    .sort((a, b) => tracker.combat[b].xp - tracker.combat[a].xp)
-                    .map(s => {
-                      const o = tracker.combat[s],
-                        q = rates(o);
-                      return [s, '+' + short(o.xp) + ' XP', q ? short(q.avg.xp) + '/h' : '–', true];
-                    }),
-                ],
-          );
-        $('othersBox').classList.toggle('hidden', !others.length);
-        list('others', others, ([key, gained, rate, part]) => {
-          const row = document.createElement('button');
-          row.className = 'row';
-          row.append(span(title(key)), span(gained, 'muted'), span(rate));
-          if (part) row.classList.add('part');
-          row.addEventListener('click', () => {
-            if (part) picked = key;
-            tracker.view = part ? 'combat' : key;
-            save();
-            tab('track');
-            paint();
-          });
-          return row;
-        });
-
-        const a = tracker.all;
-        $('allBox').classList.toggle('hidden', !a.ms);
-        const perHour = a.ms ? combined(a.timedItems, a.timedAlched) / (a.ms / 3.6e6) : 0;
-        const total = p ? combined(plus(a.items, p.items), plus(a.alched, p.alched)) : combined(a.items, a.alched);
-        list(
-          'all',
-          [
-            ['Total profit', signed(total), total],
-            ['Profit per hour', signed(perHour), perHour],
-            ['Time trained', duration(a.ms / 3.6e6), 0],
-          ],
-          ([name, v, n]) => {
-            const row = document.createElement('div');
-            row.className = 'row';
-            row.append(span(name), span(v, n > 0 ? 'up' : n < 0 ? 'down' : ''));
-            return row;
-          },
-        );
-
-        const sums = { gained: { ...a.gained }, used: { ...a.used } };
-        if (p) split(sums, p.items, p.alched);
-        const size = n => (n ? (n < 1e6 ? whole(n) : short(n)) : '–');
-        const every = [...new Set([...Object.keys(sums.gained), ...Object.keys(sums.used)])]
-          .map(id => [id, sums.gained[id] || 0, sums.used[id] || 0])
-          .sort((x, y) => (VALUES[y[0]] || 0) * Math.max(y[1], y[2]) - (VALUES[x[0]] || 0) * Math.max(x[1], x[2]));
-        $('sumBox').classList.toggle('hidden', !every.length);
-        list(
-          'sum',
-          every.map(([id, x, y]) => [itemName(id), size(x), size(y)]),
-          ([name, x, y]) => {
-            const row = document.createElement('div');
-            row.className = 'sum';
-            row.append(span(name), span(x, x === '–' ? 'muted' : 'up'), span(y, y === '–' ? 'muted' : 'down'));
-            return row;
-          },
-        );
-        $('none').classList.toggle('hidden', !!(others.length || every.length));
-        $('resetAll').disabled = !others.length && !every.length;
-
-        put('resetOne', 'Reset ' + title(k));
-        $('resetOne').disabled = k === 'combat' ? !tracker.combat.all : !s;
+        $('resetAll').disabled = !some;
+        $('resetAllProfit').disabled = !Object.values(tracker.skills).some(s => Object.keys(s.items).length);
       }
 
       // ------------------------------------------------------------
       // Controls
       // ------------------------------------------------------------
-      $('skill').addEventListener('change', () => {
-        tracker.view = $('skill').value;
-        save();
-        paint();
-      });
-      $('cGoal').addEventListener('input', () => {
-        const text = $('cGoal').value.trim();
-        if (!picked) return;
-        if (text) tracker.goals[picked] = text;
-        else delete tracker.goals[picked];
-        save();
-        paint();
-      });
       $('goalIn').addEventListener('input', () => {
-        const k = shown(),
+        const k = tracker.view,
           text = $('goalIn').value.trim();
         if (!k) return;
         if (text) tracker.goals[k] = text;
@@ -8082,41 +8986,78 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         paint();
       });
 
+      // Profit starts over, XP and its clock go on.
+      function dropProfit(k) {
+        const s = tracker.skills[k],
+          p = pending();
+        if (!s) return;
+        s.items = {};
+        s.timedItems = {};
+        s.twice = {};
+        s.profitFrom = s.ms;
+        for (const r of s.span) r.old = true;
+        if (s.last || (p && p.skill === k)) quiet[k] = s.last;
+      }
+
+      $('resetProfit').addEventListener('click', () => reset(() => dropProfit(tracker.view)));
+      $('resetAllProfit').addEventListener('click', () => reset(() => Object.keys(tracker.skills).forEach(dropProfit)));
+
       let undoState = null,
         undoTimer = 0;
 
       function reset(change) {
         undoState = JSON.stringify([tracker.skills, tracker.all, tracker.combat]);
+        since = [];
         change();
+        trimTwice();
         save();
         paint();
         $('msg').classList.remove('hidden');
         clearTimeout(undoTimer);
         undoTimer = setTimeout(() => {
-          undoState = null;
+          undoState = since = null;
           $('msg').classList.add('hidden');
         }, UNDO_MS);
       }
 
-      $('resetOne').addEventListener('click', () => {
-        const k = shown();
+      $('resetOne').addEventListener('click', () =>
         reset(() => {
-          if (k === 'combat') {
-            tracker.combat = {};
-            delete awayXp.combat;
-          } else delete tracker.skills[k];
-        });
-      });
+          const k = tracker.view,
+            c = tracker.combat;
+          delete tracker.skills[k];
+          if (!c[k]) return;
+          if (c.all) c.all.xp = Math.max(0, c.all.xp - c[k].xp);
+          delete c[k];
+          if (Object.keys(c).every(x => x === 'all')) tracker.combat = {};
+        }),
+      );
+      $('resetFight').addEventListener('click', () =>
+        reset(() => {
+          tracker.combat = {};
+        }),
+      );
       $('resetAll').addEventListener('click', () =>
         reset(() => {
           tracker.skills = {};
           tracker.all = newTotal();
           tracker.combat = {};
-          delete awayXp.combat;
         }),
       );
       $('undo').addEventListener('click', () => {
-        if (undoState) [tracker.skills, tracker.all, tracker.combat] = JSON.parse(undoState);
+        for (const k in quiet) delete quiet[k];
+        if (undoState) {
+          const missed = since,
+            was = latest;
+          since = null;
+          [tracker.skills, tracker.all, tracker.combat] = JSON.parse(undoState);
+          again = true;
+          try {
+            for (const fn of missed) fn();
+          } finally {
+            again = false;
+          }
+          latest = was;
+        }
         undoState = null;
         clearTimeout(undoTimer);
         $('msg').classList.add('hidden');
@@ -8124,27 +9065,13 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         paint();
       });
 
-      const fillNames = () => {
-        if (!$('names').childElementCount)
-          $('names').replaceChildren(
-            ...Object.keys(VALUES)
-              .map(id => new Option(itemName(id)))
-              .sort((a, b) => a.value.localeCompare(b.value)),
-          );
-      };
-      $('giName').addEventListener('focus', fillNames);
-      $('giAdd').addEventListener('click', addItemGoal);
-      for (const f of ['giName', 'giNum'])
-        $(f).addEventListener('keydown', e => {
-          if (e.key === 'Enter') addItemGoal();
-        });
       $('gearX').addEventListener('click', () => {
-        tracker.noGear[shown()] = true;
+        tracker.noGear[tracker.view] = true;
         save();
         paint();
       });
       $('gearBack').addEventListener('click', () => {
-        delete tracker.noGear[shown()];
+        delete tracker.noGear[tracker.view];
         save();
         paint();
       });
@@ -8152,7 +9079,6 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       function tab(to) {
         for (const [id, button] of [
           ['track', 'tabTrack'],
-          ['session', 'tabSession'],
           ['prices', 'tabPrices'],
         ]) {
           $(id).classList.toggle('hidden', id !== to);
@@ -8169,7 +9095,6 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       }
 
       $('tabTrack').addEventListener('click', () => tab('track'));
-      $('tabSession').addEventListener('click', () => tab('session'));
       $('tabPrices').addEventListener('click', () => tab('prices'));
 
       $('basis').replaceChildren(...Object.entries(BASES).map(([k, b]) => new Option(b.label, k)));
@@ -8359,7 +9284,8 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
     run({
       gameSave,
       saveNo,
-      awayGains,
+      awayBetween,
+      arriving,
       countItems,
       onLast,
       onChat,
@@ -11220,7 +12146,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.0.1';
+    const VERSION = '1.5.12';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -11230,6 +12156,152 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.5.12',
+        [
+          'XP Tracker: the level 99 date on a card is the moment you really got there. Skills that were already 99 show none.',
+          'XP Tracker: a goal more than a week away shows its date, for example “12d 3h (est Jan 8, 9:15 PM)”.',
+        ],
+      ],
+      [
+        '1.5.11',
+        [
+          'Loot Tracker: the Supplies list has one run-out line, naming the supply that runs out first, like “First out: Scales · 2h left · est 3:45 PM”.',
+          'XP Tracker: a skill card shows the day it reached level 99. That date stays, even after a reset.',
+        ],
+      ],
+      [
+        '1.5.8',
+        [
+          'XP Tracker: the goal line on a skill’s card sits below the XP bar and reads like “Goal Level: 85  28m (est 12:49 PM)”.',
+        ],
+      ],
+      ['1.5.7', ['XP Tracker: a skill’s goal and its time show on the card itself, without opening it.']],
+      ['1.5.6', ['XP Tracker: a goal shows when you will reach it, for example “38m, about 3:45 PM”.']],
+      [
+        '1.5.5',
+        [
+          'XP Tracker: XP, profit and items per hour cover your last 2 hours of training instead of 10 minutes, so they no longer jump after a short break.',
+        ],
+      ],
+      ['1.5.4', ['Loot Tracker: the Overview card shows the sixth drop you’re missing instead of “+1 more”.']],
+      [
+        '1.5.3',
+        [
+          'Loot Tracker: loot from your first Crimson Depths raid no longer throws off the supplies per clear when you update from an older version.',
+        ],
+      ],
+      [
+        '1.5.2',
+        [
+          'Loot Tracker: drop chances and run times on the Overview card are easier to read. Hover over a drop to see how many the odds predict.',
+        ],
+      ],
+      [
+        '1.5.1',
+        [
+          'Loot Tracker: Reset All Kill Count no longer misses kills and loot from the moment you press it.',
+          'XP Tracker: Undo after a reset keeps the XP, items and profit that came in between.',
+          'Loot Tracker: the Maelstrom’s rare drops are on the list of what you’re still missing, and its subdues are in the session history.',
+        ],
+      ],
+      [
+        '1.5.0',
+        [
+          'Loot Tracker: the search on the Loot tab finds monsters, raids and other boxes by name too, and shows all of their loot.',
+        ],
+      ],
+      [
+        '1.4.9',
+        ['Loot Tracker: View Overview card, in every box of a monster, raid or boss on the Loot tab, opens its card.'],
+      ],
+      [
+        '1.4.8',
+        ['XP Tracker: loot from the Maelstrom no longer counts as Fishing profit, only the fish you catch yourself.'],
+      ],
+      [
+        '1.4.7',
+        [
+          'Loot Tracker: the Maelstrom has its own Overview card, with subdues per hour, run times, drop chances and loot per hour.',
+        ],
+      ],
+      [
+        '1.4.6',
+        ['XP Tracker: Reset all profit, below the skills, starts the profit of every skill over and keeps your XP.'],
+      ],
+      [
+        '1.4.5',
+        [
+          'Loot Tracker: the loot of all skilling outfits is in one box, Outfits. People you pickpocket have their proper name, such as Master farmer.',
+        ],
+      ],
+      [
+        '1.4.4',
+        [
+          'Loot Tracker: Fortune crates and Secret caches from all skills are in one box, Crates & caches. Farming and Mining keep their boxes, other skills no longer have one.',
+        ],
+      ],
+      [
+        '1.4.3',
+        [
+          'XP Tracker: Farming’s XP and profit per hour now count the time from one run to the next, instead of only the seconds of picking. They show from your second run on.',
+        ],
+      ],
+      [
+        '1.4.2',
+        [
+          'Buying something and closing the game right after it no longer leaves out what you make or use while you’re away.',
+        ],
+      ],
+      [
+        '1.4.1',
+        [
+          'The Crimson Depths: its loot now has its own box and counts for its drop chances. What was under Raids2 moved there.',
+          'XP Tracker: XP from skilling in a raid no longer gets missed when a fight starts right after it.',
+        ],
+      ],
+      [
+        '1.4.0',
+        [
+          'What you do while the game is closed or minimized now counts: kills, loot, supplies, raids, cave runs and XP. Rates only use the time you were busy, so running out of supplies halfway doesn’t lower them.',
+          'Raid log: a raid that ends while you’re away shows its loot. If more than one ended, the others share a line.',
+        ],
+        1,
+      ],
+      [
+        '1.3.4',
+        [
+          'XP Tracker: the line at the top is now your total profit from all cards. What you make and then alch counts once.',
+        ],
+      ],
+      [
+        '1.3.2',
+        [
+          'XP Tracker: click anywhere on a card to open or close it. Runs out in also shows the time of day, and an open card labels the numbers of each item.',
+        ],
+      ],
+      [
+        '1.3.1',
+        [
+          'What you gain while the game is closed no longer slips into your session, where it could show an impossible XP per hour. The first seconds after you come back now count.',
+        ],
+      ],
+      ['1.3.0', ['XP Tracker: Reset profit on a skill’s card starts its profit over and keeps its XP.']],
+      [
+        '1.2.0',
+        [
+          'XP Tracker: every skill you train now has its own card, with the one you’re training on top. Click a card for its goal, profit and items.',
+        ],
+        1,
+      ],
+      [
+        '1.1.0',
+        [
+          'Loot: click Loot per hour on the Overview card to see about how many of each item you get in an hour. Rare drops show how long one takes by its odds.',
+          'XP Tracker: under Runs out in, you now see the level you’ll finish at and how far you’ll be to the next one.',
+        ],
+        1,
+      ],
       [
         '1.0.1',
         [
@@ -11505,6 +12577,7 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         'alertSound',
         'rarityOverrides',
         'suppliesShown',
+        'hourShown',
         'fights',
         'muted',
         'unlisted',
@@ -11754,12 +12827,6 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
             data: { ...all[from].data, lastAway: game ? report(game) : all[from].data.lastAway },
           };
         else delete all[name];
-        const away = awayAll();
-        if (away[from]) {
-          away[name] = [...away[from], ...(away[name] || [])].slice(-50);
-          delete away[from];
-          localStorage.setItem(AWAY_KEY, JSON.stringify(away));
-        }
         delete all[from];
         localStorage.setItem(LAST_KEY, JSON.stringify(all));
       });
@@ -11797,22 +12864,20 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
     function checkSave(data, t) {
       if (heldAt && t - heldAt < 1500) return game;
       heldAt = 0;
-      const title = document.body.classList.contains('titling'),
-        away = document.getElementById('away');
+      const title = document.body.classList.contains('titling');
       if (title) titleAt = t;
-      if (away && away.querySelector('.aw-h')) windowAt = t;
       const early = title || t - titleAt < 1000;
       if (early ? !game && owner() : otherPlayer(nameShown(), data, t)) return game;
       if (!entered && data && typeof data === 'object' && !title && t - titleAt >= 1000 && nameShown()) {
         entered = true;
+        enteredAt = t;
         const last = recording && lastSeen(nameShown(), data);
-        if (last && t - last.at <= 60000 && last.data.lastAway === report(data)) {
+        if (last) {
           takeSave(last.data, true, false, true);
-          seenAt = last.at;
+          takenAt = seenAt = last.at;
           heldAt = t;
           return game;
         }
-        if (last) noteAway(last.at, last.data, data);
       }
       if (!data || typeof data !== 'object' || data === game) {
         oddAt = 0;
@@ -11827,66 +12892,26 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         if (!oddAt) oddAt = t;
         if (t - oddAt < 3000) return game;
       }
+      if (
+        unfinished(data, t) ||
+        (seenAt && t - seenAt > 60000 && t - enteredAt < 10000 && report(data) === report(game))
+      )
+        return game;
       entered = true;
       return takeSave(data, jumped || !!oddAt, false);
     }
 
     // Keeps the last counted save of each character.
     const AWAY_KEY = 'idlevale-aio-away';
-    const awayAll = () => {
-      try {
-        const v = JSON.parse(localStorage.getItem(AWAY_KEY));
-        return v && typeof v === 'object' ? v : {};
-      } catch (e) {
-        return {};
-      }
-    };
-
-    function noteAway(from, a, b) {
-      const name = nameShown() || gameName,
-        more = (x, y) => {
-          const out = {};
-          for (const k in y || {}) {
-            const d = (Number(y[k]) || 0) - (Number(x && x[k]) || 0);
-            if (d > 0) out[k] = Math.round(d);
-          }
-          return out;
-        };
-      const some = o => Object.keys(o).length > 0,
-        loot = {},
-        raids = {};
-      for (const k in b.loot || {}) {
-        const d = more(a.loot && a.loot[k], b.loot[k]);
-        if (some(d)) loot[k] = d;
-      }
-      for (const k of ['raid', 'raid2']) {
-        const d = (Number(b[k] && b[k].done) || 0) - (Number(a[k] && a[k].done) || 0);
-        if (d > 0) raids[k] = d;
-      }
-      const e = {
-        from,
-        to: Date.now(),
-        kills: more(a.c && a.c.kills, b.c && b.c.kills),
-        xp: more(a.xp, b.xp),
-        loot,
-        raids,
-      };
-      if (!name || !recording || ![e.kills, e.xp, loot, raids].some(some)) return;
-      const all = awayAll(),
-        list = Array.isArray(all[name]) ? all[name] : [];
-      all[name] = [...list, e].slice(-50);
-      try {
-        localStorage.setItem(AWAY_KEY, JSON.stringify(all));
-      } catch (x) {}
-    }
-
     const LAST_KEY = 'idlevale-aio-last';
     const LAST_FIELDS = [
+      'savedAt',
       'stats',
       'xp',
       'loot',
       'raid',
       'raid2',
+      'tempo',
       'bank',
       'bag',
       'pack',
@@ -11897,12 +12922,112 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
       'coalBag',
     ];
     let entered = false,
+      enteredAt = 0,
       heldAt = 0,
       seenAt = 0,
-      windowAt = 0,
       trusted = false;
-    const awayGains = () => false;
-    const report = d => JSON.stringify(d.lastAway) || '';
+
+    // Which report a save holds: the moment it was made.
+    function report(d) {
+      let r = d.lastAway;
+      if (typeof r === 'string')
+        try {
+          r = JSON.parse(r);
+        } catch (e) {}
+      return !r
+        ? ''
+        : typeof r !== 'object'
+          ? String(r)
+          : r.at
+            ? String(r.at)
+            : JSON.stringify({ ...r, seen: undefined });
+    }
+
+    // While its page is hidden, the game may still save a few gains, without a new `savedAt`.
+    let openAt = 0;
+
+    function unfinished(data, t) {
+      if (!(data.savedAt > 0) || data.savedAt !== game.savedAt || report(data) !== report(game)) {
+        openAt = 0;
+        return false;
+      }
+      if (document.hidden || !openAt) openAt = t;
+      return t - openAt < 60000;
+    }
+
+    // The times away so far, and how many of them each save has behind it.
+    const aways = [],
+      awayNos = new WeakMap();
+
+    function noteAway(before, data, since, told) {
+      const r = (told && typeof data.lastAway === 'object' && data.lastAway) || {},
+        sum = list => {
+          const out = {};
+          for (const e of Array.isArray(list) ? list : [])
+            if (Array.isArray(e) && typeof e[0] === 'string' && e[1] > 0) out[e[0]] = (out[e[0]] || 0) + e[1];
+          return out;
+        };
+      const span = Math.max(
+        0,
+        (data.savedAt > 0 ? data.savedAt : Date.now()) - (before.savedAt > 0 ? before.savedAt : since),
+      );
+      const ms = Math.min(span, r.ms > 0 ? r.ms : 0);
+      // What the report says came in and went, or null.
+      let net = null,
+        bought = false;
+      if (Array.isArray(r.got) || Array.isArray(r.used)) {
+        net = {};
+        for (const e of [r.got, r.used].flat())
+          if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1]))
+            net[e[0]] = (net[e[0]] || 0) + e[1];
+        const coins = d => countItems(d, { coins: 1 }).coins || 0;
+        bought = coins(data) - coins(before) < Math.floor(net.coins || 0);
+      }
+      aways.push({
+        net,
+        bought,
+        ms,
+        idle: span - ms,
+        label: typeof r.label === 'string' ? r.label : '',
+        xp: sum(r.xp),
+        kills: sum(r.kills),
+      });
+    }
+
+    function awayBetween(a, b) {
+      const list = a === b ? [] : aways.slice(awayNos.get(a) || 0, awayNos.get(b) || 0);
+      if (!list.length) return null;
+      const add = (to, from) => {
+        for (const k in from) to[k] = (to[k] || 0) + from[k];
+        return to;
+      };
+      const net = list.every(e => e.net) ? list.reduce((s, e) => add(s, e.net), {}) : null;
+      return list.reduce(
+        (s, e) => ({
+          net,
+          bought: s.bought || (!!net && e.bought),
+          ms: s.ms + e.ms,
+          idle: s.idle + e.idle,
+          label: e.ms > s.most ? e.label : s.label,
+          most: Math.max(s.most, e.ms),
+          xp: add(s.xp, e.xp),
+          kills: add(s.kills, e.kills),
+        }),
+        { bought: false, ms: 0, idle: 0, label: '', most: 0, xp: {}, kills: {} },
+      );
+    }
+
+    // Just back, or not in the game yet: the save with the gains may still come.
+    let shownAt = 0,
+      wasHidden = document.hidden;
+    document.addEventListener('visibilitychange', () => {
+      if (wasHidden && !document.hidden) shownAt = Date.now();
+      wasHidden = document.hidden;
+    });
+    const arriving = () =>
+      (!entered && (document.body.classList.contains('titling') || !!nameShown())) ||
+      !!heldAt ||
+      Date.now() - Math.max(shownAt, enteredAt) < 5000;
     const trustLast = () => {
       try {
         trusted = JSON.parse(localStorage.getItem('idlevale-kill-tracker-v1')).aio === 1;
@@ -11953,12 +13078,9 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
 
     function takeSave(data, fresh, title, kept) {
       if (!kept && !fresh && game) {
-        const was = typeof game.lastAway === 'string' ? game.lastAway : report(game),
-          now = report(data);
-        if (seenAt ? Date.now() - seenAt > 60000 || was !== now : was !== now && Date.now() - windowAt < 120000) {
-          noteAway(takenAt, game, data);
-          fresh = true;
-        }
+        // Longer than a reload and no report of it: counted too, but it has no time.
+        const told = !!report(data) && report(game) !== report(data);
+        if (told || (seenAt && Date.now() - seenAt > 60000)) noteAway(game, data, takenAt, told);
         seenAt = 0;
       }
       if (fresh) {
@@ -11967,6 +13089,8 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
       }
       if (!title) gameName = nameShown() || gameName;
       saveNos.set(data, gameNo);
+      awayNos.set(data, aways.length);
+      openAt = 0;
       oddAt = 0;
       takenAt = Date.now();
       game = data;
@@ -12390,7 +13514,8 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
       return {
         gameSave,
         saveNo,
-        awayGains,
+        awayBetween,
+        arriving,
         countItems,
         alerts: () => alerts,
         alarm,
@@ -13127,7 +14252,10 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         if (work && outAt && t - outAt >= OUT_MS) stopped(t, 'Out of materials. ');
         return;
       }
-      if (!idleSince) idleSince = t;
+      if (!idleSince) {
+        idleSince = t;
+        if (t - shownAt < 5000) work = '';
+      }
       if (t - idleSince < IDLE_MS) return;
       const own = clickAt > workAt - CLICK_MS,
         long = workAt - workSince >= WORK_MS;
@@ -13432,7 +14560,8 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         'New in v' +
         VERSION +
         '\n' +
-        some
+        [...some]
+          .sort((a, b) => (b[2] || 0) - (a[2] || 0))
           .flatMap(n => n[1])
           .slice(0, 5)
           .map(t => '• ' + t)
