@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.7.2
+// @version      1.8.0
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -2168,7 +2168,15 @@ option { background: var(--w-solid, #14181f); }
         return { ...out(last.pts), live: false, clear: last.how === 'clear', lines: at.length ? [at.join(' · ')] : [] };
       }
 
-      // The score on screen: just under the game's top bar, wherever that is.
+      // The score on screen: just under the game's top bar, unless Style's layout has another place for it.
+      const SCORE_EXAMPLE = {
+        n: 16700,
+        full: 40000,
+        part: 41.75,
+        share: '41% of full drop chance',
+        live: true,
+        lines: ['Room 5 of 9 · last room +5,950', 'Level with your last clear'],
+      };
       const scoreHost = document.createElement('div'),
         SCORE_MS = 120000;
       let scoreOver = null,
@@ -2180,11 +2188,11 @@ option { background: var(--w-solid, #14181f); }
         <style>
             :host { all: initial; position: fixed; z-index: 3; pointer-events: none; transform: translateX(-50%); }
             :host([hidden]) { display: none; }
-            div { max-width: calc(100vw - 20px); box-sizing: border-box; padding: 6px 14px 8px; border-radius: 12px; background: rgba(28, 32, 41, .92); box-shadow: 0 3px 0 #0c0e13;
-                color: #a9b1c0; font: 600 13px/1.4 var(--ivt-font, Montserrat), system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
-            b { color: #f2c14e; font-size: 16px; }
-            i { display: block; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #14181f; }
-            i::after { content: ''; display: block; width: var(--part, 0%); height: 100%; background: #6fd07e; }
+            div { max-width: calc(100vw - 20px); box-sizing: border-box; padding: 6px 14px 8px; border-radius: 12px; background: var(--score-bg, rgba(28, 32, 41, .92)); box-shadow: 0 3px 0 var(--score-shadow, #0c0e13);
+                color: var(--score-ink, #a9b1c0); text-shadow: var(--score-glow, none); font: 600 13px/1.4 var(--ivt-font, Montserrat), system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+            b { color: var(--score-gold, #f2c14e); font-size: 16px; }
+            i { display: block; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: var(--score-track, #14181f); }
+            i::after { content: ''; display: block; width: var(--part, 0%); height: 100%; background: var(--score-good, #6fd07e); }
             i[hidden], small:empty { display: none; }
             small { display: block; margin-top: 4px; font-size: 12px; }
         </style>
@@ -2200,10 +2208,10 @@ option { background: var(--w-solid, #14181f); }
           });
         if (live || (scoreOver && now > scoreOver.until)) scoreOver = null;
         const id = live || (scoreOver && scoreOver.id),
-          p =
-            id && alerts().raidPoints !== false && !document.getElementById('idlevale-raid-points')
-              ? raidPoints(id)
-              : null;
+          wanted = alerts().raidPoints !== false && !document.getElementById('idlevale-raid-points');
+        const p = wanted
+          ? (id && raidPoints(id)) || (scoreHost.hasAttribute('data-example') ? SCORE_EXAMPLE : null)
+          : null;
         scoreHost.hidden = !p;
         if (!p) return;
         const sig = JSON.stringify(p);
@@ -2236,6 +2244,7 @@ option { background: var(--w-solid, #14181f); }
       }
 
       onWindow('resize', placeScore);
+      scoreHost.addEventListener('ivt-score', drawScore);
 
       // The clears before the last one share a line: how many, and what they dropped together.
       function logAwayClears(id, current, now) {
@@ -3863,11 +3872,11 @@ option { background: var(--w-solid, #14181f); }
                 flex: none;
             }
 
-            #header-title { font-size: 18px; font-weight: 800; white-space: nowrap; }
-            #hdr-resets { display: flex; flex-direction: column; gap: 4px; margin: 0 10px 0 auto; }
+            #header-title { margin-right: auto; font-size: 18px; font-weight: 800; white-space: nowrap; }
+            .all-resets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
             .hdr-reset {
-                padding: 3px 9px; background: #2b2025; border: 1px solid #5a3a42; border-radius: 8px;
-                color: #f29b9b; font: inherit; font-size: 11px; font-weight: 800; line-height: 1.25;
+                flex: 1; padding: 8px 6px; background: #2b2025; border: 1px solid #5a3a42; border-radius: 8px;
+                color: #f29b9b; font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.25;
                 cursor: pointer; white-space: nowrap;
             }
             .hdr-reset:hover { background: #3b2a30; color: #ffb4b4; }
@@ -3962,7 +3971,7 @@ option { background: var(--w-solid, #14181f); }
                 text-underline-offset: 2px;
             }
             .now-act:hover { color: #e4e8ef; }
-            .now-row { display: flex; align-items: baseline; gap: 6px; margin: 1px 0 2px; }
+            .now-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 1px 0 2px; }
             .now-sup {
                 margin-left: auto; padding: 2px 9px; background: #1c2029; border: 1px solid #3a4252; border-radius: 7px;
                 color: #c3cad6; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -3973,11 +3982,11 @@ option { background: var(--w-solid, #14181f); }
                 border: solid #3a4252; border-width: 1px 0; color: #8d96a7; font-size: 12px; font-weight: 600;
             }
             .now-used.hidden { display: none; }
-            .now-hour { display: flex; align-items: center; gap: 7px; width: 100%; margin: 3px 0; padding: 2px 0; background: none; border: 0; color: #c3cad6; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
-            .now-hour.hidden { display: none; }
-            .now-hour:hover { color: #ffffff; }
-            .now-hour::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-            .now-hour[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+            .now-open { display: flex; gap: 6px; margin-left: auto; }
+            .now-open .now-sup { display: flex; align-items: center; gap: 7px; margin: 0; }
+            .now-open .now-sup.hidden { display: none; }
+            .now-open .now-sup::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+            .now-open .now-sup[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
             #now-loot b, #now-loot div { flex: 1 0 100%; }
             #now-loot b { margin-top: 4px; color: #e6eaf2; font-weight: 700; }
             #now-loot i { min-width: 0; font-style: normal; overflow-wrap: anywhere; }
@@ -4020,6 +4029,9 @@ option { background: var(--w-solid, #14181f); }
             .miss-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
             .miss-top > span:first-child { color: #e6eaf2; font-size: 14px; font-weight: 700; }
             .miss .all { color: #6fd07e; }
+            .miss-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 76px; gap: 10px; align-items: baseline; }
+            .miss-row span:first-child { overflow-wrap: anywhere; }
+            .miss-row > span + span { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
             .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; padding: 10px 10px 6px; background: #262c37; border-radius: 9px; }
             .week span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-height: 64px; }
             .week i { width: 100%; background: #55a8ff; border-radius: 3px 3px 0 0; }
@@ -4358,10 +4370,6 @@ option { background: var(--w-solid, #14181f); }
         <div id="panel">
             <div id="header">
                 <span id="header-title">Loot Tracker</span>
-                <div id="hdr-resets">
-                    <button type="button" class="hdr-reset" id="reset-all-kills" title="Reset every monster's session kill count (also chests and clues looted)">Reset All Kill Count</button>
-                    <button type="button" class="hdr-reset" id="reset-all-rates" title="Restart every monster's kills/hour (also chests/hour and clues/hour)">Reset All Kills/hour</button>
-                </div>
                 <button id="close" title="Close" aria-label="Close">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
                 </button>
@@ -4413,10 +4421,12 @@ option { background: var(--w-solid, #14181f); }
                             <div class="now-row">
                                 <span class="now-rate" id="now-rate">0.0</span>
                                 <span class="muted" id="now-unit">kills / hour</span>
-                                <button type="button" class="now-sup hidden" id="now-sup" aria-controls="now-used" title="Food, potions, runes and ammunition used here this session">Supplies</button>
+                                <span class="now-open">
+                                    <button type="button" class="now-sup hidden" id="now-hour" aria-controls="now-loot" title="Estimated from what dropped here so far and how fast you kill. Breaks don’t count.">Loot per hour</button>
+                                    <button type="button" class="now-sup hidden" id="now-sup" aria-controls="now-used" title="Food, potions, runes and ammunition used here this session">Supplies</button>
+                                </span>
                             </div>
                             <div class="now-used hidden" id="now-used"></div>
-                            <button type="button" class="now-hour hidden" id="now-hour" aria-controls="now-loot" title="Estimated from what dropped here so far and how fast you kill. Breaks don’t count.">Loot per hour</button>
                             <div class="now-used hidden" id="now-loot"></div>
                             <div class="raid-tell hidden" id="raid-tell"><span>When this raid ends:</span><button type="button" class="now-sup" id="tell-notify" aria-pressed="false">Notify</button><button type="button" class="now-sup" id="tell-flash" aria-pressed="false">Flash taskbar</button></div>
                             <div class="muted" id="now-sub">Start killing to see your rate here.</div>
@@ -4459,6 +4469,10 @@ option { background: var(--w-solid, #14181f); }
                     <div class="dsec"><span class="caps">Last 7 days</span></div>
                     <div class="week" id="week"></div>
                     <div class="hint" id="week-sum"></div>
+                    <div class="all-resets">
+                        <button type="button" class="hdr-reset" id="reset-all-kills" title="Reset every monster's session kill count (also chests and clues looted)">Reset All Kill Count</button>
+                        <button type="button" class="hdr-reset" id="reset-all-rates" title="Restart every monster's kills/hour (also chests/hour and clues/hour)">Reset All Kills/hour</button>
+                    </div>
                 </div>
 
                 <div id="monster-view-panel" class="hidden">
@@ -4756,14 +4770,15 @@ option { background: var(--w-solid, #14181f); }
             head.append(name, count);
             box.append(head);
             for (const m of d.left) {
-              const line = document.createElement('div');
-              putTinted(
-                line,
-                tint(m.rarity, capital(m.name)) +
-                  ' 1/' +
-                  fmtOdds(m.n) +
-                  (d.n > 0 ? ' · ' + fmtChance(m.p) + ' by now' : ''),
-              );
+              const line = document.createElement('div'),
+                item = document.createElement('span'),
+                odds = document.createElement('span'),
+                chance = document.createElement('span');
+              line.className = 'miss-row';
+              putTinted(item, tint(m.rarity, capital(m.name)));
+              odds.textContent = '1/' + fmtOdds(m.n);
+              chance.textContent = d.n > 0 ? fmtChance(m.p) + ' by now' : '';
+              line.append(item, odds, chance);
               box.append(line);
             }
             if (!d.left.length) {
@@ -9747,6 +9762,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         chunk: { name: 'Next chunk', sel: '#chip', hud: true },
         chat: { name: 'Chat', sel: '#chat' },
         bar: { name: 'Bottom bar', sel: '#dock' },
+        score: { name: 'Raid points', sel: '#idlevale-aio-raid-points' }, // Drawn by the Loot Tracker
       };
       const LINES = {
         left: ['Items left and warnings', '#status > .st-row > div > :not(b)'],
@@ -9770,7 +9786,18 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       };
       const HUD = Object.keys(PARTS).filter(k => PARTS[k].hud);
       const el = key => document.querySelector(PARTS[key].sel);
-      const present = key => key !== 'chunk' || !!(el(key) && el(key).getBoundingClientRect().width);
+      const present = key =>
+        key === 'score'
+          ? !!el(key) && alerts().raidPoints !== false
+          : key !== 'chunk' || !!(el(key) && el(key).getBoundingClientRect().width);
+
+      // Outside a raid there is no score, so the editor asks for an example.
+      function exampleScore(on) {
+        const e = el('score');
+        if (!e) return;
+        e.toggleAttribute('data-example', on);
+        e.dispatchEvent(new Event('ivt-score'));
+      }
 
       // ------------------------------------------------------------
       // Layouts
@@ -10053,7 +10080,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       // ------------------------------------------------------------
       // Color and fading
       // ------------------------------------------------------------
-      const fadeOf = k => (k === 'chat' ? 8 : 0); // Default transparency
+      const fadeOf = k => (k === 'chat' || k === 'score' ? 8 : 0); // Default transparency
       const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
       const mix = (c, to, n) => rgb(c).map((v, i) => Math.round(v + (to[i] - v) * n));
       const paintOf = (v, a) => 'rgba(' + v.join() + ',' + a + ')';
@@ -10096,6 +10123,24 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
             : 'text-shadow:' + ['0 0 2px', '0 0 2px', '0 0 3px', '0 1px 2px'].map(o => o + ' ' + line).join() + ';';
         const text = inks + clear + (clear && !bright ? '--muted:#cdd4e0;' : '');
         if (k === 'status') return rule('#status', box + text);
+        if (k === 'score') {
+          return rule(
+            PARTS.score.sel,
+            '--score-bg:' +
+              paintOf(rgb(c), a) +
+              ';--score-shadow:' +
+              paintOf(mix(c, [0, 0, 0], 0.55), a) +
+              ';--score-track:' +
+              paintOf(mix(c, [0, 0, 0], bright ? 0.25 : 0.4), Math.max(a, 0.5)) +
+              ';' +
+              (bright
+                ? '--score-ink:#1c2029;--score-gold:#7a4f00;--score-good:#1f6b2d;'
+                : clear
+                  ? '--score-ink:#e6eaf2;'
+                  : '') +
+              clear.replace('text-shadow', '--score-glow'),
+          );
+        }
         if (k === 'chunk') return rule('#chip .chip-b', box + text);
         if (k === 'top') {
           return (
@@ -12755,8 +12800,10 @@ input[type=color] { background: #262c37; padding: 2px; }
         setOpen(false);
         centerTools();
         editing = true;
+        if (!present(selected)) selected = 'bar';
         $('edit-layer').classList.remove('hidden');
         apply();
+        exampleScore(true);
         for (const k in PARTS) boxes[k] = makeBox(k);
         $('edit-layer').prepend(...Object.values(boxes));
         frame();
@@ -12772,6 +12819,7 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('edit-layer').classList.add('hidden');
         done();
         syncButtons();
+        exampleScore(false);
       }
 
       const step = () => {
@@ -12780,8 +12828,9 @@ input[type=color] { background: #262c37; padding: 2px; }
       };
       function redo() {
         apply();
+        exampleScore(true);
         frame();
-      }
+      } // The score may follow the top bar
 
       const SWATCHES = [BASE, '#000000', '#3a2a1c', '#1f3524', '#1b2f4a', '#3b2145', '#4a1f26', '#e9dfc7'];
       const SWATCH_NAMES = ['Game default', 'Black', 'Brown', 'Green', 'Blue', 'Purple', 'Red', 'Parchment'];
@@ -12878,13 +12927,15 @@ input[type=color] { background: #262c37; padding: 2px; }
         $('l-reset').disabled = !l.look[selected];
         const can = Object.hasOwn(THRU, selected);
         $('l-thru').disabled = !can;
-        $('l-thru').checked = can && l.thru.includes(selected);
+        $('l-thru').checked = selected === 'score' || (can && l.thru.includes(selected));
         $('l-thru-t').style.opacity = can ? '' : '.5';
         $('l-thru-h').textContent = can
           ? THRU[selected][2]
-          : selected === 'map'
-            ? 'Not available for the minimap, so it always works. Clicks only pass when it’s hidden.'
-            : 'Not available for the bottom bar, so its buttons always work.';
+          : selected === 'score'
+            ? 'Clicks always go through the raid points.'
+            : selected === 'map'
+              ? 'Not available for the minimap, so it always works. Clicks only pass when it’s hidden.'
+              : 'Not available for the bottom bar, so its buttons always work.';
       }
 
       function frame() {
@@ -13207,7 +13258,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.7.2';
+    const VERSION = '1.8.0';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13217,6 +13268,13 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.8.0',
+        [
+          'Style: Move & Edit Things now has your raid points too. Move them, change their color and transparency, or hide them.',
+          'Loot Tracker: a tidier window. Reset All Kill Count and Reset All Kills/hour moved to the bottom of the Overview tab, Loot per hour is a button next to Supplies, and the odds on the Missing tab line up.',
+        ],
+      ],
       ['1.7.2', ['Loot Tracker: The Crimson Depths now shows your raid points out of 40,000 too.']],
       [
         '1.7.1',
@@ -15974,7 +16032,7 @@ textarea { width: 100%; height: 110px; margin-top: 8px; padding: 8px 10px; backg
         line(
           'alert-raidPoints',
           'Raid points on screen',
-          'Your score at the top of the screen during a raid, and for 2 minutes after it.',
+          'Your score at the top of the screen during a raid, and for 2 minutes after it. Move or color it in Style, with Move & Edit Things.',
           alerts.raidPoints,
           flip('raidPoints'),
         ),

@@ -47,7 +47,7 @@ It is made and tested with Tampermonkey in Firefox and Edge. Other browsers and 
 - Outfits, tools and pets you own but aren't using.
 
 ### Style
-- Move the game's bar, status box and chat, and hide what you don't need.
+- Move the game's bar, status box and chat, and the raid score, and hide what you don't need.
 - Colors, transparency and size for the chat and for all windows.
 - The same for windows of other plugins: click **Add a window** under **Pop-ups**, then click the one you want to change.
 - Extra chat tabs for your drops and your own messages, repeated lines counted as one, and highlighted words.
