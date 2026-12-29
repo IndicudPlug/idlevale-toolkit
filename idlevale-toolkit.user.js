@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.8.1
+// @version      1.8.2
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -3787,13 +3787,7 @@ option { background: var(--w-solid, #14181f); }
         $('now-undo-text').textContent = nowUndo ? nowUndo.text : '';
         $('now-name').textContent = name;
         $('now-rate').textContent = rate;
-        $('now-unit').textContent = raid
-          ? 'clears / hour'
-          : storm
-            ? 'subdues / hour'
-            : cave
-              ? 'completions / hour'
-              : 'kills / hour';
+        $('now-unit').textContent = raid ? 'clears/h' : storm ? 'subdues/h' : cave ? 'completions/h' : 'kills/h';
         $('now-reset-kills').textContent = raid
           ? 'Reset Session Clears'
           : storm
@@ -3986,7 +3980,7 @@ option { background: var(--w-solid, #14181f); }
                 text-underline-offset: 2px;
             }
             .now-act:hover { color: #e4e8ef; }
-            .now-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 1px 0 2px; }
+            .now-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 1px 0 2px; }
             .now-sup {
                 margin-left: auto; padding: 2px 9px; background: #1c2029; border: 1px solid #3a4252; border-radius: 7px;
                 color: #c3cad6; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -3997,8 +3991,8 @@ option { background: var(--w-solid, #14181f); }
                 border: solid #3a4252; border-width: 1px 0; color: #8d96a7; font-size: 12px; font-weight: 600;
             }
             .now-used.hidden { display: none; }
-            .now-open { display: flex; gap: 6px; margin-left: auto; }
-            .now-open .now-sup { display: flex; align-items: center; gap: 7px; margin: 0; }
+            .now-open { display: flex; gap: 4px; margin-left: auto; }
+            .now-open .now-sup { display: flex; align-items: center; gap: 5px; margin: 0; padding: 2px 6px; }
             .now-open .now-sup.hidden { display: none; }
             .now-open .now-sup::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
             .now-open .now-sup[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
@@ -4435,7 +4429,7 @@ option { background: var(--w-solid, #14181f); }
                             </div>
                             <div class="now-row">
                                 <span class="now-rate" id="now-rate">0.0</span>
-                                <span class="muted" id="now-unit">kills / hour</span>
+                                <span class="muted" id="now-unit">kills/h</span>
                                 <span class="now-open">
                                     <button type="button" class="now-sup hidden" id="now-hour" aria-controls="now-loot" title="Estimated from what dropped here so far and how fast you kill. Breaks don’t count.">Loot per hour</button>
                                     <button type="button" class="now-sup hidden" id="now-sup" aria-controls="now-used" title="Food, potions, runes and ammunition used here this session">Supplies</button>
@@ -13275,7 +13269,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.8.1';
+    const VERSION = '1.8.2';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13285,6 +13279,10 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.8.2',
+        ['Loot Tracker: Loot per hour and Supplies are back on the same line as your kills or clears per hour.'],
+      ],
       [
         '1.8.1',
         [
