@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.8.0
+// @version      1.8.1
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -204,13 +204,13 @@ option { background: var(--w-solid, #14181f); }
   }
 
   // Daily totals, kept for five weeks.
-  const dayKey = (back = 0) => {
-    const d = new Date();
-    d.setDate(d.getDate() - back);
+  const dayOf = ms => {
+    const d = new Date(ms);
     return (
       d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
     );
   };
+  const dayKey = (back = 0) => dayOf(new Date().setDate(new Date().getDate() - back));
 
   function today(days) {
     const k = dayKey();
@@ -1950,6 +1950,21 @@ option { background: var(--w-solid, #14181f); }
             }
         }
         if (moved) saveTracker();
+      })();
+
+      (function dropFalseClears() {
+        const id = canonKey('Your raid ends'),
+          wrong = tracker.raidRuns.filter(r => r.raid === id);
+        if (!wrong.length && !(id in tracker.raidClears) && !(RAID_PREFIX + id in tracker.activity)) return;
+        for (const r of wrong) {
+          const day = tracker.days[dayOf(r.t)];
+          if (day && day.c > 0) day.c--;
+        }
+        tracker.raidRuns = tracker.raidRuns.filter(r => r.raid !== id);
+        for (const all of [tracker.raidClears, tracker.raidSession, tracker.lootKills, tracker.suppliesClock])
+          delete all[id];
+        for (const all of [tracker.activity, tracker.cardBase]) delete all[RAID_PREFIX + id];
+        saveTracker();
       })();
 
       function noteRaidStart(id, now) {
@@ -7234,7 +7249,9 @@ option { background: var(--w-solid, #14181f); }
                 .trim();
               const named = before.match(/^The\s+(.+?)\s+(?:is|are|has been|have been)\s+cleared/i);
               const label = named ? named[1] : before.replace(/[!.:\s]+$/, '');
-              const id = raidIdFor(label) || canonKey(label) || 'raid';
+              // "Your raid ends.
+              const id = raidIdFor(label) || (named && canonKey(label));
+              if (!id) return;
               clearFromChat(id, total, Date.now());
               saveTracker();
               if (previous) {
@@ -13258,7 +13275,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.8.0';
+    const VERSION = '1.8.1';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13268,6 +13285,12 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.8.1',
+        [
+          'Loot Tracker: a failed raid no longer counts as a clear of “Yourraidends”. Those false clears are removed, and your loot stays.',
+        ],
+      ],
       [
         '1.8.0',
         [
