@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.8.2
+// @version      1.8.3
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -10052,8 +10052,14 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         body.replace(/;/g, '!important;') +
         '}\n';
 
+      // The game stops drawing its minimap when that has a fixed position.
+      const MAP_BOX = rule(
+        '#hud-rgt',
+        'position:fixed;inset:0;width:auto;height:auto;margin:0;padding:10px;transform:none;pointer-events:none;',
+      );
+
       function place(key, p) {
-        const css = ['position:fixed;margin:0;transform:none;'];
+        const css = ['position:' + (key === 'map' ? 'absolute' : 'fixed') + ';margin:0;transform:none;'];
         if (p.h === 'c') css.push('left:0;right:0;margin-inline:auto;' + (key === 'chat' ? '' : 'width:fit-content;'));
         else
           css.push(
@@ -10075,7 +10081,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
               'px)));',
           );
         if (PARTS[key].fixed && p.w) css.push('box-sizing:border-box;width:' + p.w + 'px;');
-        return rule(PARTS[key].sel, css.join(''));
+        return (key === 'map' ? MAP_BOX : '') + rule(PARTS[key].sel, css.join(''));
       }
 
       function barMetrics(l) {
@@ -13269,7 +13275,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.8.2';
+    const VERSION = '1.8.3';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13279,6 +13285,7 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      ['1.8.3', ['Style: the minimap is no longer an empty brown square after you move something on the screen.']],
       [
         '1.8.2',
         ['Loot Tracker: Loot per hour and Supplies are back on the same line as your kills or clears per hour.'],
