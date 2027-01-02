@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.9.0
+// @version      1.10.0
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -7986,15 +7986,16 @@ option { background: var(--w-solid, #14181f); }
       // ------------------------------------------------------------
       // Levels
       // ------------------------------------------------------------
+      const TOP_LEVEL = 120;
       const XP_FOR = [0, 0];
-      for (let l = 1, p = 0; l < 99; l++) {
+      for (let l = 1, p = 0; l < TOP_LEVEL; l++) {
         p += Math.floor(l + 300 * Math.pow(2, l / 7));
         XP_FOR[l + 1] = Math.floor(p / 4);
       }
 
       function levelFor(xp) {
         let l = 1;
-        while (l < 99 && xp >= XP_FOR[l + 1]) l++;
+        while (l < TOP_LEVEL && xp >= XP_FOR[l + 1]) l++;
         return l;
       }
 
@@ -8008,7 +8009,7 @@ option { background: var(--w-solid, #14181f); }
         if (!m) return null;
         const n = Number(m[1]);
         if (m[2]) return { xp: n * (m[2] === 'k' ? 1e3 : 1e6) };
-        if (Number.isInteger(n) && n >= 2 && n <= 99) return { xp: XP_FOR[n], level: n };
+        if (Number.isInteger(n) && n >= 2 && n <= TOP_LEVEL) return { xp: XP_FOR[n], level: n };
         return n >= 1000 ? { xp: n } : null;
       }
 
@@ -9041,7 +9042,8 @@ button.row:hover { background: #262c37; }
 .nums > span { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
 .nums b { font-weight: 700; }
 .top .lvbar { position: relative; height: 18px; padding: 0 8px; background: #10141b; border-radius: 5px; overflow: hidden; color: #f4f7fb; font-size: 12px; line-height: 18px; font-weight: 700; }
-.top .grow { display: flex; justify-content: space-between; gap: 6px; margin: 7px 0 0; font-size: 13px; white-space: nowrap; }
+.top .grow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; margin: 7px 0 0; font-size: 13px; white-space: nowrap; }
+.top .grow b { margin-left: auto; }
 .card.open .top .grow { display: none; }
 .top .mark { display: block; margin: 3px 0 0; color: #8a93a6; font-size: 11.5px; }
 .top .mark[hidden] { display: none; }
@@ -9082,7 +9084,7 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
       <div id="more">
         <div><div class="line"><span class="muted">Total XP</span><b id="xp"></b></div><div class="line"><span class="muted">Average XP/h</span><b id="xphS"></b></div></div>
         <div><div class="line"><span class="muted" id="goalL"></span><b id="goal"></b></div><input type="text" id="goalIn" placeholder="A level, or XP such as 10m" autocomplete="off" aria-label="Goal: a level, or XP such as 10m">
-        <div class="err hidden" id="goalErr">Enter a level from 2 to 99, or XP such as 500k or 10m.</div></div>
+        <div class="err hidden" id="goalErr">Enter a level from 2 to ${TOP_LEVEL}, or XP such as 500k or 10m.</div></div>
         <div id="itemsBox"><div class="line"><span class="muted">Profit per hour</span><b id="pph"></b></div><div class="line"><span class="muted">Total profit</span><b id="pphS"></b></div><div id="heads"><span>Item</span><span>Per hour</span><span>Amount</span><span>Profit</span></div><div id="items"></div></div>
         <div id="inLoot" class="muted">Kills, drops and supplies are in Loot.</div>
         <div class="stat hidden" id="gear"><button id="gearX" title="Don’t show this for this skill" aria-label="Don’t show this for this skill">✕</button><div class="muted">You own this but aren’t using it</div><div class="s" id="gearV"></div></div>
@@ -9169,15 +9171,15 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
         $(id).replaceChildren(...rows.map(build));
       }
 
-      // '' at level 99, and until there is an XP per hour.
+      // '' at the top level, and until there is an XP per hour.
       function finish(xp, perHour, ms) {
-        if (!(xp >= 0) || !(perHour > 0) || ms === null || levelFor(xp) > 98) return '';
+        if (!(xp >= 0) || !(perHour > 0) || ms === null || levelFor(xp) >= TOP_LEVEL) return '';
         const end = xp + (perHour * ms) / 3.6e6,
           level = levelFor(end);
         return (
           'You’ll finish at level ' +
           level +
-          (level > 98
+          (level >= TOP_LEVEL
             ? ''
             : ', ' +
               Math.floor((100 * (end - XP_FOR[level])) / (XP_FOR[level + 1] - XP_FOR[level])) +
@@ -9307,14 +9309,15 @@ p { margin: 6px 0; color: #a7afbe; font-size: 13px; }
             level = levelFor(xp),
             from = XP_FOR[level],
             to = XP_FOR[level + 1];
-          const done = level < 99 ? (100 * (xp - from)) / (to - from) : 100;
+          const maxed = level >= TOP_LEVEL,
+            done = maxed ? 100 : (100 * (xp - from)) / (to - from);
           write(part.gain, short((s ? s.xp : 0) + (c[k] ? c[k].xp : 0)));
           write(part.rate, r ? short(r.now.xp) : now(k) && k !== 'farming' ? 'Measuring…' : '–');
-          write(part.left, level < 99 ? short(Math.ceil(to - xp)) : '–');
-          write(part.next, level > 98 ? 'Maxed' : r && r.now.xp > 0 ? duration((to - xp) / r.now.xp) : '–');
+          write(part.left, maxed ? '–' : short(Math.ceil(to - xp)));
+          write(part.next, maxed ? 'Maxed' : r && r.now.xp > 0 ? duration((to - xp) / r.now.xp) : '–');
           write(part.from, String(level));
-          write(part.done, level < 99 ? Math.floor(done) + '%' : 'Maxed');
-          write(part.to, level < 99 ? String(level + 1) : '');
+          write(part.done, maxed ? 'Maxed' : Math.floor(done) + '%');
+          write(part.to, maxed ? '' : String(level + 1));
           part.fill.style.width = done.toFixed(1) + '%';
           const mark = level > 98 ? reachedText(k) : '',
             goal = parseGoal(tracker.goals[k]);
@@ -13349,7 +13352,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.9.0';
+    const VERSION = '1.10.0';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13359,6 +13362,13 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.10.0',
+        [
+          'XP Tracker: levels go up to 120 now, like in the game. Skills past 99 show their real level and the time to the next one, and your goal can be up to level 120.',
+        ],
+        1,
+      ],
       [
         '1.9.0',
         [
