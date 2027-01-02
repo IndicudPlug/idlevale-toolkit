@@ -3,7 +3,7 @@
 // @namespace    https://idlevale.gg/
 // @author       IndicudPlug
 // @license      MIT
-// @version      1.8.3
+// @version      1.9.0
 // @description  Loot tracker, XP tracker and interface styles in one. It only reads the game and never plays for you
 // @homepageURL  https://github.com/IndicudPlug/idlevale-toolkit
 // @supportURL   https://github.com/IndicudPlug/idlevale-toolkit/issues
@@ -889,6 +889,29 @@ option { background: var(--w-solid, #14181f); }
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#e8d9b8" stroke="#14181f" stroke-width="1.2"><ellipse cx="5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.4" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="14.6" cy="6.6" rx="2.4" ry="3.2"/><ellipse cx="19" cy="11" rx="2.3" ry="3"/><path d="M12 11.4c3.2 0 6 3.6 6 6.3 0 2-1.6 2.9-3.2 2.9-1.100 0-1.800-.5-2.800-.5s-1.700.5-2.800.5C7.600 20.600 6 19.700 6 17.700c0-2.700 2.800-6.300 6-6.300z"/></g></svg>',
         );
       const ANY_PET = { rarity: 'Very rare', n: 0, note: 'pet, odds not known here' };
+      // One in 20 pets is golden, until you have that one in gold.
+      const GOLD_ODDS = 20;
+      const goldKey = pet => 'golden' + pet.replace(/^the/, '');
+      const GOLD_PETS = new Map([...PETS].map(pet => [goldKey(pet), pet]));
+      const GOLD_PAW = PAW.replace(encodeURIComponent('#e8d9b8'), encodeURIComponent('#f2c14e'));
+      const goldName = pet => 'Golden ' + capital(displayName(pet).replace(/^the /i, ''));
+
+      function goldEntry(pet) {
+        if (!pet) return { rarity: 'Very rare', n: 0, note: '1 in ' + GOLD_ODDS + ' pets · Very rare', golden: true };
+        if (pet.n > 0) return { rarity: 'Very rare', n: pet.n * GOLD_ODDS, golden: true };
+        const odds = /1\/[\d,]+/.test(pet.note || '');
+        return {
+          rarity: 'Very rare',
+          n: 0,
+          golden: true,
+          note: !odds
+            ? '1 in ' + GOLD_ODDS + ' of these pets · Very rare'
+            : pet.note
+                .replace(/1\/([\d,]+)/g, (all, n) => '1/' + formatNumber(Number(n.replace(/,/g, '')) * GOLD_ODDS))
+                .replace(/ · [^·]*$/, ' · Very rare'),
+        };
+      }
+
       const FIXED_ITEMS = new Map(
         Object.entries(CORRECTIONS.items).map(([name, e]) => [
           canonKey(name),
@@ -996,6 +1019,7 @@ option { background: var(--w-solid, #14181f); }
       }
 
       function displayName(key) {
+        if (GOLD_PETS.has(key)) return goldName(GOLD_PETS.get(key));
         return (
           GAME_NAME_BY_KEY.get(aliasKey('', key)) ||
           WIKI_NAMES.get(aliasKey('', key)) ||
@@ -1046,6 +1070,7 @@ option { background: var(--w-solid, #14181f); }
           tracker.rarityOverrides[aliasKey(source, key)] ||
           tracker.rarityOverrides[canonKey(displayName(key))];
         if (ov) return ov;
+        if (GOLD_PETS.has(key)) return goldEntry(sourceEntry(source, GOLD_PETS.get(key)));
 
         const table = tableFor(source);
         const exact = table && table.drops.get(aliasKey(source, key));
@@ -1207,6 +1232,7 @@ option { background: var(--w-solid, #14181f); }
             total: Number(data.stats?.kills) || 0,
             monsters: data.c?.kills || {},
             loot: data.loot && typeof data.loot === 'object' ? data.loot : null,
+            gold: data.petGold && typeof data.petGold === 'object' ? data.petGold : null,
             raids: readRaids(data),
             storm:
               data.tempo && typeof data.tempo === 'object'
@@ -2051,6 +2077,7 @@ option { background: var(--w-solid, #14181f); }
         const a = raidSave(previous, id),
           b = raidSave(current, id),
           ended = r => (Number(r.done) || 0) + (Number(r.fails) || 0);
+        if (b.last.pet && goldFrom.has(id)) entry.gold = true;
         return withPoints(
           entry,
           Number(b.last.room) || 0,
@@ -2480,7 +2507,7 @@ option { background: var(--w-solid, #14181f); }
               row.append(
                 line('rare', 'Purple chest: ' + capital(displayName(aliasKey('', canonKey(idToName(r.rare)))))),
               );
-            if (r.pet) row.append(line('rare', 'Pet!'));
+            if (r.pet) row.append(line('rare', r.gold ? 'Golden pet!' : 'Pet!'));
             const got = (r.got || []).filter(g => g[0] !== r.rare),
               used = Object.entries(r.used || {}).sort((a, b) => b[1] - a[1]);
             if (got.length) row.append(line('', lootText(got)));
@@ -4979,7 +5006,7 @@ option { background: var(--w-solid, #14181f); }
           x.strokeStyle = edge || '#2e3440';
           x.lineWidth = edge ? 2 : 1;
           x.stroke();
-          const url = PETS.has(it.key) || it.source === 'pets' ? petPics.get(it.key) || PAW : await resolveIcon(it.key),
+          const url = petPic(it.source, it.key) || (await resolveIcon(it.key)),
             img = new Image();
           let ok = false;
           if (url) {
@@ -5486,7 +5513,7 @@ option { background: var(--w-solid, #14181f); }
             hasOdds ? +e.n.toFixed(2) : '',
             e && e.note ? e.note : '',
             kills || '',
-            hasOdds && e.n >= 2 && kills > 0 ? +(kills / e.n).toFixed(2) : '',
+            hasOdds && !e.golden && e.n >= 2 && kills > 0 ? +(kills / e.n).toFixed(2) : '',
             ld !== undefined && kills ? Math.max(0, kills - ld) : '',
           ]);
         };
@@ -5949,6 +5976,13 @@ option { background: var(--w-solid, #14181f); }
       const PET_ROW = '#pet:';
       let petRev = 0;
       const petKey = id => aliasKey('', canonKey(idToName(id)));
+      // A golden pet has a picture of its own, kept as "gold:" and the pet's id.
+      const picKey = id => (id.startsWith('gold:') ? goldKey(petKey(id.slice(5))) : petKey(id));
+
+      function petPic(source, key) {
+        if (GOLD_PETS.has(key)) return petPics.get(key) || GOLD_PAW;
+        return source === 'pets' || PETS.has(key) ? petPics.get(key) || PAW : '';
+      }
 
       function isPicture(img) {
         const c = document.createElement('canvas');
@@ -5970,8 +6004,9 @@ option { background: var(--w-solid, #14181f); }
         const grid = document.querySelector('.petv');
         if (!grid) return;
         for (const slot of grid.querySelectorAll('[data-act="petsel"][data-v]')) {
-          const id = slot.dataset.v,
-            img = slot.querySelector('img.ii');
+          const img = slot.querySelector('img.ii'),
+            gold = /^golden /i.test((img && img.alt) || ''),
+            id = (gold ? 'gold:' : '') + slot.dataset.v;
           if (
             !img ||
             !img.complete ||
@@ -5987,9 +6022,16 @@ option { background: var(--w-solid, #14181f); }
             continue;
           }
           petSeen.set(id, url);
-          petPics.set(petKey(id), url);
+          petPics.set(picKey(id), url);
           petRev++;
           idbPut({ id: PET_ROW + id, url, at: Date.now() });
+          // Before 1.9.0 it was kept as the picture of the normal pet.
+          const pet = slot.dataset.v;
+          if (gold && petSeen.get(pet) === url) {
+            petSeen.delete(pet);
+            petPics.delete(petKey(pet));
+            idbPut({ id: PET_ROW + pet, at: Date.now() });
+          }
         }
       }
 
@@ -6005,7 +6047,7 @@ option { background: var(--w-solid, #14181f); }
               const id = r.id.slice(PET_ROW.length);
               if (petSeen.has(id) || typeof r.url !== 'string') continue;
               petSeen.set(id, r.url);
-              petPics.set(petKey(id), r.url);
+              petPics.set(picKey(id), r.url);
               petRev++;
             }
           };
@@ -6208,7 +6250,7 @@ option { background: var(--w-solid, #14181f); }
         }
         let luck = '';
         const kills = sourceKills(source);
-        if (entry && !entry.typical && entry.rarity !== 'Always' && entry.n >= 2 && kills > 0) {
+        if (entry && !entry.typical && !entry.golden && entry.rarity !== 'Always' && entry.n >= 2 && kills > 0) {
           const expected = kills / entry.n;
           luck =
             '\nExpected ~' +
@@ -6282,7 +6324,8 @@ option { background: var(--w-solid, #14181f); }
 
         tile.append(fallback, img, count);
 
-        if (tracker.lootIcons && (source === 'pets' || PETS.has(key))) img.src = petPics.get(key) || PAW;
+        const pet = petPic(source, key);
+        if (tracker.lootIcons && pet) img.src = pet;
         else if (tracker.lootIcons) {
           if (iconByKey.has(key)) {
             if (iconByKey.get(key)) img.src = iconByKey.get(key);
@@ -6992,8 +7035,10 @@ option { background: var(--w-solid, #14181f); }
         if (!source || source.charAt(0) === '#' || source === 'pets') return;
         const e = entryFor(source, key);
         if (!e || e.typical || e.rarity === 'Always' || e.rarity === 'Common') return;
-        const kills = sourceKills(source);
-        (tracker.lastDrop[source] || (tracker.lastDrop[source] = {}))[key] = kills;
+        const kills = sourceKills(source),
+          last = tracker.lastDrop[source] || (tracker.lastDrop[source] = {});
+        last[key] = kills;
+        if (GOLD_PETS.has(key)) last[GOLD_PETS.get(key)] = kills;
         if (e.rarity === 'Rare' || e.rarity === 'Very rare' || e.rarity === 'Gold') {
           tracker.lastRare[source] = { key, kills, t: Date.now() };
         }
@@ -7152,9 +7197,24 @@ option { background: var(--w-solid, #14181f); }
       }
 
       // Counts how much the save's per-monster `loot` table grew since the last poll.
-      function applySaveLoot(prevLoot, curLoot) {
+      function applySaveLoot(prevLoot, curLoot, golden) {
         let gained = false;
         const grew = new Set();
+        const gold = (id, source) => {
+          golden.delete(id);
+          goldFrom.add(source);
+          const pet = aliasKey('', canonKey(idToName(id)));
+          if (!tracker.lootNames[pet]) tracker.lootNames[pet] = idToName(id); // "giant squirrel", with its space
+          addLoot(goldName(pet), 1, source, '', true);
+        };
+        // One golden pet among these is that, the rest are normal ones.
+        const take = (id, n, source, isFirst) => {
+          if (golden.has(id)) {
+            gold(id, source);
+            n--;
+          }
+          addLoot(idToName(id), n, source, id, isFirst);
+        };
 
         for (const [source, table] of Object.entries(curLoot)) {
           if (SAVE_LOOT_EXCLUDE.test(source)) continue;
@@ -7167,7 +7227,7 @@ option { background: var(--w-solid, #14181f); }
 
             if (difference > 0) {
               grew.add(id);
-              addLoot(idToName(id), difference, lootHome(source), id, !(Number(old[id]) > 0));
+              take(id, difference, lootHome(source), !(Number(old[id]) > 0));
               gained = true;
             }
           }
@@ -7177,12 +7237,21 @@ option { background: var(--w-solid, #14181f); }
         for (const [id, count] of Object.entries(curLoot.pets || {})) {
           const more = (Number(count) || 0) - (Number(had[id]) || 0);
           if (!(more > 0) || grew.has(id)) continue;
-          addLoot(idToName(id), more, petHome(id, curLoot), id, !(Number(had[id]) > 0));
+          take(id, more, petHome(id, curLoot), !(Number(had[id]) > 0));
+          gained = true;
+        }
+
+        for (const id of [...golden]) {
+          gold(id, petHome(id, curLoot));
           gained = true;
         }
 
         return gained;
       }
+
+      // The pets that turned golden between two saves.
+      const goldFrom = new Set(); // Where those of this read came from
+      const newGold = (was, is) => new Set(was && is ? Object.keys(is).filter(id => is[id] && !was[id]) : []);
 
       // The raid or monster that drops a pet.
       function petHome(id, loot) {
@@ -7613,7 +7682,12 @@ option { background: var(--w-solid, #14181f); }
         if (stormFromSave(previous, current, now)) changed = true;
 
         if (!current.loot) current.loot = previous.loot;
-        const lootGained = previous.loot && current.loot ? applySaveLoot(previous.loot, current.loot) : false;
+        if (!current.gold) current.gold = previous.gold;
+        goldFrom.clear();
+        const lootGained =
+          previous.loot && current.loot
+            ? applySaveLoot(previous.loot, current.loot, newGold(previous.gold, current.gold))
+            : false;
         if (stormKills(current)) changed = true;
 
         for (const id in RAIDS)
@@ -13275,7 +13349,7 @@ input[type=color] { background: #262c37; padding: 2px; }
   // Core
   // ------------------------------------------------------------
   (parts => {
-    const VERSION = '1.8.3';
+    const VERSION = '1.9.0';
     const HOST_ID = 'idlevale-aio';
     const OWN_KEY = 'idlevale-aio-v1';
     const GAME_KEY = 'hollowbrook-proto-v2'; // Read only, never written
@@ -13285,6 +13359,13 @@ input[type=color] { background: #262c37; padding: 2px; }
     const DAY = 24 * 60 * 60 * 1000;
     // Release notes, newest first.
     const NEWS = [
+      [
+        '1.9.0',
+        [
+          'Loot Tracker: golden pets. When a pet drops in gold, it counts as “Golden” with its own odds, picture and alert, and the raid log says so too.',
+        ],
+        1,
+      ],
       ['1.8.3', ['Style: the minimap is no longer an empty brown square after you move something on the screen.']],
       [
         '1.8.2',
